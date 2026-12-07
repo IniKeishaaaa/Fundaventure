@@ -7,10 +7,12 @@ extends Control
 # - Kartu dipilih   : buku TERBUKA (Bukuopen.png). Kiri = kartu yang dipilih, kanan = gambar bentuk
 # - Gambar cukup akurat : kartu otomatis dipakai dan buku menutup lagi
 
-signal confirmed(bonus: float)   # gambar sudah cukup akurat. bonus = tambahan damage/block (0.0 - MAX_BONUS)
+signal confirmed(score: float)   # gambar dikumpulkan. score = akurasi 0.0 - 1.0 (tier efek dihitung lewat BookUI.tier_for)
 signal cancelled                 # (tidak dipakai lagi, dibiarkan supaya battle.gd tidak error)
 
 signal skip_pressed              # pemain menekan pita 1 (skip turn)
+signal discard_pressed           # pemain menekan pita 2 (lihat Discard pile)
+signal deck_pressed              # pemain menekan pita 4 (lihat Card in deck)
 
 const BOOK_CLOSED := "res://assets/book/Bukuclose.png"
 const BOOK_OPEN := "res://assets/book/Bukuopen.png"
@@ -21,7 +23,7 @@ const BOOK_OPEN := "res://assets/book/Bukuopen.png"
 # Bentuk pita berganti dari btndefault ke btnholder saat disorot / diklik.
 const TAB_DEFAULT := "res://assets/book/btndefault/%d.png"
 const TAB_HOLD := "res://assets/book/btnholder/%d.png"
-const TAB_WIDTH_FRAC := 0.11   # lebar pita = persen dari lebar buku tertutup (besar/kecilkan pita di sini)
+const TAB_WIDTH_FRAC := 0.11   # lebar pita = persen dari CLOSED_WIDTH (besar/kecilkan pita di sini)
 const TAB_Z := 6               # di atas kartu di tangan (kartu = z 5)
 
 # Titik tengah tiap pita, dalam PERSEN ukuran buku (x, y). Kunci = nomor pita.
@@ -42,12 +44,14 @@ const TABS_ON_OPEN := {
 }
 
 # ----- Buku tertutup (kondisi idle) -----
-const CLOSED_WIDTH := 620.0   # lebar buku idle. Besarkan kalau kartu masih menabrak pita
-const CLOSED_Y := 300.0       # posisi atas buku idle. Lebih besar = buku turun, lebih kecil = buku naik
-const CLOSED_Z := 0           # di bawah kartu (kartu = z 5, diatur di battle.gd)
+const CLOSED_WIDTH := 620.0     # lebar dasar buku idle (tinggi dihitung dari sini, ikut proporsi gambar)
+const CLOSED_STRETCH_X := 1.3   # pelebaran KE SAMPING saja. 1.0 = normal, 1.3 = 30% lebih lebar. Tinggi tidak berubah
+const CLOSED_Y := 300.0         # posisi atas buku idle. Lebih besar = buku turun, lebih kecil = buku naik
+const CLOSED_Z := 0             # di bawah kartu (kartu = z 5, diatur di battle.gd)
 
 # ----- Buku terbuka -----
-const BOOK_WIDTH := 640.0     # lebar buku terbuka
+const BOOK_WIDTH := 640.0     # lebar dasar buku terbuka (tinggi dihitung dari sini)
+const OPEN_STRETCH_X := 1.0   # pelebaran ke samping untuk buku terbuka. 1.0 = normal
 const BOOK_TOP := 305.0       # puncak buku = garis pijakan karakter (lebih kecil = lebih ke atas)
 const OPEN_Z := 20            # di atas kartu
 
@@ -59,47 +63,56 @@ const CARD_FIT := 0.95        # seberapa penuh kartu mengisi halaman kiri (1.0 =
 const INK_COLOR := Color(0.1, 0.1, 0.18)
 const GUIDE_COLOR := Color(0.35, 0.35, 0.45, 0.5)
 const LINE_WIDTH := 3.0
+const SHAPE_NAMES := {"line": "garis", "square": "kotak", "triangle": "segitiga", "circle": "lingkaran"}
 
 # Posisi vertikal label akurasi (persen tinggi buku).
 # Lebih kecil = naik, lebih besar = turun.
 const BUTTON_ROW_Y := 0.78
 
-# ----- Bonus akurasi -----
-# Akurasi tepat di batas minimum = bonus 0%. Akurasi 100% = bonus MAX_BONUS.
-# Bonus menambah damage kartu ofensif dan block kartu defensif.
-const MAX_BONUS := 0.5        # 0.5 = maksimal +50%
-
-# Jeda (detik) setelah goresan terakhir sebelum gambar yang kurang akurat dihapus otomatis.
-# Selama jeda ini kamu masih bisa menambah goresan (untuk bentuk yang butuh beberapa goresan).
-const AUTO_CLEAR_DELAY := 0.8
+# ----- Tier akurasi (sesuai GDD, bagian "Drawing effect") -----
+# min   : akurasi minimum tier ini (0.0 - 1.0)
+# label : teks yang tampil
+# mult  : persen efek kartu yang dikeluarkan
+# Urutkan dari tier tertinggi ke terendah.
+const TIERS := [
+	{"min": 0.90, "label": "Perfect!", "mult": 1.0},
+	{"min": 0.80, "label": "Keep it up!", "mult": 0.9},
+	{"min": 0.60, "label": "Good!", "mult": 0.8},
+	{"min": 0.35, "label": "Nice!", "mult": 0.7},
+	{"min": 0.00, "label": "Yah...", "mult": 0.6},
+]
+# Kartu buff: efek tidak berubah selama akurasi >= angka ini, di bawahnya buff MISS.
+const BUFF_MISS_BELOW := 0.35
 
 # ----- Level kesulitan gambar (mengikuti map: GameAssets.selected_enemy_index) -----
-# shapes : bentuk yang mungkin muncul (dipilih acak)
-# tol    : toleransi jarak goresan dari garis panduan (persen dari ukuran bentuk, makin kecil = makin sulit)
-# need   : akurasi minimum supaya kartu terpakai (0.0 - 1.0)
+# tol : toleransi jarak goresan dari garis panduan (persen dari ukuran bentuk, makin kecil = makin sulit)
+# Pola yang muncul ditentukan centang di popup difficulty (GameAssets.selected_shapes).
 const LEVELS := [
-	{"shapes": ["circle", "square", "triangle"], "tol": 0.24, "need": 0.50},
-	{"shapes": ["diamond", "hexagon", "cross"], "tol": 0.18, "need": 0.60},
-	{"shapes": ["star", "heart", "bolt"], "tol": 0.14, "need": 0.70},
+	{"tol": 0.24},
+	{"tol": 0.18},
+	{"tol": 0.14},
 ]
-# false = bentuk hanya jadi panduan, kartu terpakai asal sudah menggambar sesuatu
-const REQUIRE_ACCURACY := true
+
+# Jeda (detik) setelah klik dilepas sebelum kartu otomatis terpakai.
+# Selama jeda ini pemain masih bisa menambah goresan (untuk kotak/segitiga yang butuh beberapa goresan).
+# Isi 0.0 kalau kartu harus langsung terpakai begitu klik dilepas.
+const SUBMIT_DELAY := 0.6
 
 var cards: Array[CardData] = []
 var pad: DrawPad
 var is_open := false
+var current_shape := ""   # bentuk panduan kartu yang sedang / terakhir digambar: line, square, triangle, circle
 
 var _closed_book: Control
 var _open_book: Control
 var _score_label: Label
 var _tol_px := 10.0
-var _need := 0.5
-var _clear_token := 0          # penanda timer hapus otomatis (supaya timer lama diabaikan)
+var _submit_token := 0         # penanda timer kirim otomatis (supaya timer lama diabaikan)
 
 var _tabs: Dictionary = {}     # nomor pita -> BookTab
 var _tabs_root: Control
 var _tabs_tween: Tween
-var _closed_w := 420.0
+var _closed_w := CLOSED_WIDTH  # lebar dasar (tanpa pelebaran), dipakai untuk ukuran pita
 
 
 # ============================================================
@@ -344,6 +357,11 @@ static func _shape_points(kind: String) -> PackedVector2Array:
 			for i in 40:
 				var a := TAU * i / 40.0
 				pts.append(Vector2(cos(a), sin(a)) * 0.95)
+		"line":
+			# Garis lurus dengan kemiringan acak: datar, tegak, atau diagonal
+			var ang := float(randi() % 4) * PI / 4.0
+			var d := Vector2(cos(ang), sin(ang)) * 0.9
+			pts = PackedVector2Array([-d, d])
 		"square":
 			pts = PackedVector2Array([Vector2(-0.8, -0.8), Vector2(0.8, -0.8), Vector2(0.8, 0.8), Vector2(-0.8, 0.8)])
 		"triangle":
@@ -377,11 +395,12 @@ static func _shape_points(kind: String) -> PackedVector2Array:
 	return pts
 
 
-# Bonus (0.0 - MAX_BONUS) dari akurasi
-static func bonus_for(score: float, need: float) -> float:
-	if score < need:
-		return 0.0
-	return clampf((score - need) / maxf(0.01, 1.0 - need), 0.0, 1.0) * MAX_BONUS
+# Tier (label + persen efek) untuk sebuah akurasi 0.0 - 1.0
+static func tier_for(score: float) -> Dictionary:
+	for t in TIERS:
+		if score >= float(t["min"]):
+			return t
+	return TIERS[TIERS.size() - 1]
 
 
 # ============================================================
@@ -400,7 +419,8 @@ func setup() -> void:
 
 	var vp := get_viewport_rect().size
 	var tex := GameAssets.get_texture(BOOK_CLOSED)
-	var closed_size := Vector2(CLOSED_WIDTH, CLOSED_WIDTH * 0.75)
+	# Tinggi dihitung dari lebar dasar (proporsi gambar), lebar dilebarkan oleh CLOSED_STRETCH_X
+	var closed_size := Vector2(CLOSED_WIDTH * CLOSED_STRETCH_X, CLOSED_WIDTH * 0.75)
 	if tex != null:
 		closed_size.y = CLOSED_WIDTH * tex.get_height() / tex.get_width()
 
@@ -421,7 +441,7 @@ func setup() -> void:
 	# Posisi atas buku idle langsung dari CLOSED_Y (tidak dinaikkan otomatis lagi)
 	_closed_book.position = Vector2((vp.x - closed_size.x) / 2.0, CLOSED_Y)
 	add_child(_closed_book)
-	_closed_w = closed_size.x
+	_closed_w = CLOSED_WIDTH   # ukuran pita tidak ikut melebar
 	_make_tabs()
 	_layout_tabs(false, false)
 
@@ -435,12 +455,12 @@ func open(card_list: Array[CardData]) -> void:
 		return
 	setup()   # jaga-jaga kalau belum dibuat
 	is_open = true
-	_clear_token += 1
+	_submit_token += 1
 	cards = card_list.duplicate()
 	z_index = OPEN_Z   # buku terbuka tampil di atas kartu
 
 	var open_tex := GameAssets.get_texture(BOOK_OPEN)
-	var book_size := Vector2(BOOK_WIDTH, BOOK_WIDTH * 0.55)
+	var book_size := Vector2(BOOK_WIDTH * OPEN_STRETCH_X, BOOK_WIDTH * 0.55)
 	if open_tex != null:
 		book_size.y = BOOK_WIDTH * open_tex.get_height() / open_tex.get_width()
 
@@ -516,7 +536,11 @@ func _build_content(bs: Vector2) -> void:
 	# Pilih bentuk sesuai level (map)
 	var level := clampi(GameAssets.selected_enemy_index, 0, LEVELS.size() - 1)
 	var cfg: Dictionary = LEVELS[level]
-	var kind: String = cfg["shapes"][randi() % cfg["shapes"].size()]
+	var pool: Array = GameAssets.selected_shapes
+	if pool.is_empty():
+		pool = ["line", "square", "triangle", "circle"]
+	var kind: String = pool[randi() % pool.size()]
+	current_shape = kind
 	var radius := minf(rp.size.x, rp.size.y) / 2.0 * 0.88
 	var center := rp.size / 2.0
 	var pts := PackedVector2Array()
@@ -524,9 +548,8 @@ func _build_content(bs: Vector2) -> void:
 		pts.append(center + p * radius)
 	pad.set_shape(pts)
 	_tol_px = radius * float(cfg["tol"])
-	_need = float(cfg["need"])
 
-	# --- Info akurasi di bawah halaman kanan (tidak ada tombol lagi) ---
+	# --- Info akurasi di bawah halaman kanan (tidak ada tombol) ---
 	_score_label = Label.new()
 	_score_label.position = Vector2(rp.position.x, bs.y * BUTTON_ROW_Y)
 	_score_label.size = Vector2(rp.size.x, 36)
@@ -546,10 +569,10 @@ func _build_content(bs: Vector2) -> void:
 func _close_book(accepted: bool) -> void:
 	if not is_open:
 		return
-	_clear_token += 1   # batalkan timer hapus otomatis yang masih menunggu
-	var bonus := 0.0
+	_submit_token += 1   # batalkan timer kirim otomatis yang masih menunggu
+	var score := 0.0
 	if accepted and pad != null:
-		bonus = bonus_for(pad.score(_tol_px), _need)
+		score = pad.score(_tol_px)
 
 	is_open = false
 	z_index = CLOSED_Z   # buku tertutup kembali di belakang kartu
@@ -567,7 +590,7 @@ func _close_book(accepted: bool) -> void:
 	_layout_tabs(false, true)
 
 	if accepted:
-		confirmed.emit(bonus)
+		confirmed.emit(score)
 	else:
 		cancelled.emit()
 
@@ -596,6 +619,8 @@ func _make_tabs() -> void:
 		_tabs_root.add_child(tab)
 		_tabs[d[0]] = tab
 	(_tabs[1] as BookTab).pressed.connect(func(): skip_pressed.emit())
+	(_tabs[2] as BookTab).pressed.connect(func(): discard_pressed.emit())
+	(_tabs[4] as BookTab).pressed.connect(func(): deck_pressed.emit())
 
 
 func _book_rect(book_open: bool) -> Rect2:
@@ -610,7 +635,8 @@ func _layout_tabs(book_open: bool, animate: bool) -> void:
 		return
 	var r := _book_rect(book_open)
 	var anchors: Dictionary = TABS_ON_OPEN if book_open else TABS_ON_CLOSED
-	var s := r.size.x / _closed_w
+	# Ukuran pita tidak ikut pelebaran buku: tertutup = 1.0, terbuka = BOOK_WIDTH / lebar dasar
+	var s := (BOOK_WIDTH / _closed_w) if book_open else 1.0
 	if _tabs_tween != null:
 		_tabs_tween.kill()
 	if animate:
@@ -659,37 +685,33 @@ func _on_pad_changed() -> void:
 	_update_score()
 
 
-# Mulai goresan baru: batalkan timer hapus otomatis yang sedang menunggu
+# Goresan baru dimulai: batalkan timer kirim otomatis yang sedang menunggu
 func _on_stroke_started() -> void:
-	_clear_token += 1
+	_submit_token += 1
 
 
-# Goresan selesai: kalau sudah cukup akurat kartu langsung dipakai,
-# kalau belum, gambar dihapus otomatis setelah jeda (kecuali ada goresan baru).
+# Klik dilepas: kartu otomatis terpakai (langsung kalau Perfect, selain itu setelah jeda SUBMIT_DELAY
+# kalau pemain tidak menggores lagi).
 func _on_stroke_finished() -> void:
-	if not is_open or pad == null:
+	if not is_open or pad == null or pad.strokes.is_empty():
 		return
-	var sc := pad.score(_tol_px)
-	var ok := not pad.strokes.is_empty()
-	if REQUIRE_ACCURACY:
-		ok = ok and sc >= _need
-	if ok:
+	if SUBMIT_DELAY <= 0.0 or pad.score(_tol_px) >= float(TIERS[0]["min"]):
 		_close_book(true)
 		return
-	_clear_token += 1
-	var token := _clear_token
-	await get_tree().create_timer(AUTO_CLEAR_DELAY).timeout
-	if token != _clear_token or not is_open or pad == null:
+	_submit_token += 1
+	var token := _submit_token
+	await get_tree().create_timer(SUBMIT_DELAY).timeout
+	if token != _submit_token or not is_open or pad == null or pad.strokes.is_empty():
 		return
-	pad.clear_all()
+	_close_book(true)
 
 
 func _update_score() -> void:
 	if pad == null or _score_label == null:
 		return
 	var sc := pad.score(_tol_px)
-	var bonus := bonus_for(sc, _need)
-	if REQUIRE_ACCURACY:
-		_score_label.text = "Akurasi %d%% (min %d%%)\nBonus +%d%%" % [roundi(sc * 100.0), roundi(_need * 100.0), roundi(bonus * 100.0)]
+	var t := tier_for(sc)
+	if pad.strokes.is_empty():
+		_score_label.text = "Gambar %s. Kartu terpakai saat klik dilepas" % SHAPE_NAMES.get(current_shape, "bentuk")
 	else:
-		_score_label.text = "Akurasi %d%%\nBonus +%d%%" % [roundi(sc * 100.0), roundi(bonus * 100.0)]
+		_score_label.text = "Akurasi %d%% - %s\nEfek kartu %d%%" % [roundi(sc * 100.0), t["label"], roundi(float(t["mult"]) * 100.0)]

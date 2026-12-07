@@ -13,6 +13,25 @@ enum Type { OFFENSIVE, DEFENSIVE, BUFF, DEBUFF }
 @export var description: String = ""
 @export var icon_path: String = ""
 
+# Teks lengkap efek kartu (tooltip). description = versi pendek yang muat di kartu.
+@export var detail: String = ""
+# Efek kartu (dibaca battle.gd). Contoh kunci: dmg, shield, piercing, draw, ink, discard, ...
+@export var fx: Dictionary = {}
+# Remained: tidak ikut dibuang saat end turn, efeknya berubah tiap turn di tangan
+@export var remained: bool = false
+# Fundalized: hanya sekali per room, setelah dipakai masuk ke pile Fundalized
+@export var fundalized: bool = false
+
+# Data runtime (per instance kartu, direset saat kartu masuk pile)
+var base_cost: int = -1
+var held_turns: int = 0
+
+
+func reset_runtime() -> void:
+	if base_cost >= 0:
+		ink_cost = base_cost
+	held_turns = 0
+
 
 static func type_label(t: Type) -> String:
 	match t:

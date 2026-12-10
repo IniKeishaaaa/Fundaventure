@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://bxw1nb8aev1x3"]
+
+[ext_resource type="Texture2D" uid="uid://ccvbci3x6qef7" path="res://assets/textures/ui/Map/map/Frame 8 (1).png" id="1_0abew"]
+[ext_resource type="Script" uid="uid://dmv86s5h03mnd" path="res://scenes/dungeon/map/dungeon_map.gd" id="1_q68xp"]
+[ext_resource type="PackedScene" uid="uid://cwlvxu86drmwo" path="res://scenes/dungeon/map/map_node.tscn" id="2_6s24p"]
+[ext_resource type="Texture2D" uid="uid://l6lspk3ar0bd" path="res://assets/textures/Backgrounds/background_2.png" id="2_d2hyg"]
+[ext_resource type="Texture2D" uid="uid://k7flgsh31roq" path="res://assets/textures/ui/Map/map/icon/button.PNG" id="2_ek78f"]
+[ext_resource type="Texture2D" uid="uid://dnktyrkccfx7i" path="res://assets/textures/ui/Map/map/Background.PNG" id="3_ek78f"]
+[ext_resource type="Texture2D" uid="uid://ifbj81vxw7bk" path="res://assets/textures/ui/Map/map/icon/hover button.PNG" id="3_sidpp"]
+
+[node name="DungeonMap" type="Control" unique_id=602869912]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_q68xp")
+map_node_scene = ExtResource("2_6s24p")
+fallback_margin_left = 0.095
+fallback_margin_right = 0.073
+fallback_margin_top = 0.056
+fallback_margin_bottom = 0.039
+
+[node name="Background" type="TextureRect" parent="." unique_id=567729474]
+self_modulate = Color(1, 1, 1, 0.83137256)
+layout_mode = 0
+offset_left = -515.0
+offset_top = -192.0
+offset_right = 2448.0
+offset_bottom = 1315.0
+texture = ExtResource("3_ek78f")
+expand_mode = 1
+metadata/_edit_lock_ = true
+
+[node name="MapContainer" type="Control" parent="." unique_id=1076146632]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LinesContainer" type="Control" parent="MapContainer" unique_id=1028020033]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="NodesContainer" type="Control" parent="MapContainer" unique_id=906364506]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="PathsLayer" type="Control" parent="MapContainer" unique_id=1925935349]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="NodesLayer" type="Control" parent="MapContainer" unique_id=18374458]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MapPolygonGuide" type="Polygon2D" parent="MapContainer" unique_id=262655573]
+position = Vector2(199, 395)
+color = Color(1, 1, 1, 0)
+polygon = PackedVector2Array(33, 13, 171, -48, 339, -68, 412, -20, 543, -18, 639, -127, 946, -183, 1205, -244, 1355, -142, 1475, 30, 1521, 147, 1558, 241, 1123, 388, 591, 597, 518, 387, 392, 161, 97, 172)
+
+[node name="Button Back" type="TextureButton" parent="." unique_id=1237889402]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 37.0
+offset_right = 503.0
+offset_bottom = 125.0
+texture_normal = ExtResource("2_ek78f")
+texture_hover = ExtResource("3_sidpp")
+
+[node name="Button next" type="TextureButton" parent="." unique_id=709397714]
+layout_mode = 0
+offset_left = 1429.0
+offset_top = 947.0
+offset_right = 1906.0
+offset_bottom = 1035.0
+texture_normal = ExtResource("2_ek78f")
+texture_hover = ExtResource("3_sidpp")
+flip_h = true
+
+[node name="Frontground2" type="TextureRect" parent="." unique_id=461121911]
+modulate = Color(1, 1, 1, 0.6)
+z_index = 6
+layout_mode = 0
+offset_left = -7.0
+offset_top = -6.0
+offset_right = 1927.0
+offset_bottom = 1084.0
+mouse_filter = 2
+texture = ExtResource("1_0abew")
+expand_mode = 1
+metadata/_edit_lock_ = true
+
+[node name="Frontground" type="TextureRect" parent="." unique_id=1379916803]
+modulate = Color(1, 1, 1, 0.24313726)
+z_index = 5
+layout_mode = 0
+offset_left = 5.0
+offset_top = -3.0
+offset_right = 1925.0
+offset_bottom = 1077.0
+mouse_filter = 2
+texture = ExtResource("2_d2hyg")
+metadata/_edit_lock_ = true
+
+[node name="MapNode" parent="." unique_id=284433650 instance=ExtResource("2_6s24p")]
+visible = false
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 108.0
+offset_bottom = 108.0

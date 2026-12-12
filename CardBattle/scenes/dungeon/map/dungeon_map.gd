@@ -499,6 +499,7 @@ func _build_view() -> void:
 		inst.floor_index = d["step"]
 		inst.col_index = d["lane"]
 		inst.node_type = d["type"]
+		inst.is_current = (id == RunState.current_id)
 		inst.set_meta("map_id", id)
 		var is_done: bool = RunState.visited.has(id)
 		var is_start: bool = (d["type"] == TYPE_START)

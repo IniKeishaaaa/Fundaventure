@@ -31,6 +31,13 @@ enum NodeType { BATTLE, ELITE, EVENT, SHOP, TREASURE, REST, BOSS, START } # STAR
 		is_visited = value
 		_update_state()
 
+# Node tempat player berdiri sekarang -> ikonnya diganti ikon player
+@export var is_current: bool = false:
+	set(value):
+		is_current = value
+		_apply_node_type_visual()
+		_update_state()
+
 # Node yang bisa diklik sekarang (langkah berikutnya dari posisi player).
 # Node yang belum waktunya (tapi masih bisa dicapai) tidak bisa diklik, tetapi TANPA lock icon.
 @export var is_available: bool = false:
@@ -75,13 +82,21 @@ func _capture_initial_state() -> void:
 func _apply_node_type_visual() -> void:
 	if not is_node_ready() or not destination_icon:
 		return
-	if icon_textures.has(node_type) and icon_textures[node_type] != null:
-		destination_icon.texture = icon_textures[node_type]
+
+	# START yang sudah ditinggalkan player: ikonnya hilang
+	if node_type == NodeType.START and not is_current:
+		destination_icon.visible = false
+		return
+
+	destination_icon.visible = true
+	var shown_type: int = NodeType.START if is_current else node_type
+	if icon_textures.has(shown_type) and icon_textures[shown_type] != null:
+		destination_icon.texture = icon_textures[shown_type]
 	_fit_destination_icon()
 
-# Hanya untuk node START. Ikon lain tetap memakai pengaturan asli dari scene.
+# Sekarang berlaku untuk node mana pun yang sedang jadi posisi player
 func _fit_destination_icon() -> void:
-	if not destination_icon or node_type != NodeType.START:
+	if not destination_icon or not is_current:
 		return
 	destination_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	destination_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -95,7 +110,7 @@ func _update_state() -> void:
 		return
 
 	# Node START (ikon player): hanya penanda posisi, tidak bisa diklik, tanpa lock
-	if node_type == NodeType.START:
+	if node_type == NodeType.START or is_current:
 		disabled = true
 		if lock_icon:
 			lock_icon.visible = false

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bhdj8blkutlp4"]
+
+[ext_resource type="Script" uid="uid://cmgeqq1tl2ue2" path="res://scripts/features/battle/battle_controller.gd" id="1_7gynk"]
+[ext_resource type="FontFile" uid="uid://bhvl05ivdy4tq" path="res://assets/fonts/PatrickHand-Regular.ttf" id="1_ffvsa"]
+
+[sub_resource type="Theme" id="Theme_xd4uy"]
+default_font = ExtResource("1_ffvsa")
+
+[node name="Battle" type="Control" unique_id=1141581410]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_xd4uy")
+script = ExtResource("1_7gynk")

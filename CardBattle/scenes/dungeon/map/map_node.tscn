@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://cwlvxu86drmwo"]
+
+[ext_resource type="Script" uid="uid://t21riwxxumin" path="res://scenes/dungeon/map/map_node.gd" id="1_uttqo"]
+[ext_resource type="Texture2D" uid="uid://eb10cyuapob7" path="res://assets/textures/ui/Map/map/icon/hover.PNG" id="2_tdsbe"]
+[ext_resource type="Texture2D" uid="uid://bv0xasj87e2no" path="res://assets/textures/ui/Map/map/icon/battle.PNG" id="3_4n35b"]
+[ext_resource type="Texture2D" uid="uid://cruuuo8lfp41d" path="res://assets/textures/ui/Map/map/icon/elit.PNG" id="3_d50vv"]
+[ext_resource type="Texture2D" uid="uid://tgegwulg4u8k" path="res://assets/textures/ui/Map/map/icon/event.PNG" id="4_c34if"]
+[ext_resource type="Texture2D" uid="uid://byypfq05m6nwl" path="res://assets/textures/ui/Map/map/icon/lock.PNG" id="4_umfpo"]
+[ext_resource type="Texture2D" uid="uid://04d77kt1f2j4" path="res://assets/textures/ui/Map/map/icon/shop.PNG" id="5_nw406"]
+[ext_resource type="Texture2D" uid="uid://dmiyrkfnuh3rg" path="res://assets/textures/ui/Map/map/icon/peti.PNG" id="6_l4oit"]
+[ext_resource type="Texture2D" uid="uid://dott7wtmvxccx" path="res://assets/textures/ui/Map/map/icon/safe.PNG" id="7_w5jj7"]
+[ext_resource type="Texture2D" uid="uid://clru2fuisgxn3" path="res://assets/textures/ui/Map/map/icon/bos.PNG" id="8_c34if"]
+[ext_resource type="Texture2D" uid="uid://ddnncrc72d1ce" path="res://assets/textures/ui/Map/map/icon/player.PNG" id="9_nw406"]
+
+[node name="MapNode" type="TextureButton" unique_id=284433650]
+modulate = Color(1, 1, 1, 0.6666667)
+anchors_preset = -1
+anchor_left = 0.26000002
+anchor_top = 0.363
+anchor_right = 0.316
+anchor_bottom = 0.46300003
+offset_left = -0.20004272
+offset_top = -0.040008545
+offset_right = 0.27996826
+offset_bottom = -0.040039063
+scale = Vector2(0.8, 0.8)
+pivot_offset = Vector2(55, 55)
+script = ExtResource("1_uttqo")
+icon_textures = {
+0: ExtResource("3_4n35b"),
+1: ExtResource("3_d50vv"),
+2: ExtResource("4_c34if"),
+3: ExtResource("5_nw406"),
+4: ExtResource("6_l4oit"),
+5: ExtResource("7_w5jj7"),
+6: ExtResource("8_c34if"),
+7: ExtResource("9_nw406")
+}
+waiting_modulate = Color(0.4817894, 0.48178953, 0.48178923, 1)
+start_icon_size = Vector2(300, 300)
+
+[node name="HoverRing" type="TextureRect" parent="." unique_id=327154076]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_tdsbe")
+
+[node name="DestinationIcon" type="TextureRect" parent="." unique_id=378992583]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.6507317, 0.6507317)
+pivot_offset = Vector2(75, 75)
+mouse_filter = 2
+texture = ExtResource("3_4n35b")
+
+[node name="LockIcon" type="TextureRect" parent="." unique_id=497390034]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_umfpo")

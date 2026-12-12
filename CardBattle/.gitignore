@@ -1,0 +1,9 @@
+# Godot generated/cache files
+.godot/
+.export/
+*.tmp
+*.log
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db

@@ -26,7 +26,7 @@ const DEFAULT_STYLE := {
 	"icon_area": Rect2(27, 44, 46, 46),
 	"name_size": 13,
 	"desc_size": 10,
-	"text_height": 84,
+	"text_height": 62,
 }
 
 const CARD_STYLE := {
@@ -35,42 +35,42 @@ const CARD_STYLE := {
 		"icon_area": Rect2(27, 44, 46, 46),
 		"name_size": 13,
 		"desc_size": 10,
-		"text_height": 84,
+		"text_height": 62,
 	},
 	"Tusukan": {
 		"icon": "",
 		"icon_area": Rect2(27, 44, 46, 46),
 		"name_size": 13,
 		"desc_size": 10,
-		"text_height": 84,
+		"text_height": 62,
 	},
 	"Semangat": {
 		"icon": "",
 		"icon_area": Rect2(27, 44, 46, 46),
 		"name_size": 13,
 		"desc_size": 10,
-		"text_height": 84,
+		"text_height": 62,
 	},
 	"Kutukan": {
 		"icon": "",
 		"icon_area": Rect2(27, 44, 46, 46),
 		"name_size": 13,
 		"desc_size": 10,
-		"text_height": 84,
+		"text_height": 62,
 	},
 	"Perisai Tinta": {
 		"icon": "",
 		"icon_area": Rect2(27, 44, 46, 46),
 		"name_size": 13,
 		"desc_size": 10,
-		"text_height": 84,
+		"text_height": 62,
 	},
 	"Dinding Tinta": {
 		"icon": "",
 		"icon_area": Rect2(27, 44, 46, 46),
 		"name_size": 13,
 		"desc_size": 10,
-		"text_height": 84,
+		"text_height": 62,
 	},
 }
 
@@ -93,8 +93,6 @@ const PRESS_SCALE := 0.95    # ukuran saat tombol mouse ditekan
 const ANIM_TIME := 0.12      # durasi animasi (detik)
 const SELECT_LIFT := 30.0    # seberapa tinggi kartu naik saat DIPILIH (px)
 const SELECT_TINT := Color(1.0, 1.0, 0.7)   # warna kartu yang dipilih
-const FUNDALIZED_COLOR := Color(1.0, 0.82, 0.25)   # penanda kartu Fundalized
-const REMAINED_COLOR := Color(0.6, 0.85, 1.0)      # penanda kartu Remained
 
 var data: CardData
 var visual: Control          # semua tampilan kartu ada di sini (yang dianimasikan)
@@ -146,10 +144,6 @@ func setup(card: CardData, affordable: bool) -> void:
 
 	# Lapisan 3: teks (cost, nama, deskripsi)
 	_add_texts(card, style)
-
-	# Tooltip: efek lengkap kartu
-	if card.detail != "":
-		tooltip_text = card.detail
 
 	# Kartu redup kalau ink tidak cukup
 	modulate = Color(1, 1, 1, 1) if affordable else Color(0.5, 0.5, 0.5, 1)
@@ -204,13 +198,6 @@ func _add_texts(card: CardData, style: Dictionary) -> void:
 	cost.position = Vector2(8, 12)
 	visual.add_child(cost)
 
-	# Penanda kartu Fundalized (emas, pojok kanan atas) supaya beda dari kartu normal
-	if card.fundalized:
-		_add_badge("F", FUNDALIZED_COLOR, Vector2(CARD_SIZE.x - 26, 10))
-	# Penanda kartu Remained (biru muda, di bawah penanda Fundalized / pojok kanan atas)
-	if card.remained:
-		_add_badge("R", REMAINED_COLOR, Vector2(CARD_SIZE.x - 26, 36 if card.fundalized else 10))
-
 	# Teks nama & deskripsi langsung di atas kartu (tanpa strip hitam dan tanpa outline)
 	var text_h: float = style["text_height"]
 	var box := VBoxContainer.new()
@@ -235,29 +222,6 @@ func _add_texts(card: CardData, style: Dictionary) -> void:
 	desc_label.add_theme_color_override("font_color", TEXT_COLOR)
 	desc_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(desc_label)
-
-
-func _add_badge(letter: String, color: Color, pos: Vector2) -> void:
-	var bg := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = color
-	sb.set_corner_radius_all(9)
-	sb.border_color = Color(0.1, 0.1, 0.18)
-	sb.set_border_width_all(1)
-	bg.add_theme_stylebox_override("panel", sb)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.position = pos
-	bg.size = Vector2(18, 18)
-	visual.add_child(bg)
-	var l := Label.new()
-	l.text = letter
-	l.add_theme_font_size_override("font_size", 13)
-	l.add_theme_color_override("font_color", TEXT_COLOR)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.size = Vector2(18, 18)
-	bg.add_child(l)
 
 
 # ============================================================

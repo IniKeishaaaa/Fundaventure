@@ -18,6 +18,10 @@ config/name="Fundaventure"
 run/main_scene="res://scenes/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7")
 
+[autoload]
+
+RunStateMap="*uid://v2wfd42p2dsh"
+
 [display]
 
 window/size/viewport_width=1920

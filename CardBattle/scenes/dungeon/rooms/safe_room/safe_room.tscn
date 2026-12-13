@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://6hd1xbntj87b"]
+
+[ext_resource type="Texture2D" uid="uid://47cyqa5o43ed" path="res://assets/textures/ui/book/btndefault/4.png" id="1_uiifk"]
+[ext_resource type="Texture2D" uid="uid://bpue753ck37da" path="res://assets/textures/ui/book/btnholder/4.png" id="2_sch0k"]
+[ext_resource type="Script" uid="uid://b634vd7px8xf1" path="res://scenes/dungeon/rooms/battle_room/back button test.gd" id="3_n675f"]
+
+[node name="SafeRoom" type="Node2D" unique_id=1177819147]
+
+[node name="Label" type="Label" parent="." unique_id=113561210]
+offset_left = 881.0
+offset_top = 337.0
+offset_right = 974.0
+offset_bottom = 360.0
+scale = Vector2(2.0829492, 2.3842957)
+text = "safe room"
+
+[node name="Button back test" type="TextureButton" parent="." unique_id=668314885]
+offset_left = 859.0
+offset_top = 412.00006
+offset_right = 952.0
+offset_bottom = 461.00006
+scale = Vector2(2.0829484, 2.384295)
+texture_normal = ExtResource("1_uiifk")
+texture_hover = ExtResource("2_sch0k")
+script = ExtResource("3_n675f")

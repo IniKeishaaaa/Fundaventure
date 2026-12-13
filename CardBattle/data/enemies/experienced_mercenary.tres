@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_rah2h"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_elite.tres" id="2_lb11h"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_gc3j6"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/experienced_mercenary.png" id="4_ixsyd"]
+
+[sub_resource type="Resource" id="Resource_b2jda"]
+script = ExtResource("1_rah2h")
+display_name = "Tebasan Ringan"
+atk_mult = 4.0
+bonus_status = "piercing"
+bonus_per_stack = 1
+
+[sub_resource type="Resource" id="Resource_wkjuh"]
+script = ExtResource("1_rah2h")
+display_name = "Tebasan"
+tier = 1
+atk_mult = 5.0
+bonus_status = "piercing"
+bonus_per_stack = 1
+
+[sub_resource type="Resource" id="Resource_1o6b1"]
+script = ExtResource("1_rah2h")
+display_name = "Tebasan Berat"
+tier = 2
+atk_mult = 6.0
+bonus_status = "piercing"
+bonus_per_stack = 1
+
+[sub_resource type="Resource" id="Resource_8mgem"]
+script = ExtResource("1_rah2h")
+display_name = "Tameng Veteran"
+kind = 1
+shield = 50
+
+[sub_resource type="Resource" id="Resource_ibf0e"]
+script = ExtResource("1_rah2h")
+display_name = "Kuda-kuda"
+kind = 2
+status = "fortified"
+stacks = 1
+target = 1
+
+[sub_resource type="Resource" id="Resource_wwqdf"]
+script = ExtResource("1_rah2h")
+display_name = "Asah Pedang"
+kind = 2
+status = "piercing"
+stacks = 3
+target = 1
+
+[resource]
+script = ExtResource("3_gc3j6")
+id = "experienced_mercenary"
+display_name = "Experienced Mercenary"
+description = "Mercenary veteran. Piercing bertumpuk membuat tebasannya makin sakit."
+category = 1
+sprite = ExtResource("4_ixsyd")
+visual_size = Vector2(220, 220)
+max_hp = 920
+attack = 6
+actions = Array[ExtResource("1_rah2h")]([SubResource("Resource_b2jda"), SubResource("Resource_wkjuh"), SubResource("Resource_1o6b1"), SubResource("Resource_8mgem"), SubResource("Resource_ibf0e"), SubResource("Resource_wwqdf")])
+ai = ExtResource("2_lb11h")

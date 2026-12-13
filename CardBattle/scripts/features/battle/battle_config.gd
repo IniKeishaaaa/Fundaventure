@@ -1,17 +1,14 @@
 class_name BattleConfig
 extends RefCounted
-## Semua angka pengaturan battle ada di sini. Ubah di sini saja untuk balancing / tuning.
-## (Angka status effect ada di status_effects/status_manager.gd)
+## Angka TAMPILAN battle (layout, getar, bar). Angka GAMEPLAY ada di file data (bisa diubah di Inspector):
+##   data/run_config.tres     : HP pemain, ink, draw, ukuran tangan, slot tool, deck awal, rarity, skala musuh
+##   data/status_config.tres  : angka status effect
+##   data/rooms/*.tres        : musuh per room, kesulitan gambar, reward
+##   data/enemies/*.tres      : stat & aksi tiap monster, data/enemies/ai/*.tres untuk AI
+##   data/cards/*.tres, data/drawing_tools/*.tres
 
-# ===== ATURAN DASAR =====
-const PLAYER_START_HP := 50
-const BASE_INK := 3              # Ink poin dasar, di-reset tiap turn
-const MAX_HAND := 15             # Maksimal kartu di tangan
-const DRAW_PER_TURN := 5         # Jumlah kartu ditarik tiap turn
-const RESHUFFLE_THRESHOLD := 5   # Sisa kartu di deck <= ini -> discard pile balik ke deck
-
-# Lebar area kartu di tangan (sebatas lebar buku). Besarkan kalau ingin kartu lebih renggang.
-const HAND_WIDTH := 499.0
+# Posisi & ukuran buku, kartu di tangan, karakter, pesan, dan pile Fundalized TIDAK diatur di sini:
+# buka scenes/battle/battle.tscn lalu geser kotak di dalam node "Layout".
 
 # ===== RESOURCE =====
 const GAME_FONT := "res://assets/fonts/PatrickHand-Regular.ttf"
@@ -31,18 +28,6 @@ const ENEMY_BAR_FRAME := "res://assets/textures/ui/barbawah/Healt.PNG"   # dipak
 const ENEMY_BAR_WIDTH := 200.0
 # Area isi bar di dalam bingkai: Rect2(x, y, lebar, tinggi) dalam PERSEN ukuran bingkai.
 const ENEMY_FILL_AREA := Rect2(0.03, 0.2, 0.94, 0.6)
-# Ukuran gambar musuh, dan geser bar HP dari posisi dasar (tepat di atas kepala, rata tengah).
-const ENEMY_VISUAL_SIZE := Vector2(160, 200)
-const ENEMY_BAR_OFFSET := Vector2(0, -6)
 
-# ===== DRAWING TOOL (daftar tool ada di drawing_tool_db.gd) =====
-const TOOL_DRIP_DMG := 8          # Drip Paint: dmg serangan lanjutan per stack
-const TOOL_FILL_SHIELD := 10      # Fill Tool: shield per stack
-const TOOL_COMBO_COUNT := 3       # Drip Paint / Fill Tool aktif tiap sekian kartu sejenis dalam satu turn
-const TOOL_PENCIL_DMG := 5        # Pencil: +dmg tiap serangan (per stack)
-const TOOL_PEN_DMG := 15          # Pen: +dmg tiap serangan (per stack)
-const TOOL_REPEATABLE := ["new_ink_bottle", "spray_paint", "drip_paint", "fill_tool"]   # diulang oleh Undo
-
-# ===== PILE FUNDALIZED (pojok kanan bawah) =====
-const FUNDALIZED_PILE_MARGIN := Vector2(24, 24)
+# ===== PILE FUNDALIZED =====
 const FUNDALIZED_PILE_Z := 6      # di atas kartu di tangan (z 5)

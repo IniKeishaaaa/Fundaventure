@@ -1,33 +1,24 @@
 class_name EnemyInstance
-extends RefCounted
-## Data satu musuh di battle. Dibuat dari GameAssets.enemy_list.
+extends Combatant
+## Satu musuh yang hidup di battle, dibuat dari EnemyData.
 
-var index := 0
-var enemy_name := ""
-var hp := 60
-var max_hp := 60
-var attack := 8
-var status := StatusManager.new_enemy_status()
-
-
-static func from_index(i: int) -> EnemyInstance:
-	var inst := EnemyInstance.new()
-	inst.index = clampi(i, 0, GameAssets.enemy_list.size() - 1)
-	var data: Dictionary = GameAssets.enemy_list[inst.index]
-	inst.enemy_name = data["name"]
-	inst.max_hp = data["hp"]
-	inst.hp = inst.max_hp
-	inst.attack = data["attack"]
-	return inst
+var data: EnemyData
+var attack := 0
+var planned: Array[EnemyAction] = []    # intent: aksi yang akan dipakai di turn musuh berikutnya
+var cooldowns: Dictionary = {}          # EnemyAction -> sisa turn
+var turns_taken := 0
+var slot := 0                           # posisi di arena (untuk UI)
 
 
-func stack(key: String) -> int:
-	return int(status.get(key, 0))
+static func create(p_data: EnemyData) -> EnemyInstance:
+	var e := EnemyInstance.new()
+	e.data = p_data
+	e.display_name = p_data.display_name
+	e.max_hp = maxi(1, roundi(p_data.max_hp * RunState.config().hp_scale(p_data.category)))
+	e.hp = e.max_hp
+	e.attack = p_data.attack
+	return e
 
 
-func add_stack(key: String, n: int) -> void:
-	status[key] = stack(key) + n
-
-
-func set_stack(key: String, n: int) -> void:
-	status[key] = n
+func category() -> EnemyData.Category:
+	return data.category

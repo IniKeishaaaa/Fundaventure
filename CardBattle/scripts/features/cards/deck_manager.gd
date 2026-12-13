@@ -1,37 +1,39 @@
 class_name DeckManager
 extends RefCounted
-## Semua tumpukan kartu: draw pile, hand, discard pile, dan Fundalized pile.
+## Semua tumpukan kartu dalam satu battle: draw pile, hand, discard pile, dan Fundalized pile.
+## Deck diisi dari RunInventory (kartu milik run), jadi kartu loot otomatis ikut.
 
 var draw_pile: Array[CardData] = []      # Card in deck
 var hand: Array[CardData] = []           # Card in hand
 var discard_pile: Array[CardData] = []   # Discard pile
 var fundalized_pile: Array[CardData] = []   # Fundalized yang sudah dipakai di room ini (tidak kembali ke deck)
+var max_hand := 15
+var reshuffle_threshold := 0
 
 
-# Deck awal + kartu hasil loot dari battle sebelumnya, lalu dikocok.
-func build_for_battle() -> void:
-	draw_pile = CardDatabase.build_starter_deck()
-	LootStore.load_data()
-	for card_name in LootStore.cards:
-		# Kartu baru supaya tiap kartu loot adalah objek sendiri. Nama yang sudah tidak ada diabaikan.
-		var c := CardDatabase.find_by_name(card_name)
-		if c != null:
-			draw_pile.append(c)
+func _init(p_max_hand := 15, p_reshuffle_threshold := 0) -> void:
+	max_hand = p_max_hand
+	reshuffle_threshold = p_reshuffle_threshold
+
+
+func build_for_battle(cards: Array[CardData]) -> void:
+	draw_pile = cards.duplicate()
+	hand.clear()
+	discard_pile.clear()
+	fundalized_pile.clear()
 	draw_pile.shuffle()
 
 
-# Aturan: kalau sisa deck <= 5, discard pile balik ke deck lalu dikocok.
+## Tarik kartu. Discard pile dikocok balik saat deck habis (atau sisa <= reshuffle_threshold).
 func draw(count: int) -> Array[CardData]:
 	var drawn: Array[CardData] = []
-	if draw_pile.size() <= BattleConfig.RESHUFFLE_THRESHOLD:
-		recycle_discard()
 	for i in count:
-		if draw_pile.is_empty():
+		if draw_pile.size() <= reshuffle_threshold:
 			recycle_discard()
-			if draw_pile.is_empty():
-				break
+		if draw_pile.is_empty():
+			break
 		var card: CardData = draw_pile.pop_back()
-		if hand.size() < BattleConfig.MAX_HAND:
+		if hand.size() < max_hand:
 			hand.append(card)
 			drawn.append(card)
 		else:

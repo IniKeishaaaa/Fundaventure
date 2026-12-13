@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_jys48"]
+
+[resource]
+script = ExtResource("1_jys48")
+id = "fill_tool"
+display_name = "Fill Tool"
+description = "+10 shield per stack tiap 3 kartu defensif dalam satu turn."
+rarity = 2
+price = 200
+effect = 6
+max_stack = 3
+value = 10
+shapes = PackedStringArray()
+combo_count = 3

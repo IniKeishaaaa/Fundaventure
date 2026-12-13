@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_01wlt"]
+
+[resource]
+script = ExtResource("1_01wlt")
+id = "intip_jaga"
+display_name = "Intip Jaga"
+type = 2
+rarity = 1
+description = "Tarik 2, ada defensif = tarik 1 lagi"
+detail = "Draw 2 cards, if one of them is defensive, draw one more card"
+fx = {
+"draw": 2,
+"draw_bonus_type": "defensive"
+}

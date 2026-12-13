@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoomConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/battle/room_config.gd" id="1_04ubt"]
+
+[resource]
+script = ExtResource("1_04ubt")
+type = 2
+display_name = "Boss Room"
+description = "Voura, boss akhir. Menang = run selesai (tanpa reward)."
+boss_count = 1
+normal_min = 0
+normal_max = 0
+drawing_tolerance = 0.14
+gives_reward = false
+card_rarity_weights = PackedInt32Array()

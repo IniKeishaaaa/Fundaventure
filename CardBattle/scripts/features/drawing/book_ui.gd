@@ -3,78 +3,49 @@ class_name BookUI
 extends Control
 
 # Buku yang selalu ada di layar battle:
-# - Idle            : buku TERTUTUP (Bukuclose.png), di BELAKANG kartu di tangan
-# - Kartu dipilih   : buku TERBUKA (Bukuopen.png). Kiri = kartu yang dipilih, kanan = gambar bentuk
-# - Gambar cukup akurat : kartu otomatis dipakai dan buku menutup lagi
+# - Idle (memilih kartu): buku agak tertutup (Bukuclose.png) di bawah, kartu di tangan tampil di ATAS buku
+# - Kartu dipilih       : buku naik & terbuka (Bukuopen.png). Kiri = kartu yang dipilih, kanan = gambar pola
+# - Selesai menggambar  : kartu dipakai, buku turun & kembali agak tertutup
+#
+# POSISI & UKURAN diatur dari node "Layout" di scenes/battle/battle.tscn (kotak BookIdle, BookDrawing,
+# LeftPage, RightPage, Tab*) -> cukup geser kotaknya di editor, tidak perlu ubah kode.
 
 signal confirmed(score: float)   # gambar dikumpulkan. score = akurasi 0.0 - 1.0 (tier efek dihitung lewat DrawingRules)
-signal cancelled                 # (tidak dipakai lagi, dibiarkan supaya battle.gd tidak error)
+signal cancelled                 # buku ditutup tanpa menggambar
 
-signal skip_pressed              # pemain menekan pita 1 (skip turn)
-signal discard_pressed           # pemain menekan pita 2 (lihat Discard pile)
-signal deck_pressed              # pemain menekan pita 4 (lihat Card in deck)
+signal skip_pressed              # pemain menekan pita End Turn
+signal discard_pressed           # pemain menekan pita Discard (lihat Discard pile)
+signal deck_pressed              # pemain menekan pita Deck (lihat Card in deck)
 
 const BOOK_CLOSED := "res://assets/textures/ui/book/Bukuclose.png"
 const BOOK_OPEN := "res://assets/textures/ui/book/Bukuopen.png"
 
 # ----- Pita di sisi buku -----
-# 1 = skip turn (kanan atas)   2 = kartu discard (kanan bawah)
-# 3 = ink poin (kiri atas, tidak bisa diklik)   4 = kartu di deck (kiri bawah)
+# 1 = end turn   2 = kartu discard   3 = ink poin (tidak bisa diklik)   4 = kartu di deck
 # Bentuk pita berganti dari btndefault ke btnholder saat disorot / diklik.
 const TAB_DEFAULT := "res://assets/textures/ui/book/btndefault/%d.png"
 const TAB_HOLD := "res://assets/textures/ui/book/btnholder/%d.png"
-const TAB_WIDTH_FRAC := 0.11   # lebar pita = persen dari CLOSED_WIDTH (besar/kecilkan pita di sini)
+const TAB_NODES := {1: "TabEndTurn", 2: "TabDiscard", 3: "TabInk", 4: "TabDeck"}
 const TAB_Z := 6               # di atas kartu di tangan (kartu = z 5)
 
-# Titik tengah tiap pita, dalam PERSEN ukuran buku (x, y). Kunci = nomor pita.
-# Angka di luar 0..1 berarti pita menonjol keluar dari tepi buku.
-# Buku idle (Bukuclose.png, bentuk miring):
-const TABS_ON_CLOSED := {
-	1: Vector2(0.945, 0.200),
-	2: Vector2(0.955, 0.560),
-	3: Vector2(0.055, 0.210),
-	4: Vector2(0.070, 0.525),
-}
-# Buku terbuka (Bukuopen.png, bentuk datar):
-const TABS_ON_OPEN := {
-	1: Vector2(1.0030, 0.200),
-	2: Vector2(1.01, 0.800),
-	3: Vector2(-0.001100, 0.210),
-	4: Vector2(-0.010100, 0.800),
-}
-
-# ----- Buku tertutup (kondisi idle) -----
-const CLOSED_WIDTH := 620.0     # lebar dasar buku idle (tinggi dihitung dari sini, ikut proporsi gambar)
-const CLOSED_STRETCH_X := 1.3   # pelebaran KE SAMPING saja. 1.0 = normal, 1.3 = 30% lebih lebar. Tinggi tidak berubah
-const CLOSED_Y := 300.0         # posisi atas buku idle. Lebih besar = buku turun, lebih kecil = buku naik
-const CLOSED_Z := 0             # di bawah kartu (kartu = z 5, diatur di battle.gd)
-
-# ----- Buku terbuka -----
-const BOOK_WIDTH := 640.0     # lebar dasar buku terbuka (tinggi dihitung dari sini)
-const OPEN_STRETCH_X := 1.0   # pelebaran ke samping untuk buku terbuka. 1.0 = normal
-const BOOK_TOP := 305.0       # puncak buku = garis pijakan karakter (lebih kecil = lebih ke atas)
-const OPEN_Z := 20            # di atas kartu
-
-# Posisi halaman sebagai PERSEN dari ukuran gambar buku: Rect2(x, y, lebar, tinggi)
-const LEFT_PAGE := Rect2(0.09, 0.16, 0.38, 0.62)
-const RIGHT_PAGE := Rect2(0.53, 0.16, 0.38, 0.62)
+const CLOSED_Z := 0            # buku idle di bawah kartu di tangan (kartu = z 5)
+const OPEN_Z := 20             # buku terbuka di atas kartu
+const ANIM_TIME := 0.32        # durasi animasi buku naik / turun (detik)
+const SLIDE_DISTANCE := 420.0  # seberapa jauh buku bergeser ke bawah saat berganti (px)
 
 const SCORE_TEXT_COLOR := Color(0.1, 0.1, 0.18)
 const CARD_FIT := 0.95        # seberapa penuh kartu mengisi halaman kiri (1.0 = pas)
 const SHAPE_NAMES := {"line": "garis", "square": "kotak", "triangle": "segitiga", "circle": "lingkaran"}
 
-# Posisi vertikal label akurasi (persen tinggi buku).
-# Lebih kecil = naik, lebih besar = turun.
-const BUTTON_ROW_Y := 0.78
+## Sumber posisi (node Layout di scene battle). Null = pakai posisi bawaan BattleLayout.DEFAULTS.
+var layout: BattleLayout
 
-# ----- Level kesulitan gambar (mengikuti map: GameAssets.selected_enemy_index) -----
-# tol : toleransi jarak goresan dari garis panduan (persen dari ukuran bentuk, makin kecil = makin sulit)
-# Pola yang muncul ditentukan centang di popup difficulty (GameAssets.selected_shapes).
-const LEVELS := [
-	{"tol": 0.24},
-	{"tol": 0.18},
-	{"tol": 0.14},
-]
+# ----- Kesulitan gambar -----
+# drawing_tolerance: toleransi jarak goresan dari garis panduan (persen ukuran bentuk, makin kecil = makin sulit).
+#   Diisi controller dari RoomConfig (data/rooms/*.tres): normal 0.24, elite 0.18, boss 0.14.
+# shape_pool: pola yang boleh muncul, dari pilihan difficulty di menu (RunState.shapes).
+var drawing_tolerance := 0.24
+var shape_pool: Array[String] = []
 
 # Jeda (detik) setelah klik dilepas sebelum kartu otomatis terpakai.
 # Selama jeda ini pemain masih bisa menambah goresan (untuk kotak/segitiga yang butuh beberapa goresan).
@@ -95,7 +66,11 @@ var _submit_token := 0         # penanda timer kirim otomatis (supaya timer lama
 var _tabs: Dictionary = {}     # nomor pita -> BookTab
 var _tabs_root: Control
 var _tabs_tween: Tween
-var _closed_w := CLOSED_WIDTH  # lebar dasar (tanpa pelebaran), dipakai untuk ukuran pita
+var _book_tween: Tween
+
+
+func _r(path: String) -> Rect2:
+	return layout.rect(path) if layout != null and is_instance_valid(layout) else BattleLayout.default_rect(path)
 
 
 # ============================================================
@@ -160,13 +135,8 @@ func setup() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var vp := get_viewport_rect().size
+	var idle := _r("BookIdle")
 	var tex := GameAssets.get_texture(BOOK_CLOSED)
-	# Tinggi dihitung dari lebar dasar (proporsi gambar), lebar dilebarkan oleh CLOSED_STRETCH_X
-	var closed_size := Vector2(CLOSED_WIDTH * CLOSED_STRETCH_X, CLOSED_WIDTH * 0.75)
-	if tex != null:
-		closed_size.y = CLOSED_WIDTH * tex.get_height() / tex.get_width()
-
 	if tex != null:
 		var rect := TextureRect.new()
 		rect.texture = tex
@@ -178,15 +148,26 @@ func setup() -> void:
 		var box := ColorRect.new()
 		box.color = Color(0.45, 0.3, 0.2)
 		_closed_book = box
+	_closed_book.name = "ClosedBook"
 	_closed_book.mouse_filter = Control.MOUSE_FILTER_IGNORE   # tidak boleh menghalangi klik ke kartu
-	_closed_book.size = closed_size
-	_closed_book.pivot_offset = closed_size / 2.0
-	# Posisi atas buku idle langsung dari CLOSED_Y (tidak dinaikkan otomatis lagi)
-	_closed_book.position = Vector2((vp.x - closed_size.x) / 2.0, CLOSED_Y)
+	_closed_book.position = idle.position
+	_closed_book.size = idle.size
+	_closed_book.pivot_offset = idle.size / 2.0
 	add_child(_closed_book)
-	_closed_w = CLOSED_WIDTH   # ukuran pita tidak ikut melebar
 	_make_tabs()
 	_layout_tabs(false, false)
+
+
+## Bangun ulang buku dari posisi Layout terbaru (dipakai editor saat kotak Layout digeser).
+func rebuild() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	_closed_book = null
+	_open_book = null
+	_tabs.clear()
+	is_open = false
+	setup()
 
 
 # ============================================================
@@ -203,16 +184,14 @@ func open(card_list: Array[CardData]) -> void:
 	z_index = OPEN_Z   # buku terbuka tampil di atas kartu
 
 	var open_tex := GameAssets.get_texture(BOOK_OPEN)
-	var book_size := Vector2(BOOK_WIDTH * OPEN_STRETCH_X, BOOK_WIDTH * 0.55)
-	if open_tex != null:
-		book_size.y = BOOK_WIDTH * open_tex.get_height() / open_tex.get_width()
+	var draw := _r("BookDrawing")
+	var idle := _r("BookIdle")
+	var book_size := draw.size
 
-	var vw := get_viewport_rect().size.x
 	_open_book = Control.new()
+	_open_book.name = "OpenBook"
 	_open_book.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_open_book.size = book_size
-	_open_book.position = Vector2((vw - book_size.x) / 2.0, BOOK_TOP)
-	_open_book.pivot_offset = book_size / 2.0
 	add_child(_open_book)
 
 	if open_tex != null:
@@ -232,20 +211,26 @@ func open(card_list: Array[CardData]) -> void:
 
 	_build_content(book_size)
 
-	# Buku tertutup diganti buku terbuka
-	_closed_book.visible = false
-	_open_book.scale = Vector2.ONE * 0.7
+	# Animasi geser + fade: buku idle turun sambil memudar, buku terbuka naik sambil muncul
+	_open_book.position = draw.position + Vector2(0, SLIDE_DISTANCE)
 	_open_book.modulate.a = 0.0
-	var t := create_tween()
-	t.set_parallel(true)
-	t.tween_property(_open_book, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(_open_book, "modulate:a", 1.0, 0.2)
+	if _book_tween != null:
+		_book_tween.kill()
+	_book_tween = create_tween()
+	_book_tween.set_parallel(true)
+	_book_tween.set_trans(Tween.TRANS_CUBIC)
+	_book_tween.set_ease(Tween.EASE_OUT)
+	_book_tween.tween_property(_closed_book, "position", idle.position + Vector2(0, SLIDE_DISTANCE), ANIM_TIME * 0.6)
+	_book_tween.tween_property(_closed_book, "modulate:a", 0.0, ANIM_TIME * 0.6)
+	_book_tween.tween_property(_open_book, "position", draw.position, ANIM_TIME)
+	_book_tween.tween_property(_open_book, "modulate:a", 1.0, ANIM_TIME * 0.8)
+	_book_tween.chain().tween_callback(func(): _closed_book.visible = false)
 	_layout_tabs(true, true)
 
 
-func _build_content(bs: Vector2) -> void:
+func _build_content(_bs: Vector2) -> void:
 	# --- Halaman kiri: kartu yang dipilih (berjajar, sedikit bertumpuk kalau banyak) ---
-	var lp := Rect2(LEFT_PAGE.position * bs, LEFT_PAGE.size * bs)
+	var lp := _r("BookDrawing/LeftPage")
 	var n := cards.size()
 	var csz := CardUI.CARD_SIZE
 	var fit := minf(lp.size.y / csz.y, lp.size.x / (csz.x * (1.0 + 0.7 * maxi(0, n - 1)))) * CARD_FIT
@@ -267,7 +252,7 @@ func _build_content(bs: Vector2) -> void:
 		_open_book.add_child(card_ui)
 
 	# --- Halaman kanan: area menggambar + garis panduan ---
-	var rp := Rect2(RIGHT_PAGE.position * bs, RIGHT_PAGE.size * bs)
+	var rp := _r("BookDrawing/RightPage")
 	pad = DrawPad.new()
 	pad.position = rp.position
 	pad.size = rp.size
@@ -276,10 +261,8 @@ func _build_content(bs: Vector2) -> void:
 	pad.stroke_finished.connect(_on_stroke_finished)
 	_open_book.add_child(pad)
 
-	# Pilih bentuk sesuai level (map)
-	var level := clampi(GameAssets.selected_enemy_index, 0, LEVELS.size() - 1)
-	var cfg: Dictionary = LEVELS[level]
-	var pool: Array = GameAssets.selected_shapes
+	# Pilih bentuk acak dari pola yang dipilih di menu difficulty
+	var pool: Array = shape_pool
 	if pool.is_empty():
 		pool = ["line", "square", "triangle", "circle"]
 	var kind: String = pool[randi() % pool.size()]
@@ -290,15 +273,15 @@ func _build_content(bs: Vector2) -> void:
 	for p in _shape_points(kind):
 		pts.append(center + p * radius)
 	pad.set_shape(pts)
-	_tol_px = radius * float(cfg["tol"])
+	_tol_px = radius * drawing_tolerance
 
 	# --- Info akurasi di bawah halaman kanan (tidak ada tombol) ---
 	_score_label = Label.new()
-	_score_label.position = Vector2(rp.position.x, bs.y * BUTTON_ROW_Y)
-	_score_label.size = Vector2(rp.size.x, 36)
+	_score_label.position = Vector2(rp.position.x, rp.end.y - 44.0)   # di bagian bawah halaman kanan
+	_score_label.size = Vector2(rp.size.x, 42)
 	_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_score_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_score_label.add_theme_font_size_override("font_size", 11)
+	_score_label.add_theme_font_size_override("font_size", 18)
 	_score_label.add_theme_color_override("font_color", SCORE_TEXT_COLOR)
 	_score_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_open_book.add_child(_score_label)
@@ -318,19 +301,29 @@ func _close_book(accepted: bool) -> void:
 		score = pad.score(_tol_px)
 
 	is_open = false
-	z_index = CLOSED_Z   # buku tertutup kembali di belakang kartu
-	if _open_book != null:
-		_open_book.queue_free()
-		_open_book = null
+	var closing := _open_book
+	_open_book = null
 	pad = null
 	_score_label = null
-
-	# Kembali ke buku tertutup
-	_closed_book.visible = true
-	_closed_book.scale = Vector2.ONE * 0.85
-	var t := create_tween()
-	t.tween_property(_closed_book, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_layout_tabs(false, true)
+
+	# Geser + fade: buku terbuka turun sambil memudar, buku idle naik kembali sambil muncul
+	var idle := _r("BookIdle")
+	_closed_book.visible = true
+	if _book_tween != null:
+		_book_tween.kill()
+	_book_tween = create_tween()
+	_book_tween.set_parallel(true)
+	_book_tween.set_trans(Tween.TRANS_CUBIC)
+	if closing != null:
+		_book_tween.tween_property(closing, "position", closing.position + Vector2(0, SLIDE_DISTANCE), ANIM_TIME * 0.7).set_ease(Tween.EASE_IN)
+		_book_tween.tween_property(closing, "modulate:a", 0.0, ANIM_TIME * 0.6)
+	_book_tween.tween_property(_closed_book, "position", idle.position, ANIM_TIME).set_ease(Tween.EASE_OUT).set_delay(ANIM_TIME * 0.3)
+	_book_tween.tween_property(_closed_book, "modulate:a", 1.0, ANIM_TIME * 0.7).set_delay(ANIM_TIME * 0.3)
+	_book_tween.chain().tween_callback(func():
+		if closing != null:
+			closing.queue_free()
+		z_index = CLOSED_Z)   # buku idle kembali di belakang kartu
 
 	if accepted:
 		confirmed.emit(score)
@@ -349,15 +342,15 @@ func _make_tabs() -> void:
 
 	# [nomor, sisi (-1 kiri / 1 kanan), bisa diklik, tooltip, teks awal]
 	var defs := [
-		[1, 1, true, "Skip turn", "Skip"],
-		[2, 1, true, "Kartu discard", "0"],
+		[1, 1, true, "Akhiri giliran (End Turn)", "End"],
+		[2, 1, true, "Kartu yang sudah dipakai (Discard pile)", "0"],
 		[3, -1, false, "", "0/0"],
 		[4, -1, true, "Kartu di deck", "0"],
 	]
-	var width := _closed_w * TAB_WIDTH_FRAC
 	for d in defs:
 		var tab := BookTab.new()
-		tab.setup(d[0], width, d[1], d[2], d[3])
+		tab.name = TAB_NODES[d[0]]
+		tab.setup(d[0], _r("BookIdle/" + TAB_NODES[d[0]]).size, d[1], d[2], d[3])
 		tab.label.text = d[4]
 		_tabs_root.add_child(tab)
 		_tabs[d[0]] = tab
@@ -366,37 +359,31 @@ func _make_tabs() -> void:
 	(_tabs[4] as BookTab).pressed.connect(func(): deck_pressed.emit())
 
 
-func _book_rect(book_open: bool) -> Rect2:
-	if book_open and _open_book != null:
-		return Rect2(_open_book.position, _open_book.size)
-	return Rect2(_closed_book.position, _closed_book.size)
-
-
-# Tempelkan pita ke tepi buku (tertutup atau terbuka). Saat buku berganti, pita ikut bergeser.
+# Tempelkan pita ke tepi buku (idle atau terbuka) sesuai kotak Tab* di Layout. Saat buku berganti, pita ikut bergeser.
 func _layout_tabs(book_open: bool, animate: bool) -> void:
 	if _tabs.is_empty():
 		return
-	var r := _book_rect(book_open)
-	var anchors: Dictionary = TABS_ON_OPEN if book_open else TABS_ON_CLOSED
-	# Ukuran pita tidak ikut pelebaran buku: tertutup = 1.0, terbuka = BOOK_WIDTH / lebar dasar
-	var s := (BOOK_WIDTH / _closed_w) if book_open else 1.0
+	var book_name := "BookDrawing" if book_open else "BookIdle"
+	var book := _r(book_name)
 	if _tabs_tween != null:
 		_tabs_tween.kill()
 	if animate:
 		_tabs_tween = create_tween()
 		_tabs_tween.set_parallel(true)
-		_tabs_tween.set_trans(Tween.TRANS_BACK)
+		_tabs_tween.set_trans(Tween.TRANS_CUBIC)
 		_tabs_tween.set_ease(Tween.EASE_OUT)
 	for id in _tabs:
 		var tab: BookTab = _tabs[id]
-		var a: Vector2 = anchors[id]
-		var pos := r.position + r.size * a - tab.base_size / 2.0
+		var tr := _r(book_name + "/" + TAB_NODES[id])
+		var target_scale := tr.size / tab.base_size if tab.base_size.x > 0.0 and tab.base_size.y > 0.0 else Vector2.ONE
+		# pivot di tengah pita: posisi = pusat kotak - setengah ukuran dasar
+		var pos := book.position + tr.position + tr.size / 2.0 - tab.base_size / 2.0
 		if animate:
-			_tabs_tween.tween_property(tab, "position", pos, 0.25)
-			_tabs_tween.tween_property(tab, "scale", Vector2.ONE * s, 0.25)
+			_tabs_tween.tween_property(tab, "position", pos, ANIM_TIME)
+			_tabs_tween.tween_property(tab, "scale", target_scale, ANIM_TIME)
 		else:
 			tab.position = pos
-			tab.scale = Vector2.ONE * s
+			tab.scale = target_scale
 
 
 func _set_tab_text(id: int, text: String) -> void:

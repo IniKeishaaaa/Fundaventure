@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_25dv8"]
+
+[resource]
+script = ExtResource("1_25dv8")
+id = "goresan"
+display_name = "Goresan"
+value = 4
+description = "+5 shield, beri 4 damage"
+detail = "Gain 5 shield and dealt 4 dmg to 1 enemy"
+fx = {
+"dmg": 4,
+"shield": 5
+}

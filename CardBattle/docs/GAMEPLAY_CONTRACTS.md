@@ -9,7 +9,9 @@ Single-player, turn-based roguelike deckbuilder untuk PC Windows. Setiap kartu y
 - Ink Point dasar: 3 per turn.
 - Tangan maksimal: 15 kartu.
 - Jika end turn, kartu non-Remained di tangan masuk discard pile; Remained tetap di tangan.
-- Saat draw pile habis atau tersisa 5 kartu, discard pile dikocok kembali ke draw pile.
+- Saat draw pile habis, discard pile dikocok kembali ke draw pile (tab Breakdown; `reshuffle_threshold` di `run_config.tres`).
+- Ink di bawah 3 di-reset ke 3 tiap turn; kelebihan ink terbawa ke turn berikutnya.
+- Status effect mengikuti tab Breakdown status effect (lihat `docs/BATTLE_UPDATE.md`).
 - Kartu memiliki tipe Offensive, Defensive, Buff, Debuff.
 - Kartu normal yang dimainkan masuk discard pile; Fundalized hanya sekali per room dan masuk pile tersendiri.
 - Pemain dan musuh bergantian; pemain dapat mengakhiri turn.
@@ -32,7 +34,7 @@ Khusus kartu Buff, akurasi 35–100% tidak mengubah efek; di bawah 35% buff MISS
 - `Pure Ink`: currency permanen; digunakan untuk deck tier dan permanent stat upgrade.
 - Drawing Tool: efek sementara dalam dungeon.
 
-Jangan menyatukan dua currency tersebut dalam satu saldo. `LootStore` saat ini adalah penyimpanan prototype untuk hasil battle/loot; wallet dan profile permanen masih backlog.
+Jangan menyatukan dua currency tersebut dalam satu saldo. `RunInventory` (lewat `RunState`) menyimpan kartu, 5 slot drawing tool, dan Ink Droplet selama satu run; wallet Pure Ink dan profile permanen masih backlog.
 
 ## Room types dari GDD
 
@@ -50,6 +52,6 @@ Pemain berperan sebagai Nira. Kolaris adalah boss pertama yang disebut dalam GDD
 
 ## Status implementasi saat rebase arsitektur
 
-**Ada sebagai logic prototype:** battle satu musuh, turn manager, deck/card database, drawing book/pad, akurasi, status effects, drawing tool logic, loot popup/store.
+**Sudah jalan:** battle multi-musuh dengan target, intent & AI normal/elite/boss (7 monster), status effect pemain & musuh, rarity kartu & drawing tool, inventory run (5 slot tool, stack, evolve), reward normal/elite, pilihan room sementara, menu start + difficulty, reset run, test aturan + simulasi balancing (`tests/battle_sim.gd`).
 
-**Belum menjadi vertical slice end-to-end:** procedural dungeon/map, room graph, multi-enemy battle, elite/boss encounter orchestration, event/shop/treasure/safe rooms, Pure Ink/meta progression, save profile yang menyatukan seluruh run, story unlocks, automated gameplay tests.
+**Belum:** procedural dungeon/map, room graph, event/shop/treasure/safe rooms, Pure Ink/meta progression, save profile, story unlocks, stat final boss Voura.

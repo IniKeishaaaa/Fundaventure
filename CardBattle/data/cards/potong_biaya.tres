@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_1drad"]
+
+[resource]
+script = ExtResource("1_1drad")
+id = "potong_biaya"
+display_name = "Potong Biaya"
+ink_cost = 2
+type = 2
+rarity = 2
+description = "Pilih 1 kartu, cost jadi 0"
+detail = "Select one of your cards to turn its ink cost to 0"
+fx = {
+"zero_cost_pick": true
+}

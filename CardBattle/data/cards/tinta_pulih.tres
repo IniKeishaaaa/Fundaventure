@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_k2xau"]
+
+[resource]
+script = ExtResource("1_k2xau")
+id = "tinta_pulih"
+display_name = "Tinta Pulih"
+type = 2
+rarity = 1
+description = "+2 New Ink, HP < 50% +1 lagi"
+detail = "Gain 2 stacks of New ink, if your health is below 50%, gain 1 more"
+fx = {
+"new_ink": 2,
+"new_ink_low_hp": 1
+}

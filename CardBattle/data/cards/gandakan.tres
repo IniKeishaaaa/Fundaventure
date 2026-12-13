@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_uljfx"]
+
+[resource]
+script = ExtResource("1_uljfx")
+id = "gandakan"
+display_name = "Gandakan Buff"
+ink_cost = 3
+type = 2
+rarity = 3
+description = "Semua buff x2"
+detail = "Double all of your buffs"
+fx = {
+"double_buffs": true
+}

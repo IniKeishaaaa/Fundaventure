@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_vve13"]
+
+[resource]
+script = ExtResource("1_vve13")
+id = "dinding_kurban"
+display_name = "Dinding Kurban"
+ink_cost = 3
+type = 1
+rarity = 2
+value = 38
+description = "38 shield. Buang 2 kartu, +2 tiap kartu"
+detail = "Gain 38 shield, discard 2 cards. Gain 2 shield per discarded card"
+fx = {
+"discard": 2,
+"discard_bonus": 2,
+"shield": 38
+}

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_4324v"]
+
+[resource]
+script = ExtResource("1_4324v")
+id = "benteng"
+display_name = "Benteng"
+ink_cost = 2
+type = 1
+rarity = 1
+value = 15
+description = "+14 shield, beri 15 damage"
+detail = "Gain 14 shield and dealt 15 dmg to 1 enemy"
+fx = {
+"dmg": 15,
+"shield": 14
+}

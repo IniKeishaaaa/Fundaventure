@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://cmgeqq1tl2ue2" path="res://scripts/features/battle/battle_controller.gd" id="1_7gynk"]
 [ext_resource type="FontFile" uid="uid://bhvl05ivdy4tq" path="res://assets/fonts/PatrickHand-Regular.ttf" id="1_ffvsa"]
+[ext_resource type="Script" path="res://scripts/features/battle/battle_layout.gd" id="2_layout"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/book/Bukuclose.png" id="3_bclose"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/book/Bukuopen.png" id="4_bopen"]
 
 [sub_resource type="Theme" id="Theme_xd4uy"]
 default_font = ExtResource("1_ffvsa")
@@ -15,3 +18,219 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_xd4uy")
 script = ExtResource("1_7gynk")
+
+[node name="Layout" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_layout")
+
+[node name="PlayerArea" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 85.0
+offset_right = 630.0
+offset_bottom = 505.0
+mouse_filter = 2
+border_color = Color(0.3, 0.7, 1, 1)
+border_width = 3.0
+
+[node name="EnemyArea" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 980.0
+offset_top = 30.0
+offset_right = 1800.0
+offset_bottom = 505.0
+mouse_filter = 2
+border_color = Color(1, 0.35, 0.35, 1)
+border_width = 3.0
+
+[node name="BookIdle" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 605.0
+offset_right = 1620.0
+offset_bottom = 1305.0
+mouse_filter = 2
+border_color = Color(1, 0.85, 0.3, 1)
+border_width = 3.0
+
+[node name="Preview" type="TextureRect" parent="Layout/BookIdle"]
+modulate = Color(1, 1, 1, 0.35)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_bclose")
+expand_mode = 1
+
+[node name="TabInk" type="ReferenceRect" parent="Layout/BookIdle"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 119.0
+offset_right = 128.0
+offset_bottom = 175.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="TabDeck" type="ReferenceRect" parent="Layout/BookIdle"]
+layout_mode = 0
+offset_left = 37.0
+offset_top = 340.0
+offset_right = 147.0
+offset_bottom = 396.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookIdle"]
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 112.0
+offset_right = 1302.0
+offset_bottom = 168.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="TabDiscard" type="ReferenceRect" parent="Layout/BookIdle"]
+layout_mode = 0
+offset_left = 1206.0
+offset_top = 364.0
+offset_right = 1316.0
+offset_bottom = 420.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="BookDrawing" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 448.0
+offset_top = 515.0
+offset_right = 1472.0
+offset_bottom = 1090.0
+mouse_filter = 2
+border_color = Color(0.4, 1, 0.5, 1)
+border_width = 3.0
+
+[node name="Preview" type="TextureRect" parent="Layout/BookDrawing"]
+modulate = Color(1, 1, 1, 0.35)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_bopen")
+expand_mode = 1
+
+[node name="LeftPage" type="ReferenceRect" parent="Layout/BookDrawing"]
+layout_mode = 0
+offset_left = 92.0
+offset_top = 92.0
+offset_right = 481.0
+offset_bottom = 448.0
+mouse_filter = 2
+border_color = Color(1, 1, 1, 1)
+border_width = 3.0
+
+[node name="RightPage" type="ReferenceRect" parent="Layout/BookDrawing"]
+layout_mode = 0
+offset_left = 543.0
+offset_top = 92.0
+offset_right = 932.0
+offset_bottom = 448.0
+mouse_filter = 2
+border_color = Color(1, 1, 1, 1)
+border_width = 3.0
+
+[node name="TabInk" type="ReferenceRect" parent="Layout/BookDrawing"]
+layout_mode = 0
+offset_left = -56.0
+offset_top = 93.0
+offset_right = 54.0
+offset_bottom = 149.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="TabDeck" type="ReferenceRect" parent="Layout/BookDrawing"]
+layout_mode = 0
+offset_left = -65.0
+offset_top = 432.0
+offset_right = 45.0
+offset_bottom = 488.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookDrawing"]
+layout_mode = 0
+offset_left = 972.0
+offset_top = 87.0
+offset_right = 1082.0
+offset_bottom = 143.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="TabDiscard" type="ReferenceRect" parent="Layout/BookDrawing"]
+layout_mode = 0
+offset_left = 979.0
+offset_top = 432.0
+offset_right = 1089.0
+offset_bottom = 488.0
+mouse_filter = 2
+border_color = Color(0.4, 0.9, 1, 1)
+border_width = 3.0
+
+[node name="Hand" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 790.0
+offset_right = 1360.0
+offset_bottom = 1050.0
+mouse_filter = 2
+border_color = Color(0.9, 0.5, 1, 1)
+border_width = 3.0
+
+[node name="HandDrawing" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 990.0
+offset_right = 1360.0
+offset_bottom = 1250.0
+mouse_filter = 2
+border_color = Color(0.6, 0.35, 0.8, 1)
+border_width = 3.0
+
+[node name="Message" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 24.0
+offset_right = 1360.0
+offset_bottom = 64.0
+mouse_filter = 2
+border_color = Color(1, 1, 1, 1)
+border_width = 3.0
+
+[node name="FundalizedPile" type="ReferenceRect" parent="Layout"]
+layout_mode = 0
+offset_left = 1730.0
+offset_top = 770.0
+offset_right = 1850.0
+offset_bottom = 1010.0
+mouse_filter = 2
+border_color = Color(1, 0.7, 0.2, 1)
+border_width = 3.0

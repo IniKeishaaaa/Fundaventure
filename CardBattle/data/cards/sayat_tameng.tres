@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_n5rye"]
+
+[resource]
+script = ExtResource("1_n5rye")
+id = "sayat_tameng"
+display_name = "Sayat Tameng"
+rarity = 1
+description = "4 dmg tiap kartu shield di tangan"
+detail = "Dealt 4 dmg to 1 enemy for every shield card in hand"
+fx = {
+"dmg_per_shield_card": 4
+}

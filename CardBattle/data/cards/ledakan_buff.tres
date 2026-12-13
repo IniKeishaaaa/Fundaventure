@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_3ajhx"]
+
+[resource]
+script = ExtResource("1_3ajhx")
+id = "ledakan_buff"
+display_name = "Ledakan Buff"
+ink_cost = 3
+type = 2
+rarity = 3
+description = "Ubah semua stack buff jadi damage, buff hilang"
+detail = "Accumulate all buffs, deal damage per stack, then remove all buffs"
+fx = {
+"burst_buffs": 5
+}

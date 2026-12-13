@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="StatusConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/status_effects/status_config.gd" id="1_jmian"]
+
+[resource]
+script = ExtResource("1_jmian")

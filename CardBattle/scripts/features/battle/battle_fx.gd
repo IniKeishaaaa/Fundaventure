@@ -1,14 +1,15 @@
 class_name BattleFX
 extends RefCounted
 ## Efek visual battle: VFX (lewat BattleVFX), getar karakter, getar layar.
-## player_target / enemy_target diisi controller setelah UI jadi.
+## view_of = Callable(Combatant) -> Control, diisi controller untuk mencari tampilan pemain/musuh.
 ##
-## Karakter ada di dalam VBoxContainer, dan container selalu mengembalikan "position".
+## Karakter ada di dalam container, dan container selalu mengembalikan "position".
 ## Karena itu getarnya memakai rotation (tidak diatur container), bukan position.
 
+const HEAL_COLOR := Color(0.45, 1.0, 0.55)
+
 var host: Control            # node battle (tempat VFX ditaruh)
-var player_target: Control
-var enemy_target: Control
+var view_of := Callable()
 
 var _shake_tweens := {}      # target -> tween getar yang sedang berjalan
 var _screen_shake_tween: Tween
@@ -20,21 +21,27 @@ func _init(p_host: Control) -> void:
 	_screen_base_position = host.position
 
 
-# ----- API singkat dipakai logic battle -----
-func hit_player(amount: int = -1) -> void:
-	_attack(player_target, amount)
+func _view(c: Combatant) -> Control:
+	if c == null or not view_of.is_valid():
+		return null
+	var v = view_of.call(c)
+	return v if v is Control and is_instance_valid(v) and (v as Control).is_visible_in_tree() else null
 
-func hit_enemy(amount: int = -1) -> void:
-	_attack(enemy_target, amount)
 
-func shield_player(amount: int = -1) -> void:
-	_shield(player_target, amount)
+# ----- API dipakai controller (dari signal presentation_requested BattleManager) -----
+func hit(c: Combatant, amount: int = -1) -> void:
+	_attack(_view(c), amount)
 
-func text_player(text: String) -> void:
-	_number(player_target, text)
+func shield(c: Combatant, amount: int = -1) -> void:
+	_shield(_view(c), amount)
 
-func text_enemy(text: String) -> void:
-	_number(enemy_target, text)
+func text(c: Combatant, value: String) -> void:
+	_number(_view(c), value)
+
+func heal(c: Combatant, amount: int) -> void:
+	var v := _view(c)
+	if v != null:
+		BattleVFX.number(host, _center_of(v), "+%d HP" % amount)
 
 
 # ----- Implementasi -----

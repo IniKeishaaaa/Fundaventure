@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_5iuf1"]
+
+[resource]
+script = ExtResource("1_5iuf1")
+id = "tarik_dua"
+display_name = "Tarik Dua"
+ink_cost = 0
+type = 2
+rarity = 1
+description = "Tarik 2 kartu"
+detail = "Draw 2 cards from deck"
+fx = {
+"draw": 2
+}

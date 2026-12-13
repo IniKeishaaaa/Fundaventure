@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_qi1cp"]
+
+[resource]
+script = ExtResource("1_qi1cp")
+id = "letupan_kering"
+display_name = "Letupan Kering"
+ink_cost = 2
+type = 3
+rarity = 1
+description = "2 dmg per Dried Ink di musuh"
+detail = "Dealt 2 dmg for every stack of Dried ink on enemy"
+fx = {
+"dmg_per_dried": 2
+}

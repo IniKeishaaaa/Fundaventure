@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_luiit"]
+
+[resource]
+script = ExtResource("1_luiit")
+id = "sketsa_tunggu"
+display_name = "Sketsa Tunggu"
+ink_cost = 3
+rarity = 2
+value = 30
+description = "30 dmg, cost -1 per turn ditahan. Remained"
+detail = "Dealt 30 dmg to 1 enemy. If kept in hand, ink cost -1 per turn. Remained"
+fx = {
+"dmg": 30,
+"held_cost": 1
+}
+remained = true

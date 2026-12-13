@@ -99,8 +99,21 @@ const REMAINED_COLOR := Color(0.6, 0.85, 1.0)      # penanda kartu Remained
 var data: CardData
 var visual: Control          # semua tampilan kartu ada di sini (yang dianimasikan)
 var selected := false        # kartu sedang ditandai (dipilih)
+var scale_k := 1.0           # pembesaran kartu (kartu di tangan mengikuti tinggi kotak Hand di Layout)
+## true = kartu bisa di-drag (kartu di tangan saat battle). Popup reward / pile tidak memakai drag.
+var draggable := false
+var was_dragged := false     # klik terakhir berubah jadi drag (supaya "pressed" diabaikan)
 var _tween: Tween
 var _hovering := false
+var _press_pos := Vector2.ZERO
+var _pressing := false
+var _dragging := false
+
+const DRAG_THRESHOLD := 12.0   # jarak (px) mouse bergerak sebelum klik dianggap drag
+
+signal drag_started(card_ui: CardUI)
+signal drag_moved(card_ui: CardUI, global_pos: Vector2)
+signal drag_released(card_ui: CardUI, global_pos: Vector2)
 
 
 # Gabungan DEFAULT_STYLE + pengaturan khusus kartu ini
@@ -110,11 +123,13 @@ func _style_of(card: CardData) -> Dictionary:
 	return s
 
 
-func setup(card: CardData, affordable: bool) -> void:
+func setup(card: CardData, affordable: bool, card_scale := 1.0) -> void:
 	data = card
 	text = ""
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = CARD_SIZE
+	scale_k = card_scale
+	custom_minimum_size = CARD_SIZE * scale_k
+	size = custom_minimum_size
 
 	# Tombol sendiri dibuat transparan, hanya jadi area klik
 	var empty := StyleBoxEmpty.new()
@@ -126,6 +141,8 @@ func setup(card: CardData, affordable: bool) -> void:
 	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visual.size = CARD_SIZE
 	visual.pivot_offset = CARD_SIZE / 2.0
+	visual.scale = Vector2.ONE * scale_k
+	visual.position = _base_pos()
 	add_child(visual)
 
 	# Lapisan 1: gambar bingkai (sama untuk semua kartu)
@@ -147,9 +164,13 @@ func setup(card: CardData, affordable: bool) -> void:
 	# Lapisan 3: teks (cost, nama, deskripsi)
 	_add_texts(card, style)
 
-	# Tooltip: efek lengkap kartu
+	# Lapisan 4: penanda rarity (garis warna di atas kartu)
+	_add_rarity_strip(card)
+
+	# Tooltip: rarity + efek lengkap kartu
+	tooltip_text = "%s - %s" % [Rarity.label(card.rarity), CardData.type_label(card.type)]
 	if card.detail != "":
-		tooltip_text = card.detail
+		tooltip_text += "\n" + card.detail
 
 	# Kartu redup kalau ink tidak cukup
 	modulate = Color(1, 1, 1, 1) if affordable else Color(0.5, 0.5, 0.5, 1)
@@ -166,8 +187,13 @@ func set_selected(value: bool) -> void:
 	selected = value
 	if visual == null:
 		return
-	visual.position.y = -_base_lift()
+	visual.position.y = _base_pos().y - _base_lift()
 	visual.modulate = SELECT_TINT if selected else Color.WHITE
+
+
+# Posisi visual supaya kartu yang diperbesar (scale_k) tetap memenuhi kotak tombol.
+func _base_pos() -> Vector2:
+	return CARD_SIZE * (scale_k - 1.0) / 2.0
 
 
 func _base_lift() -> float:
@@ -237,6 +263,20 @@ func _add_texts(card: CardData, style: Dictionary) -> void:
 	box.add_child(desc_label)
 
 
+func _add_rarity_strip(card: CardData) -> void:
+	var strip := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Rarity.color(card.rarity)
+	sb.set_corner_radius_all(3)
+	sb.border_color = Color(0.1, 0.1, 0.18, 0.8)
+	sb.set_border_width_all(1)
+	strip.add_theme_stylebox_override("panel", sb)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.size = Vector2(CARD_SIZE.x * 0.4, 7)
+	strip.position = Vector2((CARD_SIZE.x - strip.size.x) / 2.0, 4)
+	visual.add_child(strip)
+
+
 func _add_badge(letter: String, color: Color, pos: Vector2) -> void:
 	var bg := Panel.new()
 	var sb := StyleBoxFlat.new()
@@ -272,26 +312,76 @@ func _animate(lift: float, target_scale: float) -> void:
 	_tween.set_parallel(true)
 	_tween.set_trans(Tween.TRANS_BACK)
 	_tween.set_ease(Tween.EASE_OUT)
-	_tween.tween_property(visual, "position:y", -lift, ANIM_TIME)
-	_tween.tween_property(visual, "scale", Vector2.ONE * target_scale, ANIM_TIME)
+	_tween.tween_property(visual, "position", _base_pos() - Vector2(0, lift), ANIM_TIME)
+	_tween.tween_property(visual, "scale", Vector2.ONE * target_scale * scale_k, ANIM_TIME)
 
 
 func _on_mouse_entered() -> void:
+	if _dragging:
+		return
 	_hovering = true
 	z_index = 10   # tampil di atas kartu lain yang bertumpuk
 	_animate(maxf(HOVER_LIFT, _base_lift()), HOVER_SCALE)
 
 
 func _on_mouse_exited() -> void:
+	if _dragging:
+		return
 	_hovering = false
 	z_index = 0
 	_animate(_base_lift(), 1.0)
 
 
 func _on_button_down() -> void:
+	if _dragging:
+		return
 	_animate(maxf(HOVER_LIFT, _base_lift()), PRESS_SCALE)
 
 
 func _on_button_up() -> void:
+	if _dragging:
+		return
 	if _hovering:
 		_animate(maxf(HOVER_LIFT, _base_lift()), HOVER_SCALE)
+
+
+# ============================================================
+# DRAG (kartu di tangan): tahan klik lalu geser. Kartu mengikuti mouse,
+# lepas di atas musuh untuk menarget (dibaca BattleController lewat sinyal).
+# ============================================================
+func _gui_input(event: InputEvent) -> void:
+	if not draggable or disabled:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_pressing = true
+			was_dragged = false
+			_press_pos = event.global_position
+		else:
+			_pressing = false
+			if _dragging:
+				_dragging = false
+				drag_released.emit(self, event.global_position)
+	elif event is InputEventMouseMotion and _pressing:
+		if not _dragging and event.global_position.distance_to(_press_pos) > DRAG_THRESHOLD:
+			_dragging = true
+			was_dragged = true
+			if _tween:
+				_tween.kill()
+			z_index = 50
+			visual.scale = Vector2.ONE * scale_k * HOVER_SCALE
+			drag_started.emit(self)
+		if _dragging:
+			# visual mengikuti mouse (tombolnya sendiri tetap di tangan)
+			# (visual diskalakan dari titik tengahnya, jadi tengah kartu = posisi + CARD_SIZE / 2)
+			visual.global_position = event.global_position - CARD_SIZE / 2.0
+			drag_moved.emit(self, event.global_position)
+
+
+## Kembalikan kartu ke tangan (drag dibatalkan).
+func snap_back() -> void:
+	_dragging = false
+	_pressing = false
+	_hovering = false
+	z_index = 0
+	_animate(_base_lift(), 1.0)

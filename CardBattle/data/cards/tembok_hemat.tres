@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_qxme1"]
+
+[resource]
+script = ExtResource("1_qxme1")
+id = "tembok_hemat"
+display_name = "Tembok Hemat"
+ink_cost = 2
+type = 1
+rarity = 2
+value = 24
+description = "24 shield, cost -1 per turn ditahan. Remained"
+detail = "Gain 24 shield. If kept in hand, ink cost -1 per turn. Remained"
+fx = {
+"held_cost": 1,
+"shield": 24
+}
+remained = true

@@ -18,18 +18,21 @@ var tex_hold: Texture2D
 var rect: TextureRect
 var label: Label
 var _k := 1.0
+var _ky := 1.0
 var _hover := false
 var _down := false
 
-func setup(id: int, width: float, tab_side: int, is_clickable: bool, tip: String) -> void:
+## tab_size = ukuran pita (dari kotak Tab* di node Layout scene battle).
+func setup(id: int, tab_size: Vector2, tab_side: int, is_clickable: bool, tip: String) -> void:
 	side = tab_side
 	clickable = is_clickable
 	tex_default = GameAssets.get_texture(BOOK_UI_SCRIPT.TAB_DEFAULT % id)
 	tex_hold = GameAssets.get_texture(BOOK_UI_SCRIPT.TAB_HOLD % id)
-	var h := width * 0.5
+	var width := tab_size.x
+	var h := tab_size.y if tab_size.y > 0.0 else width * 0.5
 	if tex_default != null:
 		_k = width / tex_default.get_width()
-		h = tex_default.get_height() * _k
+		_ky = h / tex_default.get_height()
 	base_size = Vector2(width, h)
 	size = base_size
 	custom_minimum_size = base_size
@@ -62,7 +65,7 @@ func setup(id: int, width: float, tab_side: int, is_clickable: bool, tip: String
 	label.size = base_size
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_font_size_override("font_size", maxi(12, roundi(h * 0.36)))
 	label.add_theme_color_override("font_color", LABEL_COLOR)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
@@ -77,7 +80,7 @@ func _show_texture(hold: bool) -> void:
 		tex = tex_hold
 	if tex == null:
 		return
-	var s := tex.get_size() * _k
+	var s := tex.get_size() * Vector2(_k, _ky)
 	rect.texture = tex
 	rect.size = s
 	var y := (base_size.y - s.y) / 2.0

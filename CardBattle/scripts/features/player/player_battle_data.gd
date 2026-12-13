@@ -1,27 +1,18 @@
 class_name PlayerBattleData
-extends RefCounted
-## Data player selama satu battle (HP, block, ink, status).
+extends Combatant
+## Data pemain selama satu battle. HP diambil dari RunState dan dikembalikan saat battle selesai.
 
-var hp := BattleConfig.PLAYER_START_HP
-var max_hp := BattleConfig.PLAYER_START_HP
-var block := 0
-var ink := BattleConfig.BASE_INK
-var status := StatusManager.new_player_status()
-var passive_counter_turn := 0   # kartu Fundalized: +1 Counter tiap turn kalau punya shield
-var passive_counter_hit := 0    # kartu Fundalized: +1 Counter tiap kena hit
+var ink := 3
+var passive_counter_turn := 0   # kartu Fundalized "Balas Tetap": +1 Counter tiap akhir turn kalau punya shield
+var passive_counter_hit := 0    # kartu Fundalized "Balas Dendam": +1 Counter tiap kena hit
 
 
-func stack(key: String) -> int:
-	return int(status.get(key, 0))
+func _init(p_hp: int = 100, p_max_hp: int = 100, p_ink: int = 3) -> void:
+	display_name = "Nira"
+	max_hp = maxi(1, p_max_hp)
+	hp = clampi(p_hp, 1, max_hp)
+	ink = p_ink
 
 
-func add_stack(key: String, n: int) -> void:
-	status[key] = stack(key) + n
-
-
-func set_stack(key: String, n: int) -> void:
-	status[key] = n
-
-
-func heal(n: int) -> void:
-	hp = mini(max_hp, hp + n)
+func is_player() -> bool:
+	return true

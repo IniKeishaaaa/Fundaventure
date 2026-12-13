@@ -10,8 +10,10 @@ Backlog mengikuti pembagian sprint mingguan pada GDD. Ini adalah kerangka teknis
 - [x] Data kartu + database + deck/hand/discard/fundalized pile tersedia.
 - [x] Input gambar, scoring, dan multiplier akurasi tersedia.
 - [x] Status effect dan drawing tool dasar sudah memiliki logic.
-- [ ] Validasi runtime di editor Godot dan smoke test seluruh kartu.
-- [ ] Pisahkan test balancing dari scene UI.
+- [x] Validasi runtime di Godot 4.7 (parse + smoke test menu → battle → reward → pilih room).
+- [x] Pisahkan test balancing dari scene UI (`tests/battle_sim.gd`).
+- [x] Multi-musuh, intent, AI normal/elite/boss sesuai GDD; data monster di `.tres`.
+- [x] Rarity kartu & drawing tool, inventory run (5 slot, stack, evolve), reset run.
 
 **Definition of Done:** build dapat dibuka, battle dimulai, satu kartu dimainkan lewat drawing book, efek sesuai tier akurasi, turn musuh berjalan, menang/kalah terdeteksi.
 
@@ -21,7 +23,7 @@ Backlog mengikuti pembagian sprint mingguan pada GDD. Ini adalah kerangka teknis
 
 - [ ] Bentuk graph map dengan jalur bercabang dan pilihan room.
 - [ ] Room type: Battle, Elite Battle, Event, Shop, Treasure, Safe, Boss.
-- [ ] Battle normal/elite memberi reward sesuai aturan drop GDD.
+- [x] Battle normal/elite memberi reward sesuai aturan drop GDD (`data/rooms/*.tres`).
 - [ ] Room selesai mengembalikan kontrol ke map; jalur berikutnya tervalidasi.
 - [ ] Boss room wajib pada akhir jalur.
 

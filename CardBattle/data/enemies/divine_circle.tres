@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_u6mhk"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_normal.tres" id="2_2eyh8"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_5rp0x"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/divine_circle.png" id="4_ewt8s"]
+
+[sub_resource type="Resource" id="Resource_763rb"]
+script = ExtResource("1_u6mhk")
+display_name = "Sayap Ringan"
+atk_mult = 5.0
+
+[sub_resource type="Resource" id="Resource_1ln5h"]
+script = ExtResource("1_u6mhk")
+display_name = "Sayap Sedang"
+tier = 1
+atk_mult = 8.0
+
+[sub_resource type="Resource" id="Resource_ny83a"]
+script = ExtResource("1_u6mhk")
+display_name = "Tinta Suci"
+kind = 2
+status = "new_ink"
+stacks = 1
+target = 1
+
+[sub_resource type="Resource" id="Resource_3156p"]
+script = ExtResource("1_u6mhk")
+display_name = "Noda Tinta"
+kind = 2
+status = "inked"
+stacks = 1
+
+[resource]
+script = ExtResource("3_5rp0x")
+id = "divine_circle"
+display_name = "Divine Circle"
+description = "Lingkaran bersayap. Memulihkan diri dengan New Ink dan menodai Nira dengan Inked."
+sprite = ExtResource("4_ewt8s")
+float_height = 45.0
+bob_amplitude = 8.0
+visual_size = Vector2(190, 190)
+max_hp = 380
+attack = 3
+actions = Array[ExtResource("1_u6mhk")]([SubResource("Resource_763rb"), SubResource("Resource_1ln5h"), SubResource("Resource_ny83a"), SubResource("Resource_3156p")])
+ai = ExtResource("2_2eyh8")

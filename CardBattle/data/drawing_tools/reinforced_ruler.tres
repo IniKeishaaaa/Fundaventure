@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_evxvg"]
+
+[resource]
+script = ExtResource("1_evxvg")
+id = "reinforced_ruler"
+display_name = "Reinforced Ruler"
+description = "Efek kartu x3 saat menggambar garis / kotak. Peluang 80%."
+rarity = 3
+price = 300
+effect = 0
+shapes = PackedStringArray("line", "square")
+boost_mult = 3
+boost_chance = 0.8
+is_evolved = true

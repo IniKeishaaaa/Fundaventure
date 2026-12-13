@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_ig20o"]
+
+[resource]
+script = ExtResource("1_ig20o")
+id = "baja_ganda"
+display_name = "Baja Ganda"
+ink_cost = 2
+type = 2
+rarity = 2
+description = "+3 Fortified, punya shield +1 lagi"
+detail = "Gain 3 stacks of Fortified shield, if you have shield, gain 1 more"
+fx = {
+"fortified": 3,
+"fortified_if_shield": 1
+}

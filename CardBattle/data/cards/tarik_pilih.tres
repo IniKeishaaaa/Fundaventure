@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_ed3ss"]
+
+[resource]
+script = ExtResource("1_ed3ss")
+id = "tarik_pilih"
+display_name = "Tarik Pilih"
+type = 2
+rarity = 1
+description = "Tarik 3 kartu, buang 1"
+detail = "Draw 3 cards from deck and discard 1 card"
+fx = {
+"draw": 3,
+"draw_discard": 1
+}

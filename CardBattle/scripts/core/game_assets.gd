@@ -3,7 +3,8 @@ class_name GameAssets
 extends RefCounted
 
 # ============================================================
-# TEMPAT SEMUA PATH ASSET UI + DATA MUSUH + PROGRES MAP.
+# TEMPAT SEMUA PATH ASSET UI.
+# Data musuh sekarang ada di res://data/enemies/*.tres (EnemyData), state run di RunState.
 # Kalau nama/lokasi file kamu beda, cukup ganti path di sini.
 # Kalau file belum ada, game tetap jalan dan menampilkan kotak warna.
 # ============================================================
@@ -16,7 +17,6 @@ const BG_OVERLAY := "res://assets/textures/Backgrounds/background_2.png"  # meni
 const PLAYER := "res://assets/textures/characters/Nira.png"
 const PLAYER_PORTRAIT := "res://assets/textures/ui/player_hud.png"
 const PLAYER_HUD := "res://assets/textures/ui/player_hud.png"   # <- pastikan sama persis dengan nama file
-const ENEMY := "res://assets/textures/enemies/Square.png"
 const ICON_INK := "" # asset belum tersedia; UI harus memakai fallback
 const ICON_DECK := "" # asset belum tersedia; UI harus memakai fallback
 const ICON_DISCARD := "" # asset belum tersedia; UI harus memakai fallback
@@ -45,85 +45,6 @@ const SHIELD_COUNT := 6
 const SHIELD_FULL_IS_FIRST := true            # sama seperti HEALTH_FULL_IS_FIRST
 const SHIELD_MAX_DISPLAY := 20                # block sebanyak ini dianggap bar shield penuh
 const SHIELD_TINT := Color(1, 1, 1)
-
-# Lokasi file simpanan progres (otomatis dibuat di folder data game)
-const SAVE_PATH := "user://progress.cfg"
-
-# Daftar musuh. Akses lewat: GameAssets.enemy_list
-# Kalau mau ganti gambar musuh, ubah nilai "image" di bawah.
-static var enemy_list := [
-	{
-		"name": "Circle",
-		"hp": 60,
-		"attack": 8,
-		"image": "res://assets/textures/enemies/Circle.png",
-		"color": Color(1.0, 0.3, 0.3),
-	},
-	{
-		"name": "Square",
-		"hp": 80,
-		"attack": 10,
-		"image": "res://assets/textures/enemies/Square.png",
-		"color": Color(0.9, 0.6, 0.2),
-	},
-	{
-		"name": "Triangle",
-		"hp": 100,
-		"attack": 12,
-		"image": "res://assets/textures/enemies/Triangle.png",
-		"color": Color(0.7, 0.3, 0.9),
-	},
-]
-
-# Map/musuh untuk battle berikutnya (0 = map 1).
-# Nanti scene Map juga bisa mengisi ini sebelum masuk battle.
-static var selected_enemy_index := 0
-
-# Penanda supaya file simpanan hanya dibaca sekali per sesi game
-static var progress_loaded := false
-# Penanda: pemain sudah memilih pola gambar di main menu pada run ini
-static var selected_shapes: Array = []
-static var shapes_chosen := false
-# Pola gambar yang aktif di run ini: "line", "square", "triangle", "circle".
-# Kosong = semua pola aktif. Diisi oleh popup difficulty di main menu.
-
-# ============================================================
-# PROGRES MAP
-# ============================================================
-# Baca progres dari file (hanya sekali per sesi).
-static func load_progress() -> void:
-	if progress_loaded:
-		return
-	progress_loaded = true
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) == OK:
-		var saved := int(cfg.get_value("progress", "stage", 0))
-		selected_enemy_index = clampi(saved, 0, enemy_list.size() - 1)
-
-
-# Simpan progres ke file.
-static func save_progress() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("progress", "stage", selected_enemy_index)
-	cfg.save(SAVE_PATH)
-
-
-# Apakah map yang sedang dimainkan adalah map terakhir?
-static func is_last_stage() -> bool:
-	return selected_enemy_index >= enemy_list.size() - 1
-
-
-# Naik ke map selanjutnya lalu simpan.
-static func advance_stage() -> void:
-	selected_enemy_index = mini(selected_enemy_index + 1, enemy_list.size() - 1)
-	save_progress()
-
-
-# Kembali ke map 1 lalu simpan.
-static func reset_progress() -> void:
-	selected_enemy_index = 0
-	save_progress()
-
 
 # ============================================================
 # GAMBAR

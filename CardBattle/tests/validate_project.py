@@ -27,6 +27,9 @@ for script in (ROOT / "scripts").rglob("*.gd"):
 for source in list((ROOT / "scripts").rglob("*.gd")) + list((ROOT / "scenes").rglob("*.tscn")):
     text = source.read_text(encoding="utf-8-sig", errors="replace")
     for raw in re.findall(r'res://[^"\s]+', text):
+        raw = raw.rstrip(").,:;")
+        if "*" in raw or "<" in raw:
+            continue  # pola glob / placeholder di komentar, bukan path asli
         rel = raw[6:]
         rel = rel.replace("%d", "1")
         # Ignore a trailing slash only if the folder itself exists.

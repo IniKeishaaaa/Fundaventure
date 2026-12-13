@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_w52aa"]
+
+[resource]
+script = ExtResource("1_w52aa")
+id = "tembok_tumbuh"
+display_name = "Tembok Tumbuh"
+ink_cost = 2
+type = 1
+rarity = 2
+value = 17
+description = "17 shield, +3 per turn ditahan. Remained"
+detail = "Gain 17 shield. If kept in hand, shield +3 per turn. Remained"
+fx = {
+"held_shield": 3,
+"shield": 17
+}
+remained = true

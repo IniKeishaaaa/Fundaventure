@@ -89,6 +89,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_generate_map_data()
 		_build_view()
 
+
 # =====================================================================
 # 1. GENERATE DATA (posisi, tipe, jalur) -> disimpan ke RunState
 # =====================================================================

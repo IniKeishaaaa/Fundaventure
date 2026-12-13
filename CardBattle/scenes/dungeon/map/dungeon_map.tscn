@@ -4,9 +4,11 @@
 [ext_resource type="Script" uid="uid://dmv86s5h03mnd" path="res://scenes/dungeon/map/dungeon_map.gd" id="1_q68xp"]
 [ext_resource type="PackedScene" uid="uid://cwlvxu86drmwo" path="res://scenes/dungeon/map/map_node.tscn" id="2_6s24p"]
 [ext_resource type="Texture2D" uid="uid://l6lspk3ar0bd" path="res://assets/ui/background_2.png" id="2_d2hyg"]
-[ext_resource type="Texture2D" uid="uid://k7flgsh31roq" path="res://assets/textures/ui/Map/map/icon/button.PNG" id="2_ek78f"]
-[ext_resource type="Texture2D" uid="uid://dnktyrkccfx7i" path="res://assets/textures/ui/Map/map/Background.PNG" id="3_ek78f"]
-[ext_resource type="Texture2D" uid="uid://ifbj81vxw7bk" path="res://assets/textures/ui/Map/map/icon/hover button.PNG" id="3_sidpp"]
+[ext_resource type="Texture2D" uid="uid://crfhbe3mn1s1e" path="res://assets/textures/ui/Map/map/Background + penjelasan.PNG" id="3_5jr5l"]
+[ext_resource type="Texture2D" uid="uid://djy55ulitvjv5" path="res://assets/textures/ui/Map/map/icon/Button idle.PNG" id="4_6s24p"]
+[ext_resource type="Texture2D" uid="uid://b6nvce67gg3ah" path="res://assets/textures/ui/Map/map/icon/Button hover or klik.PNG" id="5_8luq4"]
+[ext_resource type="Texture2D" uid="uid://dufdtgo5j50u6" path="res://assets/textures/ui/Map/map/icon/Note.PNG" id="6_blv5y"]
+[ext_resource type="Texture2D" uid="uid://3p4ybqe04bw3" path="res://assets/textures/ui/Map/map/icon/Note hover.PNG" id="7_q68xp"]
 
 [node name="DungeonMap" type="Control" unique_id=602869912]
 layout_mode = 3
@@ -25,7 +27,7 @@ offset_left = -515.0
 offset_top = -192.0
 offset_right = 2448.0
 offset_bottom = 1315.0
-texture = ExtResource("3_ek78f")
+texture = ExtResource("3_5jr5l")
 expand_mode = 1
 metadata/_edit_lock_ = true
 
@@ -74,20 +76,72 @@ polygon = PackedVector2Array(33, 13, 158, -69, 354, -101, 415, -32, 534, -50, 63
 layout_mode = 0
 offset_left = 26.0
 offset_top = 37.0
-offset_right = 503.0
-offset_bottom = 125.0
-texture_normal = ExtResource("2_ek78f")
-texture_hover = ExtResource("3_sidpp")
+offset_right = 191.0
+offset_bottom = 129.0
+texture_normal = ExtResource("5_8luq4")
+texture_hover = ExtResource("4_6s24p")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="Button Back" unique_id=675003342]
+modulate = Color(0, 0, 0, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 35.0
+offset_top = 8.0
+offset_right = -35.0
+offset_bottom = -27.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 41
+text = "Back"
 
 [node name="Button next" type="TextureButton" parent="." unique_id=709397714]
 layout_mode = 0
-offset_left = 1429.0
-offset_top = 947.0
-offset_right = 1906.0
-offset_bottom = 1035.0
-texture_normal = ExtResource("2_ek78f")
-texture_hover = ExtResource("3_sidpp")
+offset_left = 1562.0
+offset_top = 922.0
+offset_right = 1863.0
+offset_bottom = 1047.0
+texture_normal = ExtResource("5_8luq4")
+texture_hover = ExtResource("4_6s24p")
+ignore_texture_size = true
+stretch_mode = 0
 flip_h = true
+
+[node name="Label" type="Label" parent="Button next" unique_id=1321540397]
+modulate = Color(0, 0, 0, 1)
+layout_mode = 0
+offset_left = 56.0
+offset_top = 22.0
+offset_right = 247.0
+offset_bottom = 79.0
+theme_override_font_sizes/font_size = 41
+text = "Inventory"
+
+[node name="TutorialButton" type="TextureButton" parent="." unique_id=1156323794]
+visible = false
+layout_mode = 0
+offset_left = 1683.0
+offset_top = 16.0
+offset_right = 1980.904
+offset_bottom = 102.0
+texture_normal = ExtResource("6_blv5y")
+texture_hover = ExtResource("7_q68xp")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="TutorialButton" unique_id=1886159900]
+layout_mode = 0
+offset_left = 61.0
+offset_top = 13.0
+offset_right = 216.0
+offset_bottom = 70.0
+rotation = -0.06670702
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 41
+text = "Tutorial"
 
 [node name="Frontground2" type="TextureRect" parent="." unique_id=461121911]
 modulate = Color(1, 1, 1, 0.6)

@@ -166,4 +166,5 @@ func _on_start_pressed() -> void:
 		return
 	RunState.start_new_run(selected)
 	RunState.current_room = RoomConfig.Type.NORMAL
-	get_tree().change_scene_to_file(BattleConfig.BATTLE_SCENE)
+	#get_tree().change_scene_to_file(BattleConfig.BATTLE_SCENE)
+	get_tree().change_scene_to_file("res://scenes/dungeon/map/dungeon_map.tscn")

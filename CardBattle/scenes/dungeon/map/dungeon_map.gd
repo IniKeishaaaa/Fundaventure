@@ -74,6 +74,8 @@ var _fallback_top: float = 0.0
 var _fallback_bottom: float = 0.0
 var _use_polygon: bool = false
 
+
+
 func _ready() -> void:
 	await get_tree().process_frame
 
@@ -88,7 +90,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		RunStateMap.new_run()
 		_generate_map_data()
 		_build_view()
-
 
 # =====================================================================
 # 1. GENERATE DATA (posisi, tipe, jalur) -> disimpan ke RunState
@@ -621,3 +622,15 @@ func _get_polygon_y_bounds_at_x(poly: Polygon2D, target_x: float, fallback_top: 
 		max_y = maxf(max_y, y_val)
 
 	return Vector2(min_y, max_y)
+
+
+func _on_button_back_pressed() -> void:
+	get_tree().change_scene_to_file(BattleConfig.MENU_SCENE)
+
+	
+
+
+func _on_button_inventory_pressed() -> void:
+	var popup := InventoryPopup.new()
+	add_child(popup)
+	popup.setup(RunState.inventory) # Replace with function body.

@@ -65,10 +65,11 @@ func _build_main() -> void:
 
 	var done := make_button("Lanjut")
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	done.pressed.connect(func():
-		done.disabled = true
-		finished.emit()
-		close())
+	done.pressed.connect(RunStateMap.return_to_map)
+	#done.pressed.connect(func():
+	#	done.disabled = true
+	#	finished.emit()
+	#	close())
 	_main.add_child(done)
 
 

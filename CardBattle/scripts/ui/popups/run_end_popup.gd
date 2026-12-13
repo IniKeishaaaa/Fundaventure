@@ -19,6 +19,7 @@ func setup(victory: bool, battles_won: int, droplets: int, deck_size: int) -> vo
 	root.add_child(row)
 	var again := make_button("Run Baru")
 	again.pressed.connect(func(): new_run_pressed.emit())
+	again.pressed.connect(RunStateMap.new_run)
 	row.add_child(again)
 	var menu := make_button("Menu Utama")
 	menu.pressed.connect(func(): menu_pressed.emit())

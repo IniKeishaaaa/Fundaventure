@@ -98,7 +98,7 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 41
 text = "Back"
 
-[node name="Button next" type="TextureButton" parent="." unique_id=709397714]
+[node name="Button Inventory" type="TextureButton" parent="." unique_id=709397714]
 layout_mode = 0
 offset_left = 1562.0
 offset_top = 922.0
@@ -110,7 +110,7 @@ ignore_texture_size = true
 stretch_mode = 0
 flip_h = true
 
-[node name="Label" type="Label" parent="Button next" unique_id=1321540397]
+[node name="Label" type="Label" parent="Button Inventory" unique_id=1321540397]
 modulate = Color(0, 0, 0, 1)
 layout_mode = 0
 offset_left = 56.0
@@ -180,3 +180,6 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 108.0
 offset_bottom = 108.0
+
+[connection signal="pressed" from="Button Back" to="." method="_on_button_back_pressed"]
+[connection signal="pressed" from="Button Inventory" to="." method="_on_button_inventory_pressed"]

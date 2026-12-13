@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cmgeqq1tl2ue2" path="res://scripts/features/battle/battle_controller.gd" id="1_7gynk"]
 [ext_resource type="FontFile" uid="uid://bhvl05ivdy4tq" path="res://assets/fonts/PatrickHand-Regular.ttf" id="1_ffvsa"]
-[ext_resource type="Script" path="res://scripts/features/battle/battle_layout.gd" id="2_layout"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/book/Bukuclose.png" id="3_bclose"]
-[ext_resource type="Texture2D" path="res://assets/textures/ui/book/Bukuopen.png" id="4_bopen"]
+[ext_resource type="Script" uid="uid://ct61ig471pfc1" path="res://scripts/features/battle/battle_layout.gd" id="2_layout"]
+[ext_resource type="Texture2D" uid="uid://dfo3q27ilpnvl" path="res://assets/textures/ui/book/Bukuclose.png" id="3_bclose"]
+[ext_resource type="Texture2D" uid="uid://bcbyinh3wj72g" path="res://assets/textures/ui/book/Bukuopen.png" id="4_bopen"]
 
-[sub_resource type="Theme" id="Theme_xd4uy"]
+[sub_resource type="Theme" id="Theme_h0kxc"]
 default_font = ExtResource("1_ffvsa")
 
 [node name="Battle" type="Control" unique_id=1141581410]
@@ -16,10 +16,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("Theme_xd4uy")
+theme = SubResource("Theme_h0kxc")
 script = ExtResource("1_7gynk")
 
-[node name="Layout" type="Control" parent="."]
+[node name="Layout" type="Control" parent="." unique_id=785409318]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,7 +29,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_layout")
 
-[node name="PlayerArea" type="ReferenceRect" parent="Layout"]
+[node name="PlayerArea" type="ReferenceRect" parent="Layout" unique_id=985327539]
 layout_mode = 0
 offset_left = 290.0
 offset_top = 85.0
@@ -39,7 +39,7 @@ mouse_filter = 2
 border_color = Color(0.3, 0.7, 1, 1)
 border_width = 3.0
 
-[node name="EnemyArea" type="ReferenceRect" parent="Layout"]
+[node name="EnemyArea" type="ReferenceRect" parent="Layout" unique_id=1010165205]
 layout_mode = 0
 offset_left = 980.0
 offset_top = 30.0
@@ -49,7 +49,7 @@ mouse_filter = 2
 border_color = Color(1, 0.35, 0.35, 1)
 border_width = 3.0
 
-[node name="BookIdle" type="ReferenceRect" parent="Layout"]
+[node name="BookIdle" type="ReferenceRect" parent="Layout" unique_id=484755184]
 layout_mode = 0
 offset_left = 300.0
 offset_top = 605.0
@@ -59,7 +59,7 @@ mouse_filter = 2
 border_color = Color(1, 0.85, 0.3, 1)
 border_width = 3.0
 
-[node name="Preview" type="TextureRect" parent="Layout/BookIdle"]
+[node name="Preview" type="TextureRect" parent="Layout/BookIdle" unique_id=1617305911]
 modulate = Color(1, 1, 1, 0.35)
 show_behind_parent = true
 layout_mode = 1
@@ -72,7 +72,7 @@ mouse_filter = 2
 texture = ExtResource("3_bclose")
 expand_mode = 1
 
-[node name="TabInk" type="ReferenceRect" parent="Layout/BookIdle"]
+[node name="TabInk" type="ReferenceRect" parent="Layout/BookIdle" unique_id=350000343]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 119.0
@@ -82,7 +82,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="TabDeck" type="ReferenceRect" parent="Layout/BookIdle"]
+[node name="TabDeck" type="ReferenceRect" parent="Layout/BookIdle" unique_id=832871567]
 layout_mode = 0
 offset_left = 37.0
 offset_top = 340.0
@@ -92,7 +92,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookIdle"]
+[node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookIdle" unique_id=1456462192]
 layout_mode = 0
 offset_left = 1192.0
 offset_top = 112.0
@@ -102,7 +102,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="TabDiscard" type="ReferenceRect" parent="Layout/BookIdle"]
+[node name="TabDiscard" type="ReferenceRect" parent="Layout/BookIdle" unique_id=1099766806]
 layout_mode = 0
 offset_left = 1206.0
 offset_top = 364.0
@@ -112,7 +112,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="BookDrawing" type="ReferenceRect" parent="Layout"]
+[node name="BookDrawing" type="ReferenceRect" parent="Layout" unique_id=1576411197]
 layout_mode = 0
 offset_left = 448.0
 offset_top = 515.0
@@ -122,7 +122,7 @@ mouse_filter = 2
 border_color = Color(0.4, 1, 0.5, 1)
 border_width = 3.0
 
-[node name="Preview" type="TextureRect" parent="Layout/BookDrawing"]
+[node name="Preview" type="TextureRect" parent="Layout/BookDrawing" unique_id=1036736249]
 modulate = Color(1, 1, 1, 0.35)
 show_behind_parent = true
 layout_mode = 1
@@ -135,7 +135,7 @@ mouse_filter = 2
 texture = ExtResource("4_bopen")
 expand_mode = 1
 
-[node name="LeftPage" type="ReferenceRect" parent="Layout/BookDrawing"]
+[node name="LeftPage" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=1749944760]
 layout_mode = 0
 offset_left = 92.0
 offset_top = 92.0
@@ -145,7 +145,7 @@ mouse_filter = 2
 border_color = Color(1, 1, 1, 1)
 border_width = 3.0
 
-[node name="RightPage" type="ReferenceRect" parent="Layout/BookDrawing"]
+[node name="RightPage" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=1250142213]
 layout_mode = 0
 offset_left = 543.0
 offset_top = 92.0
@@ -155,7 +155,7 @@ mouse_filter = 2
 border_color = Color(1, 1, 1, 1)
 border_width = 3.0
 
-[node name="TabInk" type="ReferenceRect" parent="Layout/BookDrawing"]
+[node name="TabInk" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=619628651]
 layout_mode = 0
 offset_left = -56.0
 offset_top = 93.0
@@ -165,7 +165,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="TabDeck" type="ReferenceRect" parent="Layout/BookDrawing"]
+[node name="TabDeck" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=1893410116]
 layout_mode = 0
 offset_left = -65.0
 offset_top = 432.0
@@ -175,7 +175,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookDrawing"]
+[node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=1735025349]
 layout_mode = 0
 offset_left = 972.0
 offset_top = 87.0
@@ -185,7 +185,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="TabDiscard" type="ReferenceRect" parent="Layout/BookDrawing"]
+[node name="TabDiscard" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=383772640]
 layout_mode = 0
 offset_left = 979.0
 offset_top = 432.0
@@ -195,7 +195,7 @@ mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
-[node name="Hand" type="ReferenceRect" parent="Layout"]
+[node name="Hand" type="ReferenceRect" parent="Layout" unique_id=1644344192]
 layout_mode = 0
 offset_left = 560.0
 offset_top = 790.0
@@ -205,7 +205,7 @@ mouse_filter = 2
 border_color = Color(0.9, 0.5, 1, 1)
 border_width = 3.0
 
-[node name="HandDrawing" type="ReferenceRect" parent="Layout"]
+[node name="HandDrawing" type="ReferenceRect" parent="Layout" unique_id=433183256]
 layout_mode = 0
 offset_left = 560.0
 offset_top = 990.0
@@ -215,7 +215,7 @@ mouse_filter = 2
 border_color = Color(0.6, 0.35, 0.8, 1)
 border_width = 3.0
 
-[node name="Message" type="ReferenceRect" parent="Layout"]
+[node name="Message" type="ReferenceRect" parent="Layout" unique_id=657034281]
 layout_mode = 0
 offset_left = 560.0
 offset_top = 24.0
@@ -225,7 +225,7 @@ mouse_filter = 2
 border_color = Color(1, 1, 1, 1)
 border_width = 3.0
 
-[node name="FundalizedPile" type="ReferenceRect" parent="Layout"]
+[node name="FundalizedPile" type="ReferenceRect" parent="Layout" unique_id=2137552084]
 layout_mode = 0
 offset_left = 1730.0
 offset_top = 770.0

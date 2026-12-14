@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="MetaConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/progression/meta_config.gd" id="1_bwi4l"]
+
+[resource]
+script = ExtResource("1_bwi4l")

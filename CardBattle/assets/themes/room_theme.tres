@@ -1,0 +1,101 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="1_iarjl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q2fe6"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.75, 0.74, 0.7, 0.8)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.4, 0.4, 0.42, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_x2pw1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r23hi"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 0.97, 0.85, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.85, 0.55, 0.15, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7e7xi"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.96, 0.94, 0.88, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.12, 0.12, 0.16, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0l53f"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.9, 0.86, 0.75, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.85, 0.55, 0.15, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_otcn3"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.96, 0.94, 0.88, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.12, 0.12, 0.16, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[resource]
+default_font = ExtResource("1_iarjl")
+default_font_size = 24
+Button/colors/font_color = Color(0.1, 0.1, 0.16, 1)
+Button/colors/font_disabled_color = Color(0.35, 0.35, 0.38, 1)
+Button/colors/font_focus_color = Color(0.1, 0.1, 0.16, 1)
+Button/colors/font_hover_color = Color(0.1, 0.1, 0.16, 1)
+Button/colors/font_pressed_color = Color(0.1, 0.1, 0.16, 1)
+Button/styles/disabled = SubResource("StyleBoxFlat_q2fe6")
+Button/styles/focus = SubResource("StyleBoxEmpty_x2pw1")
+Button/styles/hover = SubResource("StyleBoxFlat_r23hi")
+Button/styles/normal = SubResource("StyleBoxFlat_7e7xi")
+Button/styles/pressed = SubResource("StyleBoxFlat_0l53f")
+Label/colors/font_color = Color(0.1, 0.1, 0.16, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_otcn3")

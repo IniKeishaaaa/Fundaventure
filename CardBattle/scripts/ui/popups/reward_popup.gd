@@ -1,36 +1,53 @@
 class_name RewardPopup
 extends ModalPanel
-## Reward setelah menang battle (GDD "After battle" + tab Breakdown Room).
-## - Ink Droplet: sudah otomatis masuk (ditambahkan controller)
-## - Kartu: pilih N dari pilihan
-## - Drawing tool: pilih N dari pilihan. Slot penuh -> pilih tool yang diganti, atau batal.
-## Reward yang tidak diambil hangus saat menekan Lanjut.
+## Popup hadiah serbaguna: dipakai setelah battle, treasure, event, dan safe room.
+##
+## Isi "bundle" (Dictionary):
+##   title    : String               judul popup
+##   droplets : int                  Ink Droplet yang SUDAH ditambahkan / dikurangi (hanya ditampilkan)
+##   granted  : Array[String]        hadiah yang langsung didapat, contoh "Kartu: Tebas"
+##   groups   : Array[Dictionary]    pilihan hadiah, tiap grup:
+##              {"kind": "card" / "tool", "choices": Array, "picks": int, "label": String}
+## Pilihan yang tidak diambil hangus saat menekan Lanjut.
+## Drawing tool: slot penuh -> pemain memilih tool yang dibuang, atau batal.
 
 signal finished
 
-var _reward: Dictionary
+var _bundle: Dictionary
 var _inv: RunInventory
-var _card_left := 0
-var _tool_left := 0
 var _main: VBoxContainer
 var _sub: VBoxContainer
-var _card_row_status: Label
-var _tool_row_status: Label
-var _card_button: Button
-var _tool_button: Button
-var _taken_cards: Array = []
-var _taken_tools: Array = []
+var _group_left: Array[int] = []        # sisa jumlah pilihan per grup
+var _group_taken: Array = []            # Array[Array[String]] nama yang sudah diambil per grup
+var _group_buttons: Array[Button] = []
+var _group_status: Array[Label] = []
 
 
+## Ubah hasil RewardManager.roll_battle_reward() jadi bundle popup ini.
+static func from_battle_reward(reward: Dictionary, title := "MENANG! Hadiah") -> Dictionary:
+	var groups: Array = []
+	if not (reward.get("card_choices", []) as Array).is_empty():
+		groups.append({"kind": "card", "choices": reward["card_choices"], "picks": int(reward.get("card_picks", 1)), "label": "Kartu"})
+	if not (reward.get("tool_choices", []) as Array).is_empty():
+		groups.append({"kind": "tool", "choices": reward["tool_choices"], "picks": int(reward.get("tool_picks", 1)), "label": "Drawing Tool"})
+	return {"title": title, "droplets": int(reward.get("droplets", 0)), "granted": [], "groups": groups}
+
+
+## Lama (dipakai battle): setup(reward_dari_RewardManager, inventory)
 func setup(reward: Dictionary, inventory: RunInventory) -> void:
-	_reward = reward
+	setup_bundle(from_battle_reward(reward) if not reward.has("groups") else reward, inventory)
+
+
+func setup_bundle(bundle: Dictionary, inventory: RunInventory) -> void:
+	_bundle = bundle
 	_inv = inventory
-	_card_left = int(reward.get("card_picks", 0))
-	_tool_left = int(reward.get("tool_picks", 0))
+	for g in bundle.get("groups", []):
+		_group_left.append(mini(int(g.get("picks", 1)), (g.get("choices", []) as Array).size()))
+		_group_taken.append([])
 	var root := open_frame("")
 	_main = VBoxContainer.new()
 	_main.add_theme_constant_override("separation", 16)
-	_main.custom_minimum_size = Vector2(560, 0)
+	_main.custom_minimum_size = Vector2(600, 0)
 	root.add_child(_main)
 	_sub = VBoxContainer.new()
 	_sub.add_theme_constant_override("separation", 14)
@@ -40,36 +57,41 @@ func setup(reward: Dictionary, inventory: RunInventory) -> void:
 
 
 func _build_main() -> void:
-	_main.add_child(make_label("MENANG! Hadiah", 34, Color(1.0, 0.9, 0.6), true))
-	_main.add_child(_row("Ink Droplet", "+%d (otomatis masuk)" % int(_reward.get("droplets", 0)), Color(0.45, 0.65, 1.0)))
+	_main.add_child(make_label(str(_bundle.get("title", "Hadiah")), 34, Color(1.0, 0.9, 0.6), true))
+	var drops := int(_bundle.get("droplets", 0))
+	if drops != 0:
+		var txt := "+%d (otomatis masuk)" % drops if drops > 0 else "%d (berkurang)" % drops
+		_main.add_child(_row("Ink Droplet", txt, Color(0.45, 0.65, 1.0)))
+	for line in _bundle.get("granted", []):
+		_main.add_child(_row("Didapat", str(line), Color(0.95, 0.8, 0.45)))
 
-	var cards: Array = _reward.get("card_choices", [])
-	if not cards.is_empty():
-		var row := _row("Kartu", "Pilih %d dari %d kartu" % [_card_left, cards.size()], Color(0.95, 0.75, 0.35))
-		_card_button = make_button("Pilih Kartu", Vector2(160, 40), 18)
-		_card_button.pressed.connect(_show_cards)
-		row.add_child(_card_button)
-		_card_row_status = make_label("", 16, MUTED)
-		row.add_child(_card_row_status)
+	var groups: Array = _bundle.get("groups", [])
+	for i in groups.size():
+		var g: Dictionary = groups[i]
+		var is_card: bool = g.get("kind", "card") == "card"
+		var detail := "Pilih %d dari %d" % [_group_left[i], (g["choices"] as Array).size()]
+		if not is_card:
+			detail += " (slot %d/%d)" % [_inv.used_slots(), _inv.max_slots]
+		var row := _row(str(g.get("label", "Kartu" if is_card else "Drawing Tool")), detail,
+			Color(0.95, 0.75, 0.35) if is_card else Color(0.5, 0.85, 0.5))
+		var btn := make_button("Pilih", Vector2(140, 40), 18)
+		btn.pressed.connect(_show_group.bind(i))
+		row.add_child(btn)
+		var status := make_label("", 16, MUTED)
+		row.add_child(status)
 		_main.add_child(row)
+		_group_buttons.append(btn)
+		_group_status.append(status)
 
-	var tools: Array = _reward.get("tool_choices", [])
-	if not tools.is_empty():
-		var row := _row("Drawing Tool", "Pilih %d dari %d (slot %d/%d)" % [_tool_left, tools.size(), _inv.used_slots(), _inv.max_slots], Color(0.5, 0.85, 0.5))
-		_tool_button = make_button("Pilih Tool", Vector2(160, 40), 18)
-		_tool_button.pressed.connect(_show_tools)
-		row.add_child(_tool_button)
-		_tool_row_status = make_label("", 16, MUTED)
-		row.add_child(_tool_row_status)
-		_main.add_child(row)
+	if (_bundle.get("granted", []) as Array).is_empty() and groups.is_empty() and drops == 0:
+		_main.add_child(make_label("Tidak ada hadiah.", 18, MUTED, true))
 
 	var done := make_button("Lanjut")
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	done.pressed.connect(RunStateMap.return_to_map)
-	#done.pressed.connect(func():
-	#	done.disabled = true
-	#	finished.emit()
-	#	close())
+	done.pressed.connect(func():
+		done.disabled = true
+		finished.emit()
+		close())
 	_main.add_child(done)
 
 
@@ -80,7 +102,10 @@ func _row(heading: String, detail: String, color: Color) -> HBoxContainer:
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texts.add_child(make_label(heading, 16, MUTED))
-	texts.add_child(make_label(detail, 20))
+	var d := make_label(detail, 20)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size = Vector2(380, 0)
+	texts.add_child(d)
 	row.add_child(texts)
 	return row
 
@@ -95,34 +120,40 @@ func _back_to_main() -> void:
 	_clear_sub()
 	_sub.visible = false
 	_main.visible = true
-	if _card_button != null:
-		_card_button.visible = _card_left > 0
-		_card_row_status.text = "Diambil: " + ", ".join(_taken_cards) if not _taken_cards.is_empty() else ""
-	if _tool_button != null:
-		_tool_button.visible = _tool_left > 0
-		_tool_row_status.text = "Diambil: " + ", ".join(_taken_tools) if not _taken_tools.is_empty() else ""
+	for i in _group_buttons.size():
+		_group_buttons[i].visible = _group_left[i] > 0
+		var taken: Array = _group_taken[i]
+		_group_status[i].text = "Diambil: " + ", ".join(taken) if not taken.is_empty() else ""
+
+
+func _show_group(i: int) -> void:
+	var g: Dictionary = _bundle["groups"][i]
+	if g.get("kind", "card") == "card":
+		_show_cards(i)
+	else:
+		_show_tools(i)
 
 
 # ============================================================
 # KARTU
 # ============================================================
-func _show_cards() -> void:
+func _show_cards(gi: int) -> void:
 	_clear_sub()
 	_main.visible = false
 	_sub.visible = true
-	_sub.add_child(make_label("Pilih %d kartu" % _card_left, 28, Color.WHITE, true))
+	_sub.add_child(make_label("Pilih %d kartu" % _group_left[gi], 28, Color.WHITE, true))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 22)
 	_sub.add_child(row)
-	for c in _reward.get("card_choices", []):
+	for c in _bundle["groups"][gi]["choices"]:
 		var card: CardData = c
 		var big := make_big_card(card, 1.5)
 		var ui: CardUI = big["card"]
-		if _taken_cards.has(card.display_name):
+		if (_group_taken[gi] as Array).has(card.display_name):
 			ui.modulate = Color(0.5, 0.5, 0.5)
 		else:
-			ui.pressed.connect(_on_card_chosen.bind(card))
+			ui.pressed.connect(_on_card_chosen.bind(gi, card))
 		row.add_child(big["root"])
 	var back := make_button("Kembali", Vector2(160, 40), 18)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -130,14 +161,14 @@ func _show_cards() -> void:
 	_sub.add_child(back)
 
 
-func _on_card_chosen(card: CardData) -> void:
-	if _card_left <= 0:
+func _on_card_chosen(gi: int, card: CardData) -> void:
+	if _group_left[gi] <= 0:
 		return
 	_inv.add_card(card)
-	_taken_cards.append(card.display_name)
-	_card_left -= 1
-	if _card_left > 0:
-		_show_cards()
+	(_group_taken[gi] as Array).append(card.display_name)
+	_group_left[gi] -= 1
+	if _group_left[gi] > 0:
+		_show_cards(gi)
 	else:
 		_back_to_main()
 
@@ -160,22 +191,22 @@ func _status_text(t: DrawingToolData) -> String:
 	return ""
 
 
-func _show_tools() -> void:
+func _show_tools(gi: int) -> void:
 	_clear_sub()
 	_main.visible = false
 	_sub.visible = true
-	_sub.add_child(make_label("Pilih %d drawing tool  (slot %d/%d)" % [_tool_left, _inv.used_slots(), _inv.max_slots], 28, Color.WHITE, true))
+	_sub.add_child(make_label("Pilih %d drawing tool  (slot %d/%d)" % [_group_left[gi], _inv.used_slots(), _inv.max_slots], 28, Color.WHITE, true))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
 	_sub.add_child(row)
-	for item in _reward.get("tool_choices", []):
+	for item in _bundle["groups"][gi]["choices"]:
 		var t: DrawingToolData = item
 		var ui := ToolCardUI.new()
-		var taken := _taken_tools.has(t.display_name)
+		var taken := (_group_taken[gi] as Array).has(t.display_name)
 		ui.setup(t, "Diambil" if taken else _status_text(t), _inv.stacks(t.id))
 		ui.disabled = taken or _inv.check_tool(t.id) == RunInventory.ToolResult.MAXED
-		ui.pressed.connect(_on_tool_chosen.bind(t))
+		ui.pressed.connect(_on_tool_chosen.bind(gi, t))
 		row.add_child(ui)
 	var back := make_button("Kembali", Vector2(160, 40), 18)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -183,29 +214,29 @@ func _show_tools() -> void:
 	_sub.add_child(back)
 
 
-func _on_tool_chosen(t: DrawingToolData) -> void:
-	if _tool_left <= 0:
+func _on_tool_chosen(gi: int, t: DrawingToolData) -> void:
+	if _group_left[gi] <= 0:
 		return
 	var result := _inv.add_tool(t.id)
 	if result == RunInventory.ToolResult.SLOTS_FULL:
-		_show_replace(t)
+		_show_replace(gi, t)
 		return
 	if result == RunInventory.ToolResult.MAXED or result == RunInventory.ToolResult.INVALID:
 		return
-	_took_tool(t)
+	_took_tool(gi, t)
 
 
-func _took_tool(t: DrawingToolData) -> void:
-	_taken_tools.append(t.display_name)
-	_tool_left -= 1
-	if _tool_left > 0:
-		_show_tools()
+func _took_tool(gi: int, t: DrawingToolData) -> void:
+	(_group_taken[gi] as Array).append(t.display_name)
+	_group_left[gi] -= 1
+	if _group_left[gi] > 0:
+		_show_tools(gi)
 	else:
 		_back_to_main()
 
 
 ## Slot penuh: pilih tool lama yang dibuang untuk diganti tool baru.
-func _show_replace(new_tool: DrawingToolData) -> void:
+func _show_replace(gi: int, new_tool: DrawingToolData) -> void:
 	_clear_sub()
 	_sub.add_child(make_label("Slot drawing tool penuh (%d/%d)" % [_inv.used_slots(), _inv.max_slots], 28, Color.WHITE, true))
 	_sub.add_child(make_label("Pilih tool yang dibuang untuk diganti %s" % new_tool.display_name, 18, MUTED, true))
@@ -218,9 +249,9 @@ func _show_replace(new_tool: DrawingToolData) -> void:
 		ui.setup(owned, "Buang", _inv.stacks(owned.id))
 		ui.pressed.connect(func():
 			_inv.replace_tool(owned.id, new_tool.id)
-			_took_tool(new_tool))
+			_took_tool(gi, new_tool))
 		row.add_child(ui)
 	var cancel := make_button("Batal", Vector2(160, 40), 18)
 	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	cancel.pressed.connect(_show_tools)
+	cancel.pressed.connect(_show_tools.bind(gi))
 	_sub.add_child(cancel)

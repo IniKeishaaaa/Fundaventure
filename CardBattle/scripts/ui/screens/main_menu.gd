@@ -19,6 +19,10 @@ static var open_on_difficulty := false
 
 var _title_page: Control
 var _difficulty_page: Control
+var _upgrade_page: Control
+var _upgrade_info: Label
+var _upgrade_button: Button
+var _pure_ink_label: Label
 var _shape_checks: Dictionary = {}
 var _status_label: Label
 
@@ -55,6 +59,9 @@ func _build_screen() -> void:
 	add_child(_title_page)
 	_difficulty_page = _build_difficulty_page()
 	add_child(_difficulty_page)
+	_upgrade_page = _build_upgrade_page()
+	add_child(_upgrade_page)
+	_upgrade_page.visible = false
 
 
 func _page() -> VBoxContainer:
@@ -98,6 +105,9 @@ func _build_title_page() -> Control:
 	var start := _button("Start")
 	start.pressed.connect(func(): _show_page(true))
 	content.add_child(start)
+	var upgrade := _button("Upgrade (Pure Ink)", 50, 24)
+	upgrade.pressed.connect(_show_upgrade)
+	content.add_child(upgrade)
 	var quit := _button("Keluar", 46, 22)
 	quit.pressed.connect(func(): get_tree().quit())
 	content.add_child(quit)
@@ -150,8 +160,57 @@ func _build_difficulty_page() -> Control:
 func _show_page(difficulty: bool) -> void:
 	_title_page.visible = not difficulty
 	_difficulty_page.visible = difficulty
+	if _upgrade_page != null:
+		_upgrade_page.visible = false
 	if _status_label != null:
 		_status_label.text = ""
+
+
+# ============================================================
+# HALAMAN UPGRADE PERMANEN (Pure Ink)
+# ============================================================
+func _build_upgrade_page() -> Control:
+	MetaProgress.ensure_loaded()
+	var content := _page()
+	content.add_child(_label("Upgrade Permanen", 48))
+	_pure_ink_label = _label("", 28, Color("#b8a0ff"))
+	content.add_child(_pure_ink_label)
+	content.add_child(_label("Pure Ink didapat dari menjelajah room dan menang battle, tetap tersimpan walau kalah.", 18, MUTED))
+	content.add_child(Control.new())
+	content.add_child(_label("Max HP", 32))
+	_upgrade_info = _label("", 20, TEXT)
+	content.add_child(_upgrade_info)
+	_upgrade_button = _button("Beli")
+	_upgrade_button.pressed.connect(func():
+		MetaProgress.buy_max_hp()
+		_refresh_upgrade())
+	content.add_child(_upgrade_button)
+	var back := _button("Kembali", 46, 22)
+	back.pressed.connect(func(): _show_page(false))
+	content.add_child(back)
+	return content.get_parent()
+
+
+func _show_upgrade() -> void:
+	_title_page.visible = false
+	_difficulty_page.visible = false
+	_upgrade_page.visible = true
+	_refresh_upgrade()
+
+
+func _refresh_upgrade() -> void:
+	var mc := MetaProgress.config()
+	_pure_ink_label.text = "Pure Ink: %d" % MetaProgress.pure_ink
+	var base := RunState.config().player_max_hp
+	_upgrade_info.text = "Level %d / %d   -   Max HP awal run: %d (+%d)\n+%d HP per level" % [
+		MetaProgress.max_hp_level, mc.max_hp_max_level, base + MetaProgress.bonus_max_hp(),
+		MetaProgress.bonus_max_hp(), mc.max_hp_per_level]
+	if MetaProgress.max_hp_maxed():
+		_upgrade_button.text = "Sudah maksimal"
+		_upgrade_button.disabled = true
+	else:
+		_upgrade_button.text = "Beli level %d  (%d Pure Ink)" % [MetaProgress.max_hp_level + 1, MetaProgress.max_hp_upgrade_cost()]
+		_upgrade_button.disabled = not MetaProgress.can_buy_max_hp()
 
 
 func _on_start_pressed() -> void:
@@ -164,7 +223,5 @@ func _on_start_pressed() -> void:
 	if selected.is_empty():
 		_status_label.text = "Pilih minimal satu pola gambar."
 		return
-	RunState.start_new_run(selected)
-	RunState.current_room = RoomConfig.Type.NORMAL
-	#get_tree().change_scene_to_file(BattleConfig.BATTLE_SCENE)
-	get_tree().change_scene_to_file("res://scenes/dungeon/map/dungeon_map.tscn")
+	RunState.start_new_run(selected)   # juga mereset peta (RunStateMap.new_run)
+	get_tree().change_scene_to_file(BattleConfig.MAP_SCENE)

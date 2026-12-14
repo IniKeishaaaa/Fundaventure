@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/themes/room_theme.tres" id="1_hr11e"]
+[ext_resource type="Script" path="res://scripts/ui/screens/run_end_screen.gd" id="2_7y6tj"]
+[ext_resource type="Texture2D" path="res://assets/textures/Backgrounds/background_1.png" id="3_gal8q"]
+
+[node name="RunEndScreen" type="Control" unique_id=2130882183]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_hr11e")
+script = ExtResource("2_7y6tj")
+
+[node name="BackgroundColor" type="ColorRect" parent="." unique_id=31379467]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12, 0.11, 0.15, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="." unique_id=687537648]
+modulate = Color(0.45, 0.45, 0.5, 1)
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_gal8q")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1074936757]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=579098080]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel" unique_id=38600393]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/Content" unique_id=498561634]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "RUN SELESAI!"
+horizontal_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="Center/Panel/Content" unique_id=822181671]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Pesan"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StatsLabel" type="Label" parent="Center/Panel/Content" unique_id=1859549804]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Statistik"
+horizontal_alignment = 1
+
+[node name="PureInkTitle" type="Label" parent="Center/Panel/Content" unique_id=1250334811]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Pure Ink"
+
+[node name="PureInkList" type="VBoxContainer" parent="Center/Panel/Content" unique_id=2140042035]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TotalPureInkLabel" type="Label" parent="Center/Panel/Content" unique_id=1921054692]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.4, 0.25, 0.75, 1)
+text = "Total"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Content" unique_id=1580332316]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="NewRunButton" type="Button" parent="Center/Panel/Content/Buttons" unique_id=595437278]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 64)
+layout_mode = 2
+focus_mode = 0
+text = "Run Baru"
+
+[node name="MenuButton" type="Button" parent="Center/Panel/Content/Buttons" unique_id=728907920]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 64)
+layout_mode = 2
+focus_mode = 0
+text = "Menu Utama"

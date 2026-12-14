@@ -38,6 +38,17 @@ static func roll_cards(count: int, weights: PackedInt32Array = PackedInt32Array(
 	return Rarity.pick_many(CardDatabase.all_templates(), count, weights)
 
 
+## `count` kartu acak (boleh sama), diundi berdasarkan rarity. Untuk hadiah "dapat kartu random".
+static func roll_cards_any(count: int, weights: PackedInt32Array = PackedInt32Array()) -> Array:
+	if weights.is_empty():
+		weights = RunState.config().rarity_weights
+	var pool := CardDatabase.all_templates()
+	var out: Array = []
+	for i in count:
+		out.append(Rarity.pick_weighted(pool, weights))
+	return out
+
+
 ## `count` drawing tool berbeda untuk ditawarkan.
 ## - Hanya tool yang cocok dengan pola gambar run ini (Compass hanya kalau lingkaran dipilih, dst).
 ## - Tool yang stack-nya sudah penuh / tidak bisa di-stack dan sudah dimiliki tidak ditawarkan.

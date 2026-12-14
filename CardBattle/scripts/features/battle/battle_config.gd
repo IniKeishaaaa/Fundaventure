@@ -15,6 +15,8 @@ const GAME_FONT := "res://assets/fonts/PatrickHand-Regular.ttf"
 # Kalau pola gambar belum dipilih, battle pindah ke main menu dulu.
 const MENU_SCENE := "res://scenes/main_menu/main_menu.tscn"
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+const MAP_SCENE := "res://scenes/dungeon/map/dungeon_map.tscn"
+const RUN_END_SCENE := "res://scenes/ui/run_end/run_end_screen.tscn"
 
 # ===== EFEK GETAR KETIKA HIT =====
 const SHAKE_ANGLE := 6.0          # derajat putaran maksimal karakter yang kena hit

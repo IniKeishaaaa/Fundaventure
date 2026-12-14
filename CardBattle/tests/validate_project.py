@@ -26,7 +26,9 @@ for script in (ROOT / "scripts").rglob("*.gd"):
 # Literal res:// paths in scripts/scenes must resolve. Dynamic %d paths are checked using 1.
 for source in list((ROOT / "scripts").rglob("*.gd")) + list((ROOT / "scenes").rglob("*.tscn")):
     text = source.read_text(encoding="utf-8-sig", errors="replace")
-    for raw in re.findall(r'res://[^"\s]+', text):
+    quoted = re.findall(r'"(res://[^"]+)"', text)
+    loose = [] if source.suffix in (".tscn", ".tres") else re.findall(r'res://[^"\s]+', text)
+    for raw in quoted + [x for x in loose if not any(q.startswith(x) for q in quoted)]:
         raw = raw.rstrip(").,:;")
         if "*" in raw or "<" in raw:
             continue  # pola glob / placeholder di komentar, bukan path asli

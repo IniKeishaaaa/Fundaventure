@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="TreasureConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/rooms/chest_data.gd" id="1_10grr"]
+[ext_resource type="Script" path="res://scripts/features/rooms/room_option.gd" id="2_tr6ra"]
+[ext_resource type="Script" path="res://scripts/features/rooms/treasure_config.gd" id="3_vawlw"]
+
+[sub_resource type="Resource" id="Resource_rxkbu"]
+script = ExtResource("2_tr6ra")
+
+[sub_resource type="Resource" id="Resource_n84ns"]
+script = ExtResource("2_tr6ra")
+effect = 1
+
+[sub_resource type="Resource" id="Resource_see8y"]
+script = ExtResource("2_tr6ra")
+effect = 11
+amount = 50
+
+[sub_resource type="Resource" id="Resource_pwjic"]
+script = ExtResource("2_tr6ra")
+effect = 2
+choices = 2
+
+[sub_resource type="Resource" id="Resource_fdqos"]
+script = ExtResource("2_tr6ra")
+effect = 3
+choices = 2
+
+[sub_resource type="Resource" id="Resource_exnho"]
+script = ExtResource("1_10grr")
+items = Array[ExtResource("2_tr6ra")]([SubResource("Resource_rxkbu"), SubResource("Resource_n84ns"), SubResource("Resource_see8y"), SubResource("Resource_pwjic"), SubResource("Resource_fdqos")])
+
+[sub_resource type="Resource" id="Resource_jyqot"]
+script = ExtResource("2_tr6ra")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_uy12k"]
+script = ExtResource("2_tr6ra")
+effect = 1
+
+[sub_resource type="Resource" id="Resource_n5d7b"]
+script = ExtResource("2_tr6ra")
+effect = 11
+amount = 100
+
+[sub_resource type="Resource" id="Resource_ck5ct"]
+script = ExtResource("2_tr6ra")
+effect = 2
+picks = 2
+
+[sub_resource type="Resource" id="Resource_ghxi8"]
+script = ExtResource("2_tr6ra")
+effect = 3
+choices = 2
+
+[sub_resource type="Resource" id="Resource_iu8il"]
+script = ExtResource("1_10grr")
+display_name = "Silver Chest"
+color = Color(0.72, 0.75, 0.8, 1)
+weight = 30
+item_count = 3
+items = Array[ExtResource("2_tr6ra")]([SubResource("Resource_jyqot"), SubResource("Resource_uy12k"), SubResource("Resource_n5d7b"), SubResource("Resource_ck5ct"), SubResource("Resource_ghxi8")])
+
+[sub_resource type="Resource" id="Resource_p21qg"]
+script = ExtResource("2_tr6ra")
+amount = 3
+
+[sub_resource type="Resource" id="Resource_ht3r4"]
+script = ExtResource("2_tr6ra")
+effect = 1
+amount = 2
+
+[sub_resource type="Resource" id="Resource_uyqve"]
+script = ExtResource("2_tr6ra")
+effect = 11
+amount = 200
+
+[sub_resource type="Resource" id="Resource_srgtc"]
+script = ExtResource("2_tr6ra")
+effect = 2
+high_rarity = true
+
+[sub_resource type="Resource" id="Resource_rgtdn"]
+script = ExtResource("2_tr6ra")
+effect = 14
+
+[sub_resource type="Resource" id="Resource_yni71"]
+script = ExtResource("1_10grr")
+display_name = "Golden Chest"
+color = Color(0.95, 0.78, 0.25, 1)
+weight = 10
+item_count = 3
+items = Array[ExtResource("2_tr6ra")]([SubResource("Resource_p21qg"), SubResource("Resource_ht3r4"), SubResource("Resource_uyqve"), SubResource("Resource_srgtc"), SubResource("Resource_rgtdn")])
+
+[resource]
+script = ExtResource("3_vawlw")
+chests = Array[ExtResource("1_10grr")]([SubResource("Resource_exnho"), SubResource("Resource_iu8il"), SubResource("Resource_yni71")])

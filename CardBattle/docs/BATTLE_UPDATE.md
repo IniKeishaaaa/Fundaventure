@@ -27,8 +27,8 @@ Inspector Godot tanpa menyentuh kode (lihat `docs/BALANCING.md`).
 
 ## Alur run sementara
 
-Main Menu → **Start** → pilih fundamental → **Mulai Run** → Battle Room normal →
-reward → **pilih room berikutnya (Normal / Elite / Boss)** → ... → kalahkan Voura = run selesai.
+Main Menu → **Start** → pilih fundamental → **Mulai Run** → Map → room → reward → Map → ...
+→ kalahkan Voura = run selesai (detail di `docs/ROOMS.md`).
 Kalah kapan pun = run berakhir, semua kartu / drawing tool / Ink Droplet di-reset.
 HP pemain terbawa antar battle (belum ada heal sampai Safe Room dibuat).
 
@@ -37,8 +37,7 @@ HP pemain terbawa antar battle (belum ada heal sampai Safe Room dibuat).
 ### Room / map (Sprint 4–5)
 - Masuk battle: set `RunState.current_room = RoomConfig.Type.NORMAL / ELITE / BOSS`, lalu buka `scenes/battle/battle.tscn`.
 - Musuh, kesulitan gambar, dan reward per room ada di `data/rooms/*.tres` (`RoomConfig`).
-- Setelah reward, `BattleController._show_room_choice()` menampilkan pilihan room sementara.
-  Ganti bagian ini dengan "kembali ke map" saat sistem map siap.
+- Setelah reward, battle kembali ke map (`RunStateMap.return_to_map()`). Pilihan room sementara sudah dihapus.
 - Safe Room heal: ubah `RunState.hp` (maksimal `RunState.max_hp`).
 
 ### Shop / economy

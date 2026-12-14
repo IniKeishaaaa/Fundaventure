@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_n18qr"]
+
+[resource]
+script = ExtResource("1_n18qr")
+id = "balas_dendam"
+display_name = "Balas Dendam"
+ink_cost = 2
+type = 2
+rarity = 3
+description = "Tiap kena hit +1 Counter"
+detail = "Gain 1 stack of Counter atk every time you got hit. Fundalized"
+fx = {
+"passive": "counter_on_hit"
+}
+fundalized = true

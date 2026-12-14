@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_x2efi"]
+
+[resource]
+script = ExtResource("1_x2efi")
+id = "tusuk_jaga"
+display_name = "Tusuk Jaga"
+ink_cost = 2
+rarity = 1
+value = 15
+description = "+14 shield, beri 15 damage"
+detail = "Gain 14 shield and dealt 15 dmg to 1 enemy"
+fx = {
+"dmg": 15,
+"shield": 14
+}

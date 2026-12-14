@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_vxdre"]
+
+[resource]
+script = ExtResource("1_vxdre")
+id = "asah_baja"
+display_name = "Asah Baja"
+type = 2
+description = "+1 Fortified Shield"
+detail = "Gain 1 stack of Fortified shield"
+fx = {
+"fortified": 1
+}

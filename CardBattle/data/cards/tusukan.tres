@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_qqp72"]
+
+[resource]
+script = ExtResource("1_qqp72")
+id = "tusukan"
+display_name = "Tusukan"
+ink_cost = 2
+value = 22
+description = "Beri 22 damage"
+detail = "Dealt 22 dmg to 1 enemy"
+fx = {
+"dmg": 22
+}

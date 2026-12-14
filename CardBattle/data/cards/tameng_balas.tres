@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_dod86"]
+
+[resource]
+script = ExtResource("1_dod86")
+id = "tameng_balas"
+display_name = "Tameng Balas"
+type = 1
+value = 4
+description = "+5 shield, beri 4 damage"
+detail = "Gain 5 shield and dealt 4 dmg to 1 enemy"
+fx = {
+"dmg": 4,
+"shield": 5
+}

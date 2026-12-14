@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_56kt6"]
+
+[resource]
+script = ExtResource("1_56kt6")
+id = "tinta_kering"
+display_name = "Tinta Kering"
+type = 3
+description = "Musuh +1 Dried Ink"
+detail = "Give 1 enemy 1 stack of Dried ink"
+fx = {
+"dried": 1
+}

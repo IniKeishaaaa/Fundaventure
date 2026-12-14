@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_rywob"]
+
+[resource]
+script = ExtResource("1_rywob")
+id = "letupan_basah"
+display_name = "Letupan Basah"
+ink_cost = 2
+type = 3
+rarity = 1
+description = "2 dmg per Inked di musuh"
+detail = "Dealt 2 dmg for every stack of Inked on enemy"
+fx = {
+"dmg_per_inked": 2
+}

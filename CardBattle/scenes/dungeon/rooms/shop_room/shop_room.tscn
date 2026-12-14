@@ -1,0 +1,232 @@
+[gd_scene format=3 uid="uid://158fbnria5i"]
+
+[ext_resource type="Theme" path="res://assets/themes/room_theme.tres" id="1_thchw"]
+[ext_resource type="Script" path="res://scripts/features/rooms/shop_room.gd" id="2_q3egn"]
+[ext_resource type="Resource" path="res://data/rooms/shop_room.tres" id="3_syau4"]
+[ext_resource type="Texture2D" path="res://assets/textures/Backgrounds/background_1.png" id="4_2t3tu"]
+[ext_resource type="Texture2D" path="res://assets/textures/characters/Nira.png" id="5_bbr8y"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x50ok"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.08, 0.1, 0.85)
+border_color = Color(0, 0, 0, 0)
+
+[node name="ShopRoom" type="Control" unique_id=821978189]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_thchw")
+script = ExtResource("2_q3egn")
+config = ExtResource("3_syau4")
+
+[node name="BackgroundColor" type="ColorRect" parent="." unique_id=1050076540]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12, 0.11, 0.15, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="." unique_id=1148237243]
+modulate = Color(0.45, 0.45, 0.5, 1)
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_2t3tu")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TopBar" type="PanelContainer" parent="." unique_id=954393569]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 64.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_x50ok")
+
+[node name="Items" type="HBoxContainer" parent="TopBar" unique_id=1860322993]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="HpLabel" type="Label" parent="TopBar/Items" unique_id=849888940]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.55, 0.55, 1)
+text = "HP 160 / 160"
+
+[node name="PureInkLabel" type="Label" parent="TopBar/Items" unique_id=1997448739]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.75, 0.65, 1, 1)
+text = "Pure Ink: 0"
+
+[node name="Spacer" type="Control" parent="TopBar/Items" unique_id=1845337011]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InventoryButton" type="Button" parent="TopBar/Items" unique_id=1045154254]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Inventory"
+
+[node name="Portrait" type="TextureRect" parent="." unique_id=634007749]
+layout_mode = 0
+offset_top = 560.0
+offset_right = 420.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("5_bbr8y")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoneyPanel" type="PanelContainer" parent="." unique_id=1693160852]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 370.0
+offset_bottom = 270.0
+
+[node name="Content" type="VBoxContainer" parent="MoneyPanel" unique_id=767991649]
+layout_mode = 2
+
+[node name="MoneyTitle" type="Label" parent="MoneyPanel/Content" unique_id=806338713]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Ink Droplet"
+
+[node name="DropletLabel" type="Label" parent="MoneyPanel/Content" unique_id=1183064017]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.2, 0.4, 0.85, 1)
+text = "0"
+
+[node name="GreetingPanel" type="PanelContainer" parent="." unique_id=460081585]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 290.0
+offset_right = 370.0
+offset_bottom = 520.0
+
+[node name="GreetingLabel" type="Label" parent="GreetingPanel" unique_id=330036425]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Sapaan penjaga toko"
+autowrap_mode = 3
+
+[node name="ItemsPanel" type="PanelContainer" parent="." unique_id=1504178599]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 90.0
+offset_right = 1480.0
+offset_bottom = 1050.0
+
+[node name="Content" type="VBoxContainer" parent="ItemsPanel" unique_id=718302419]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CardsTitle" type="Label" parent="ItemsPanel/Content" unique_id=57891298]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Kartu"
+
+[node name="CardsGrid" type="GridContainer" parent="ItemsPanel/Content" unique_id=1477754061]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 26
+theme_override_constants/v_separation = 10
+columns = 6
+
+[node name="ToolsTitle" type="Label" parent="ItemsPanel/Content" unique_id=1888643278]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Drawing Tool"
+
+[node name="ToolsGrid" type="GridContainer" parent="ItemsPanel/Content" unique_id=1269399951]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 26
+columns = 3
+
+[node name="DetailPanel" type="PanelContainer" parent="." unique_id=2132870868]
+layout_mode = 0
+offset_left = 1510.0
+offset_top = 90.0
+offset_right = 1890.0
+offset_bottom = 650.0
+
+[node name="Content" type="VBoxContainer" parent="DetailPanel" unique_id=93348006]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailName" type="Label" parent="DetailPanel/Content" unique_id=1850746172]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Nama barang"
+autowrap_mode = 3
+
+[node name="DetailRarity" type="Label" parent="DetailPanel/Content" unique_id=1148250058]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Rarity"
+
+[node name="DetailDesc" type="Label" parent="DetailPanel/Content" unique_id=1791053949]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Keterangan"
+autowrap_mode = 3
+
+[node name="DetailPrice" type="Label" parent="DetailPanel/Content" unique_id=283020112]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.4, 0.85, 1)
+text = "Harga"
+
+[node name="BuyButton" type="Button" parent="DetailPanel/Content" unique_id=1604486538]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+focus_mode = 0
+text = "Beli"
+
+[node name="Shopkeeper" type="ColorRect" parent="." unique_id=190043685]
+layout_mode = 0
+offset_left = 1560.0
+offset_top = 680.0
+offset_right = 1840.0
+offset_bottom = 970.0
+mouse_filter = 2
+color = Color(0.3, 0.27, 0.35, 1)
+
+[node name="ShopkeeperLabel" type="Label" parent="Shopkeeper" unique_id=2036636503]
+layout_mode = 0
+offset_right = 280.0
+offset_bottom = 290.0
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.9, 0.88, 0.8, 1)
+text = "Penjaga Toko
+(placeholder)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeaveButton" type="Button" parent="." unique_id=144269176]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1560.0
+offset_top = 990.0
+offset_right = 1840.0
+offset_bottom = 1054.0
+focus_mode = 0
+text = "Tinggalkan Toko"

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_b6fn7"]
+
+[resource]
+script = ExtResource("1_b6fn7")
+id = "siram_tinta"
+display_name = "Siram Tinta"
+ink_cost = 2
+type = 3
+rarity = 2
+value = 5
+description = "5 dmg ke semua musuh, +1 Inked"
+detail = "Dealt 5 dmg to all enemies and give them 1 stack of Inked"
+fx = {
+"all_enemies": true,
+"dmg": 5,
+"inked": 1
+}

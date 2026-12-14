@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_bpnkk"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_elite.tres" id="2_xo31r"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_n5fib"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/empowered_brawler.png" id="4_p0eat"]
+
+[sub_resource type="Resource" id="Resource_ot6xq"]
+script = ExtResource("1_bpnkk")
+display_name = "Pukulan Ringan"
+atk_mult = 4.0
+
+[sub_resource type="Resource" id="Resource_sdiut"]
+script = ExtResource("1_bpnkk")
+display_name = "Pukulan"
+tier = 1
+atk_mult = 5.0
+
+[sub_resource type="Resource" id="Resource_tbkc6"]
+script = ExtResource("1_bpnkk")
+display_name = "Hantaman"
+tier = 2
+atk_mult = 6.0
+
+[sub_resource type="Resource" id="Resource_vrqe0"]
+script = ExtResource("1_bpnkk")
+display_name = "Benteng Kotak"
+kind = 1
+shield = 65
+
+[sub_resource type="Resource" id="Resource_iysw1"]
+script = ExtResource("1_bpnkk")
+display_name = "Kokohkan"
+kind = 2
+status = "fortified"
+stacks = 1
+target = 1
+
+[sub_resource type="Resource" id="Resource_hg33i"]
+script = ExtResource("1_bpnkk")
+display_name = "Siaga Balas"
+kind = 2
+status = "counter"
+stacks = 1
+target = 1
+
+[resource]
+script = ExtResource("3_n5fib")
+id = "empowered_brawler"
+display_name = "Empowered Brawler"
+description = "Brawler yang diperkuat Voura. Perisainya tebal dan membalas setiap pukulan."
+category = 1
+sprite = ExtResource("4_p0eat")
+visual_size = Vector2(220, 220)
+max_hp = 1200
+attack = 8
+actions = Array[ExtResource("1_bpnkk")]([SubResource("Resource_ot6xq"), SubResource("Resource_sdiut"), SubResource("Resource_tbkc6"), SubResource("Resource_vrqe0"), SubResource("Resource_iysw1"), SubResource("Resource_hg33i")])
+ai = ExtResource("2_xo31r")

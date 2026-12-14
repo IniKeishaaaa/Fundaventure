@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_k8x3b"]
+
+[resource]
+script = ExtResource("1_k8x3b")
+id = "undo"
+display_name = "Undo"
+description = "Efek drawing tool pertama yang aktif di tiap turn terpicu sekali lagi."
+rarity = 3
+price = 300
+effect = 9
+shapes = PackedStringArray()

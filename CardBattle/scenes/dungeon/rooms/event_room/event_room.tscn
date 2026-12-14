@@ -1,0 +1,162 @@
+[gd_scene format=3 uid="uid://clf680guvp3y8"]
+
+[ext_resource type="Theme" path="res://assets/themes/room_theme.tres" id="1_r8w4d"]
+[ext_resource type="Script" path="res://scripts/features/rooms/option_room.gd" id="2_tg7aw"]
+[ext_resource type="Resource" path="res://data/rooms/event_room.tres" id="3_q2agb"]
+[ext_resource type="Texture2D" path="res://assets/textures/Backgrounds/background_1.png" id="4_lbk4s"]
+[ext_resource type="Texture2D" path="res://assets/textures/characters/Nira.png" id="5_iuspl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lf0sj"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.08, 0.1, 0.85)
+border_color = Color(0, 0, 0, 0)
+
+[node name="EventRoom" type="Control" unique_id=923258465]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_r8w4d")
+script = ExtResource("2_tg7aw")
+config = ExtResource("3_q2agb")
+
+[node name="BackgroundColor" type="ColorRect" parent="." unique_id=1157626838]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12, 0.11, 0.15, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="." unique_id=297515497]
+modulate = Color(0.45, 0.45, 0.5, 1)
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_lbk4s")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TopBar" type="PanelContainer" parent="." unique_id=864849983]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 64.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_lf0sj")
+
+[node name="Items" type="HBoxContainer" parent="TopBar" unique_id=57282684]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="HpLabel" type="Label" parent="TopBar/Items" unique_id=1548724439]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.55, 0.55, 1)
+text = "HP 160 / 160"
+
+[node name="DropletLabel" type="Label" parent="TopBar/Items" unique_id=808642611]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.55, 0.75, 1, 1)
+text = "Ink Droplet: 0"
+
+[node name="PureInkLabel" type="Label" parent="TopBar/Items" unique_id=1821945314]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.75, 0.65, 1, 1)
+text = "Pure Ink: 0"
+
+[node name="Spacer" type="Control" parent="TopBar/Items" unique_id=1226485544]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InventoryButton" type="Button" parent="TopBar/Items" unique_id=916109794]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Inventory"
+
+[node name="Portrait" type="TextureRect" parent="." unique_id=2062980109]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 380.0
+offset_right = 580.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("5_iuspl")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleTag" type="PanelContainer" parent="." unique_id=733525967]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 100.0
+offset_right = 780.0
+offset_bottom = 160.0
+
+[node name="TitleLabel" type="Label" parent="TitleTag" unique_id=227522940]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Event"
+horizontal_alignment = 1
+
+[node name="DescriptionPanel" type="PanelContainer" parent="." unique_id=1885727198]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 170.0
+offset_right = 1860.0
+offset_bottom = 470.0
+
+[node name="DescriptionLabel" type="Label" parent="DescriptionPanel" unique_id=199405020]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Keterangan event..."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="OptionsBox" type="VBoxContainer" parent="." unique_id=1726435817]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 860.0
+offset_top = 510.0
+offset_right = 1860.0
+offset_bottom = 910.0
+theme_override_constants/separation = 20
+
+[node name="OptionTemplate" type="Button" parent="OptionsBox" unique_id=1887748692]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "1.  Pilihan event"
+alignment = 0
+autowrap_mode = 3
+
+[node name="LeaveButton" type="Button" parent="." unique_id=581008150]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1600.0
+offset_top = 980.0
+offset_right = 1860.0
+offset_bottom = 1044.0
+focus_mode = 0
+text = "Tinggalkan"
+
+[node name="ContinueButton" type="Button" parent="." unique_id=657546470]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1600.0
+offset_top = 980.0
+offset_right = 1860.0
+offset_bottom = 1044.0
+focus_mode = 0
+text = "Lanjut"

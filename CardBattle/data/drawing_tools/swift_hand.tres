@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_o2sks"]
+
+[resource]
+script = ExtResource("1_o2sks")
+id = "swift_hand"
+display_name = "Swift Hand"
+description = "Tarik 1 kartu tambahan di turn pertama per stack."
+price = 100
+effect = 7
+max_stack = 3
+value = 1
+shapes = PackedStringArray()

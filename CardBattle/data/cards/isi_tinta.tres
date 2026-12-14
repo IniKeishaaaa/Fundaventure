@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_jqf3n"]
+
+[resource]
+script = ExtResource("1_jqf3n")
+id = "isi_tinta"
+display_name = "Isi Tinta"
+type = 2
+rarity = 2
+description = "+2 Ink poin"
+detail = "Gain 2 ink poin"
+fx = {
+"ink": 2
+}

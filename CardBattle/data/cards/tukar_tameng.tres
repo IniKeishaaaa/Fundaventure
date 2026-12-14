@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_lsmei"]
+
+[resource]
+script = ExtResource("1_lsmei")
+id = "tukar_tameng"
+display_name = "Tukar Tameng"
+type = 3
+rarity = 1
+description = "Ambil 5% shield, +1 Ink poin"
+detail = "Take 5% of your shield, gain 1 ink poin"
+fx = {
+"ink": 1,
+"shield_tax": 0.05
+}

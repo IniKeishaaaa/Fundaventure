@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_ofyxb"]
+
+[resource]
+script = ExtResource("1_ofyxb")
+id = "spray_paint"
+display_name = "Spray Paint"
+description = "Beri 1 Inked ke semua musuh tiap 2 turn per stack."
+rarity = 1
+price = 175
+effect = 8
+max_stack = 3
+value = 1
+shapes = PackedStringArray()
+interval_turns = 2

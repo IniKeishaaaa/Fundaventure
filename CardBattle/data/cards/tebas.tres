@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_6m4et"]
+
+[resource]
+script = ExtResource("1_6m4et")
+id = "tebas"
+display_name = "Tebas"
+value = 14
+description = "Beri 14 damage"
+detail = "Dealt 14 dmg to 1 enemy"
+fx = {
+"dmg": 14
+}

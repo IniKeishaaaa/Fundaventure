@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b6h6ury8usruk"]
+
+[ext_resource type="PackedScene" uid="uid://bhdj8blkutlp4" path="res://scenes/battle/battle.tscn" id="1_battle"]
+
+[node name="BossBattleRoom" instance=ExtResource("1_battle")]
+room_type = 2

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_imyeo"]
+
+[resource]
+script = ExtResource("1_imyeo")
+id = "ruler"
+display_name = "Ruler"
+description = "Efek kartu x2 saat menggambar garis / kotak. Peluang 5% per stack."
+price = 100
+effect = 0
+max_stack = 5
+shapes = PackedStringArray("line", "square")
+evolves_to = "reinforced_ruler"

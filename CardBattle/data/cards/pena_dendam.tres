@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_u45ht"]
+
+[resource]
+script = ExtResource("1_u45ht")
+id = "pena_dendam"
+display_name = "Pena Dendam"
+ink_cost = 2
+rarity = 2
+value = 20
+description = "20 dmg, +5 per turn ditahan. Remained"
+detail = "Dealt 20 dmg to 1 enemy. If kept in hand, dmg +5 per turn. Remained"
+fx = {
+"dmg": 20,
+"held_dmg": 5
+}
+remained = true

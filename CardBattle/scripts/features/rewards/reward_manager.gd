@@ -1,0 +1,88 @@
+class_name RewardManager
+extends RefCounted
+## Undian reward setelah battle (GDD tab Breakdown Room) dan undian item untuk shop.
+## Rarity menentukan peluang muncul (bobot di data/run_config.tres, bisa ditimpa per room).
+##
+## Hasil roll_battle_reward():
+##   droplets     : int
+##   card_choices : Array[CardData] (template, pemain memilih card_picks buah)
+##   card_picks   : int
+##   tool_choices : Array[DrawingToolData]
+##   tool_picks   : int
+
+
+static func roll_battle_reward(room: RoomConfig, inventory: RunInventory, shapes: Array) -> Dictionary:
+	var cfg := RunState.config()
+	var reward := {
+		"droplets": 0, "card_choices": [], "card_picks": 0, "tool_choices": [], "tool_picks": 0,
+	}
+	if not room.gives_reward:
+		return reward
+	reward["droplets"] = randi_range(room.droplets_min, maxi(room.droplets_min, room.droplets_max))
+	var card_weights := room.card_rarity_weights if not room.card_rarity_weights.is_empty() else cfg.rarity_weights
+	reward["card_choices"] = roll_cards(room.card_choices, card_weights)
+	reward["card_picks"] = mini(room.card_picks, reward["card_choices"].size())
+	if randf() < room.tool_chance:
+		var tools := roll_tools(room.tool_choices, inventory, shapes)
+		if randf() < room.evolved_tool_chance:
+			_insert_random_evolved(tools, inventory, shapes)
+		reward["tool_choices"] = tools
+		reward["tool_picks"] = mini(room.tool_picks, tools.size())
+	return reward
+
+
+## `count` kartu berbeda, diundi berdasarkan rarity.
+static func roll_cards(count: int, weights: PackedInt32Array = PackedInt32Array()) -> Array:
+	if weights.is_empty():
+		weights = RunState.config().rarity_weights
+	return Rarity.pick_many(CardDatabase.all_templates(), count, weights)
+
+
+## `count` kartu acak (boleh sama), diundi berdasarkan rarity. Untuk hadiah "dapat kartu random".
+static func roll_cards_any(count: int, weights: PackedInt32Array = PackedInt32Array()) -> Array:
+	if weights.is_empty():
+		weights = RunState.config().rarity_weights
+	var pool := CardDatabase.all_templates()
+	var out: Array = []
+	for i in count:
+		out.append(Rarity.pick_weighted(pool, weights))
+	return out
+
+
+## `count` drawing tool berbeda untuk ditawarkan.
+## - Hanya tool yang cocok dengan pola gambar run ini (Compass hanya kalau lingkaran dipilih, dst).
+## - Tool yang stack-nya sudah penuh / tidak bisa di-stack dan sudah dimiliki tidak ditawarkan.
+## - Versi evolve yang sudah terbuka (stack tool dasarnya penuh) PASTI ikut ditawarkan.
+static func roll_tools(count: int, inventory: RunInventory, shapes: Array) -> Array:
+	var offers: Array = []
+	for evo in inventory.evolve_ready():
+		if offers.size() < count:
+			offers.append(evo)
+	var pool: Array = []
+	for t in DrawingToolDB.lootable(shapes):
+		var r := inventory.check_tool(t.id)
+		if r == RunInventory.ToolResult.MAXED or r == RunInventory.ToolResult.INVALID:
+			continue
+		if not offers.has(t):
+			pool.append(t)
+	offers.append_array(Rarity.pick_many(pool, count - offers.size(), RunState.config().rarity_weights))
+	return offers
+
+
+static func _insert_random_evolved(tools: Array, inventory: RunInventory, shapes: Array) -> void:
+	var evolved: Array = []
+	for t in DrawingToolDB.all_tools():
+		if t.is_evolved and t.matches_shapes(shapes) and not inventory.has_tool(t.id) and not tools.has(t):
+			evolved.append(t)
+	if evolved.is_empty():
+		return
+	var pick = evolved[randi() % evolved.size()]
+	if tools.is_empty():
+		tools.append(pick)
+	else:
+		tools[tools.size() - 1] = pick
+
+
+static func price_of(item: Resource) -> int:
+	var p := int(item.get("price"))
+	return p if p > 0 else RunState.config().price_for_rarity(int(item.get("rarity")))

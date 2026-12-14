@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_wabwr"]
+
+[resource]
+script = ExtResource("1_wabwr")
+id = "balas_tetap"
+display_name = "Balas Tetap"
+ink_cost = 2
+type = 2
+rarity = 3
+description = "Tiap turn +1 Counter kalau punya shield"
+detail = "Gain 1 stack of Counter atk every turn if you have shield. Fundalized"
+fx = {
+"passive": "counter_each_turn"
+}
+fundalized = true

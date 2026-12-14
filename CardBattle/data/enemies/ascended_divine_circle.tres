@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_r43um"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_elite.tres" id="2_5k7xc"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_u1lia"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/ascended_divine_circle.png" id="4_qmqoy"]
+
+[sub_resource type="Resource" id="Resource_tx85u"]
+script = ExtResource("1_r43um")
+display_name = "Sayap Ringan"
+atk_mult = 4.0
+
+[sub_resource type="Resource" id="Resource_atg6f"]
+script = ExtResource("1_r43um")
+display_name = "Sayap"
+tier = 1
+atk_mult = 5.0
+
+[sub_resource type="Resource" id="Resource_m7oy5"]
+script = ExtResource("1_r43um")
+display_name = "Sayap Suci"
+tier = 2
+atk_mult = 6.0
+
+[sub_resource type="Resource" id="Resource_0jyip"]
+script = ExtResource("1_r43um")
+display_name = "Berkat Tinta"
+kind = 2
+status = "new_ink"
+stacks = 2
+target = 2
+
+[sub_resource type="Resource" id="Resource_1gifk"]
+script = ExtResource("1_r43um")
+display_name = "Berkat Tajam"
+kind = 2
+status = "piercing"
+stacks = 1
+target = 2
+
+[sub_resource type="Resource" id="Resource_qyev4"]
+script = ExtResource("1_r43um")
+display_name = "Noda Tinta"
+kind = 2
+status = "inked"
+stacks = 1
+
+[resource]
+script = ExtResource("3_u1lia")
+id = "ascended_divine_circle"
+display_name = "Ascended Divine Circle"
+description = "Lingkaran suci yang memberkati semua musuh di arena."
+category = 1
+sprite = ExtResource("4_qmqoy")
+float_height = 55.0
+bob_amplitude = 10.0
+visual_size = Vector2(220, 220)
+max_hp = 860
+actions = Array[ExtResource("1_r43um")]([SubResource("Resource_tx85u"), SubResource("Resource_atg6f"), SubResource("Resource_m7oy5"), SubResource("Resource_0jyip"), SubResource("Resource_1gifk"), SubResource("Resource_qyev4")])
+ai = ExtResource("2_5k7xc")

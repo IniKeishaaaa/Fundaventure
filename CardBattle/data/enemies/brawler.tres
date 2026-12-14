@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_h7wor"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_normal.tres" id="2_0rlnj"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_tq6n6"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/brawler.png" id="4_dt6oq"]
+
+[sub_resource type="Resource" id="Resource_tc1la"]
+script = ExtResource("1_h7wor")
+display_name = "Pukulan Ringan"
+atk_mult = 4.0
+
+[sub_resource type="Resource" id="Resource_adtts"]
+script = ExtResource("1_h7wor")
+display_name = "Pukulan Sedang"
+tier = 1
+atk_mult = 6.0
+
+[sub_resource type="Resource" id="Resource_10pj0"]
+script = ExtResource("1_h7wor")
+display_name = "Perisai Kotak"
+kind = 1
+shield = 15
+
+[resource]
+script = ExtResource("3_tq6n6")
+id = "brawler"
+display_name = "Brawler"
+description = "Kotak penjaga Abyss. Pukulannya berat, berlindung di balik perisai saat terdesak."
+sprite = ExtResource("4_dt6oq")
+visual_size = Vector2(190, 190)
+max_hp = 520
+actions = Array[ExtResource("1_h7wor")]([SubResource("Resource_tc1la"), SubResource("Resource_adtts"), SubResource("Resource_10pj0")])
+ai = ExtResource("2_0rlnj")

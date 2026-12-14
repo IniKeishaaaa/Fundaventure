@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_delwp"]
+
+[resource]
+script = ExtResource("1_delwp")
+id = "ink_bottle"
+display_name = "Ink Bottle"
+description = "+1 ink poin dasar per stack."
+rarity = 1
+price = 175
+effect = 1
+max_stack = 3
+value = 1
+shapes = PackedStringArray()

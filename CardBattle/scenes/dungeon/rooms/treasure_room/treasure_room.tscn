@@ -1,0 +1,172 @@
+[gd_scene format=3 uid="uid://cix0mw7vnhtci"]
+
+[ext_resource type="Theme" path="res://assets/themes/room_theme.tres" id="1_yfiim"]
+[ext_resource type="Script" path="res://scripts/features/rooms/treasure_room.gd" id="2_nppp8"]
+[ext_resource type="Resource" path="res://data/rooms/treasure_room.tres" id="3_pyhy6"]
+[ext_resource type="Texture2D" path="res://assets/textures/Backgrounds/background_1.png" id="4_sevok"]
+[ext_resource type="Texture2D" path="res://assets/textures/characters/Nira.png" id="5_yxnj5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2axb2"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.08, 0.1, 0.85)
+border_color = Color(0, 0, 0, 0)
+
+[node name="TreasureRoom" type="Control" unique_id=1771900003]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_yfiim")
+script = ExtResource("2_nppp8")
+config = ExtResource("3_pyhy6")
+
+[node name="BackgroundColor" type="ColorRect" parent="." unique_id=1950742137]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12, 0.11, 0.15, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="." unique_id=1830374924]
+modulate = Color(0.45, 0.45, 0.5, 1)
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("4_sevok")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TopBar" type="PanelContainer" parent="." unique_id=1732694608]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 64.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_2axb2")
+
+[node name="Items" type="HBoxContainer" parent="TopBar" unique_id=466552839]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="HpLabel" type="Label" parent="TopBar/Items" unique_id=1775969556]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.55, 0.55, 1)
+text = "HP 160 / 160"
+
+[node name="DropletLabel" type="Label" parent="TopBar/Items" unique_id=1675847743]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.55, 0.75, 1, 1)
+text = "Ink Droplet: 0"
+
+[node name="PureInkLabel" type="Label" parent="TopBar/Items" unique_id=121393211]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.75, 0.65, 1, 1)
+text = "Pure Ink: 0"
+
+[node name="Spacer" type="Control" parent="TopBar/Items" unique_id=381550075]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InventoryButton" type="Button" parent="TopBar/Items" unique_id=241795626]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Inventory"
+
+[node name="Portrait" type="TextureRect" parent="." unique_id=40955684]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 380.0
+offset_right = 580.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("5_yxnj5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DescriptionPanel" type="PanelContainer" parent="." unique_id=443387443]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 100.0
+offset_right = 1860.0
+offset_bottom = 330.0
+
+[node name="Row" type="HBoxContainer" parent="DescriptionPanel" unique_id=1069953412]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="DescriptionLabel" type="Label" parent="DescriptionPanel/Row" unique_id=1521318613]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "Keterangan treasure..."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NextButton" type="Button" parent="DescriptionPanel/Row" unique_id=574725526]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 64)
+layout_mode = 2
+size_flags_vertical = 8
+focus_mode = 0
+text = "Lanjut"
+
+[node name="DropPanel" type="PanelContainer" parent="." unique_id=2091187346]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 400.0
+offset_right = 1280.0
+offset_bottom = 960.0
+
+[node name="Content" type="VBoxContainer" parent="DropPanel" unique_id=1233237238]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DropTitle" type="Label" parent="DropPanel/Content" unique_id=1907178993]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Isi peti"
+
+[node name="DropList" type="VBoxContainer" parent="DropPanel/Content" unique_id=227607297]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ChestButton" type="Button" parent="." unique_id=1512769684]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1380.0
+offset_top = 460.0
+offset_right = 1800.0
+offset_bottom = 900.0
+focus_mode = 0
+
+[node name="ChestVisual" type="ColorRect" parent="ChestButton" unique_id=609992220]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 60.0
+offset_right = 380.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.72, 0.45, 0.25, 1)
+
+[node name="ChestLabel" type="Label" parent="ChestButton" unique_id=1302240308]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 340.0
+offset_right = 420.0
+offset_bottom = 430.0
+theme_override_font_sizes/font_size = 26
+text = "Chest"
+horizontal_alignment = 1

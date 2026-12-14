@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_qytva"]
+
+[resource]
+script = ExtResource("1_qytva")
+id = "tusuk_beruntun"
+display_name = "Tusuk Beruntun"
+rarity = 1
+description = "2 dmg per Piercing"
+detail = "Dealt 2 dmg for every Piercing stack"
+fx = {
+"dmg_per_piercing": 2
+}

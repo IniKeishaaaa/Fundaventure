@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_r0wtl"]
+
+[resource]
+script = ExtResource("1_r0wtl")
+id = "lapis_baja"
+display_name = "Lapis Baja"
+type = 1
+rarity = 1
+description = "2 shield per Fortified"
+detail = "Gain 2 shield for every Fortified Shield stack"
+fx = {
+"shield_per_fortified": 2
+}

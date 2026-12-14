@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RunConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/run_config.gd" id="1_yc2t6"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_50uc7"]
+[ext_resource type="Resource" path="res://data/cards/tebas.tres" id="3_mcwy5"]
+[ext_resource type="Resource" path="res://data/cards/tarik_dua.tres" id="3_mn2wd"]
+[ext_resource type="Resource" path="res://data/cards/tinta_pulih.tres" id="4_0pcqs"]
+[ext_resource type="Resource" path="res://data/cards/perisai_tinta.tres" id="4_f12q0"]
+[ext_resource type="Resource" path="res://data/cards/tusukan.tres" id="5_djshr"]
+
+[resource]
+script = ExtResource("1_yc2t6")
+player_max_hp = 160
+normal_hp_scale = 0.15
+elite_hp_scale = 0.11
+boss_hp_scale = 0.12
+normal_damage_scale = 0.28
+elite_damage_scale = 0.22
+boss_damage_scale = 0.22
+starter_deck = Array[ExtResource("2_50uc7")]([ExtResource("3_mn2wd"), ExtResource("3_mn2wd"), ExtResource("4_0pcqs"), ExtResource("4_0pcqs"), ExtResource("4_f12q0"), ExtResource("4_f12q0"), ExtResource("4_f12q0"), ExtResource("4_f12q0"), ExtResource("3_mcwy5"), ExtResource("3_mcwy5"), ExtResource("3_mcwy5"), ExtResource("5_djshr")])
+rarity_weights = PackedInt32Array(60, 25, 12, 3)
+rarity_prices = PackedInt32Array(100, 175, 200, 300)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_l43od"]
+
+[resource]
+script = ExtResource("1_l43od")
+id = "drip_paint"
+display_name = "Drip Paint"
+description = "Serangan lanjutan 8 dmg per stack tiap 3 kartu ofensif dalam satu turn."
+rarity = 2
+price = 200
+effect = 5
+max_stack = 3
+value = 8
+shapes = PackedStringArray()
+combo_count = 3

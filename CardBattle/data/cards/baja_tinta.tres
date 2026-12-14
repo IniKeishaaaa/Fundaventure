@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_b23r8"]
+
+[resource]
+script = ExtResource("1_b23r8")
+id = "baja_tinta"
+display_name = "Baja Tinta"
+ink_cost = 2
+type = 1
+rarity = 1
+value = 15
+description = "15 shield, +2 per Fortified"
+detail = "Gain 15 shield, +2 shield per Fortified Shield stack"
+fx = {
+"shield": 15,
+"shield_per_fortified": 2
+}

@@ -2,4 +2,4 @@
 
 Scene shell for recovery/reward choice defined by the GDD safe-room flow.
 
-**Status:** planned; no runtime script/scene implementation yet. Create a script only when its first real responsibility and caller are defined.
+**Status:** sudah diimplementasi. Lihat docs/ROOMS.md.

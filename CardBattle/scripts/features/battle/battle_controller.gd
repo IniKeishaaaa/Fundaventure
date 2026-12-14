@@ -26,6 +26,16 @@ var pending_target: EnemyInstance         # target kartu yang sedang digambar
 var busy := false                         # true selagi efek kartu / giliran musuh diproses
 var _pile_popup: Control                  # popup daftar pile yang sedang terbuka
 
+# ===== ROOM =====
+## Tipe battle room scene ini. Diatur di scene normal / elite / boss battle room
+## (scenes/dungeon/rooms/...). Musuh & reward diambil dari data/rooms/<tipe>_battle.tres.
+@export var room_type: RoomConfig.Type = RoomConfig.Type.NORMAL
+@export_group("Background (kosong = gambar bawaan)")
+@export var background_top: Texture2D
+@export var background_bottom: Texture2D
+@export var background_overlay: Texture2D
+@export_group("")
+
 # ===== TAMPILAN =====
 # Posisi buku, kartu di tangan, Nira, musuh, pesan, dan pile Fundalized diatur dari node "Layout"
 # (lihat battle_layout.gd). Di editor, geser kotak di dalam Layout dan preview battle ikut berubah.
@@ -70,7 +80,8 @@ func _rebuild_editor_preview() -> void:
 func _setup_runtime() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	RunState.ensure_active()   # scene dijalankan langsung (F6): mulai run dengan semua pola
-	room = RunState.room_config()
+	RunState.current_room = room_type
+	room = RunState.room_config(room_type)
 	layout = get_node_or_null("Layout") as BattleLayout
 	_apply_font()
 	var enemy_list: Array[EnemyInstance] = []
@@ -134,6 +145,9 @@ func _on_enemy_added(e: EnemyInstance) -> void:
 func _create_ui() -> void:
 	ui = BattleUI.new(self)
 	ui.layout = layout
+	ui.bg_top_override = background_top
+	ui.bg_bottom_override = background_bottom
+	ui.bg_overlay_override = background_overlay
 	ui.on_card_pressed = _on_card_pressed
 	ui.on_enemy_clicked = _on_enemy_clicked
 	ui.on_inventory_pressed = _open_inventory
@@ -365,13 +379,15 @@ func _on_battle_ended(won: bool) -> void:
 	if not won:
 		RunState.hp = 0
 		ui.set_message("KALAH...")
-		_show_run_end(false)
+		await _wait(0.6)
+		_finish_run(false)
 		return
 	RunState.hp = player.hp
-	RunState.battles_won += 1
+	RunState.on_battle_won(room.type)   # + Pure Ink sesuai tipe room
 	if room.type == RoomConfig.Type.BOSS:
 		ui.set_message("Voura dikalahkan!")
-		_show_run_end(true)
+		await _wait(0.6)
+		_finish_run(true)
 		return
 	ui.set_message("MENANG!")
 	var reward := RewardManager.roll_battle_reward(room, RunState.inventory, RunState.shapes)
@@ -382,28 +398,19 @@ func _on_battle_ended(won: bool) -> void:
 	popup.setup(reward, RunState.inventory)
 	await popup.finished
 	_refresh_all()
-	_show_room_choice()
+	_return_to_map()
 
 
-func _show_room_choice() -> void:
-	var popup := RoomChoicePopup.new()
-	add_child(popup)
-	popup.setup()
-	popup.inventory_requested.connect(_open_inventory)
-	popup.chosen.connect(func(t: RoomConfig.Type):
-		RunState.current_room = t
-		get_tree().reload_current_scene())
+## Kembali ke map (sistem map tim). Tanpa map (scene dites langsung): menu utama.
+func _return_to_map() -> void:
+	var map := RunState.map_state()
+	if map != null and map.has_map:
+		map.return_to_map()
+	else:
+		get_tree().change_scene_to_file(BattleConfig.MENU_SCENE)
 
 
-func _show_run_end(victory: bool) -> void:
-	var stats := [RunState.battles_won, RunState.inventory.droplets, RunState.inventory.deck.size()]
-	RunState.end_run()
-	var popup := RunEndPopup.new()
-	add_child(popup)
-	popup.setup(victory, stats[0], stats[1], stats[2])
-	popup.new_run_pressed.connect(func():
-		MainMenu.open_on_difficulty = true
-		get_tree().change_scene_to_file(BattleConfig.MENU_SCENE))
-	popup.menu_pressed.connect(func():
-		MainMenu.open_on_difficulty = false
-		get_tree().change_scene_to_file(BattleConfig.MENU_SCENE))
+## Run berakhir: simpan statistik, lalu buka layar menang / kalah.
+func _finish_run(victory: bool) -> void:
+	RunState.end_run(victory)
+	get_tree().change_scene_to_file(BattleConfig.RUN_END_SCENE)

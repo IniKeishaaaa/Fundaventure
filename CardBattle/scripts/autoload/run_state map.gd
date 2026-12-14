@@ -9,14 +9,14 @@ const MAP_SCENE := "res://scenes/dungeon/map/dungeon_map.tscn"
 # Tipe node (urutan sama dengan enum NodeType di map_node.gd) -> scene ruangan.
 # SESUAIKAN path-nya dengan proyekmu. Kalau file belum ada, ruangan itu dilewati
 # (ada warning di Output) supaya kamu tetap bisa tes peta.
-# UID battle_room.tscn (path-independent, jadi tetap jalan walau foldernya pindah)
-const BATTLE_ROOM := "uid://bhdj8blkutlp4"
-const ELIT_ROOM := "uid://bhdj8blkutlp4"
-const EVENT_ROOM := "uid://clf680guvp3y8"
-const SHOP_ROOM := "uid://158fbnria5i"
-const TREASURE_ROOM := "uid://cix0mw7vnhtci"
-const SAFE_ROOM := "uid://6hd1xbntj87b"
-const BOSS_ROOM := "uid://bhdj8blkutlp4"
+# Battle dipisah jadi 3 scene (asset beda per tipe). Room lain punya scene & logika sendiri.
+const BATTLE_ROOM := "res://scenes/dungeon/rooms/battle_room/normal_battle_room.tscn"
+const ELIT_ROOM := "res://scenes/dungeon/rooms/elite_battle_room/elite_battle_room.tscn"
+const EVENT_ROOM := "res://scenes/dungeon/rooms/event_room/event_room.tscn"
+const SHOP_ROOM := "res://scenes/dungeon/rooms/shop_room/shop_room.tscn"
+const TREASURE_ROOM := "res://scenes/dungeon/rooms/treasure_room/treasure_room.tscn"
+const SAFE_ROOM := "res://scenes/dungeon/rooms/safe_room/safe_room.tscn"
+const BOSS_ROOM := "res://scenes/dungeon/rooms/boss_room/boss_battle_room.tscn"
 
 # Dipakai kalau scene untuk suatu tipe ruangan belum ada (supaya semua node tetap bisa dites).
 # Isi "" kalau mau ruangan yang belum ada dilewati saja.
@@ -103,6 +103,7 @@ func enter_node(id: int) -> bool:
 	current_id = id
 	if not visited.has(id):
 		visited.append(id)
+	RunState.on_room_entered()   # + Pure Ink tiap masuk room
 
 	var room_type: int = map_nodes[id]["type"]
 	var path: String = ROOM_SCENES.get(room_type, "")

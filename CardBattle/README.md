@@ -29,6 +29,7 @@ Target resolusi mengikuti GDD: 1920×1080 (16:9), target platform Windows PC.
 - `docs/CONTRIBUTING.md` — cara menambahkan fitur tanpa menambah coupling.
 - `docs/BATTLE_UPDATE.md` — keputusan desain battle + kontrak untuk room/shop.
 - `docs/BALANCING.md` — mengubah angka lewat Inspector, tanpa coding.
+- `docs/ROOMS.md` — logika & tampilan tiap room, Pure Ink, layar menang/kalah.
 - `docs/LAYOUT.md` — mengatur posisi buku, kartu, karakter di editor (node Layout), tanpa coding.
 - `tests/validate_project.py` — validasi statis folder/path/placeholder.
 - `tests/battle_sim.gd` — test aturan + simulasi balancing.

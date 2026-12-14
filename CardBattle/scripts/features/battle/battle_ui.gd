@@ -12,7 +12,11 @@ var on_card_drag_started: Callable    # (CardUI)
 var on_card_drag_moved: Callable      # (CardUI, global_pos)
 var on_card_drag_released: Callable   # (CardUI, global_pos)
 var layout: BattleLayout          # node Layout di scene (boleh null -> posisi bawaan)
-const PLAYER_BAR_WIDTH := 280.0   # lebar bar HP di atas Nira
+const PLAYER_BAR_WIDTH := 280.0
+## Ganti gambar background per room (diisi BattleController dari export scene). null = gambar bawaan.
+var bg_top_override: Texture2D
+var bg_bottom_override: Texture2D
+var bg_overlay_override: Texture2D   # lebar bar HP di atas Nira
 
 var hp_bar: ProgressBar           # bar cadangan (dipakai kalau gambar health tidak ada)
 var health_rect: TextureRect
@@ -363,7 +367,7 @@ func _build_background() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# Lapisan 1: background_1
-	var top_tex := GameAssets.get_texture(GameAssets.BG_TOP)
+	var top_tex := bg_top_override if bg_top_override != null else GameAssets.get_texture(GameAssets.BG_TOP)
 	if top_tex != null:
 		var bg_top := TextureRect.new()
 		bg_top.texture = top_tex
@@ -374,7 +378,7 @@ func _build_background() -> void:
 		bg_top.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	# Lapisan 2: background_3, menempel di bawah layar
-	var bottom_tex := GameAssets.get_texture(GameAssets.BG_BOTTOM)
+	var bottom_tex := bg_bottom_override if bg_bottom_override != null else GameAssets.get_texture(GameAssets.BG_BOTTOM)
 	if bottom_tex != null:
 		var bg_bottom := TextureRect.new()
 		bg_bottom.texture = bottom_tex
@@ -386,7 +390,7 @@ func _build_background() -> void:
 		bg_bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 	# Lapisan 3: background_2, menimpa semua background
-	var overlay_tex := GameAssets.get_texture(GameAssets.BG_OVERLAY)
+	var overlay_tex := bg_overlay_override if bg_overlay_override != null else GameAssets.get_texture(GameAssets.BG_OVERLAY)
 	if overlay_tex != null:
 		var bg_overlay := TextureRect.new()
 		bg_overlay.texture = overlay_tex

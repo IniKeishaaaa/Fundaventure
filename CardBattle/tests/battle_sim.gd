@@ -18,7 +18,10 @@ func _init() -> void:
 		var kv := a.split("=")
 		if kv.size() == 2:
 			args[kv[0]] = kv[1]
+	MetaProgress.save_path = "user://test_profile.cfg"   # jangan ubah save asli pemain
+	MetaProgress.reset_profile()
 	_rule_tests()
+	await _room_tests()
 	for k in ["normal_hp_scale", "elite_hp_scale", "boss_hp_scale", "normal_damage_scale", "elite_damage_scale", "boss_damage_scale"]:
 		if args.has(k):
 			RunState.config().set(k, float(args[k]))
@@ -157,6 +160,92 @@ func _rule_tests() -> void:
 	_check(RunState.inventory.droplets == 0 and RunState.inventory.deck.size() == RunState.config().starter_deck.size(), "Run baru mereset inventory")
 	for k in ["normal_hp_scale", "elite_hp_scale", "boss_hp_scale", "normal_damage_scale", "elite_damage_scale", "boss_damage_scale"]:
 		cfg.set(k, saved.get(k))
+
+
+# ============================================================
+# 1b. ROOM & PROGRESSION
+# ============================================================
+func _room_tests() -> void:
+	print("== Room & Pure Ink ==")
+	RunState.start_new_run(RunState.ALL_SHAPES)
+	var ev: OptionRoomConfig = load("res://data/rooms/event_room.tres")
+	var ok_count := true
+	var ok_harm := true
+	for i in 200:
+		var opts := OptionRoom.roll_options(ev)
+		if opts.size() != 3:
+			ok_count = false
+		var harm := 0
+		for o in opts:
+			if o.harmful:
+				harm += 1
+		if harm > 1:
+			ok_harm = false
+	_check(ok_count, "Event selalu 3 opsi")
+	_check(ok_harm, "Event maksimal 1 opsi merugikan")
+
+	var sf: OptionRoomConfig = load("res://data/rooms/safe_room.tres")
+	var s_opts := OptionRoom.roll_options(sf)
+	_check(s_opts.size() == 2 and s_opts[0].effect == RoomOption.Effect.HEAL_PERCENT, "Safe room: 2 opsi, salah satunya heal")
+	var low := 0
+	var high := 0
+	for i in 100:
+		low += sf.roll_heal_percent(0.0, 1.0)
+		high += sf.roll_heal_percent(1.0, 0.1)
+	_check(high > low, "Safe room: heal lebih besar saat HP rendah & dekat boss")
+
+	var tr: TreasureConfig = load("res://data/rooms/treasure_room.tres")
+	var counts_ok := true
+	for c in tr.chests:
+		if TreasureRoom.roll_items(c).size() != c.item_count:
+			counts_ok = false
+	_check(counts_ok, "Treasure: jumlah hadiah sesuai jenis peti (2 / 3 / 3)")
+
+	var shop := ShopRoom.new()
+	shop.config = load("res://data/rooms/shop_room.tres")
+	shop.roll_stock()
+	var cards := 0
+	var tools := 0
+	for e in shop.items:
+		if e["item"] is CardData:
+			cards += 1
+		else:
+			tools += 1
+	_check(cards == 6 and tools == 3, "Shop: 6 kartu + 3 drawing tool")
+	shop.free()
+
+	var bundle := RoomOptionRunner.new_bundle("t")
+	var lose := RoomOption.new()
+	lose.effect = RoomOption.Effect.LOSE_DROPLETS
+	lose.amount = 100
+	RunState.inventory.droplets = 40
+	await RoomOptionRunner.apply(lose, null, bundle)
+	_check(RunState.inventory.droplets == 0 and bundle["droplets"] == -40, "Kehilangan droplet tidak sampai minus")
+	RunState.hp = 10
+	var heal := RoomOption.new()
+	heal.effect = RoomOption.Effect.HEAL_PERCENT
+	heal.amount = 50
+	await RoomOptionRunner.apply(heal, null, bundle)
+	_check(RunState.hp == 10 + RunState.max_hp / 2, "Heal 50% Max HP")
+
+	# Pure Ink & upgrade permanen
+	MetaProgress.reset_profile()
+	RunState.start_new_run(RunState.ALL_SHAPES)
+	RunState.on_room_entered()
+	RunState.on_battle_won(RoomConfig.Type.ELITE)
+	_check(MetaProgress.pure_ink == 17 and RunState.pure_ink_earned == 17, "Pure Ink: +2 room, +15 elite")
+	RunState.end_run(false)
+	_check(MetaProgress.pure_ink == 17, "Pure Ink tetap tersimpan walau kalah")
+	MetaProgress.add_pure_ink(100)
+	var cost := MetaProgress.max_hp_upgrade_cost()
+	_check(MetaProgress.buy_max_hp() and MetaProgress.pure_ink == 117 - cost, "Beli upgrade Max HP")
+	RunState.start_new_run(RunState.ALL_SHAPES)
+	_check(RunState.max_hp == RunState.config().player_max_hp + 10, "Max HP run baru +10 dari upgrade")
+	MetaProgress._loaded = false
+	MetaProgress.pure_ink = 0
+	MetaProgress.ensure_loaded()
+	_check(MetaProgress.pure_ink == 117 - cost and MetaProgress.max_hp_level == 1, "Profile tersimpan ke file & terbaca ulang")
+	MetaProgress.reset_profile()
 
 
 # ============================================================

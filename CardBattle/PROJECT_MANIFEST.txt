@@ -44,6 +44,46 @@ assets/textures/enemies/mercenary.png
 assets/textures/enemies/mercenary.png.import
 assets/textures/enemies/voura.png
 assets/textures/enemies/voura.png.import
+assets/textures/ui/Map/map/Background + penjelasan.PNG
+assets/textures/ui/Map/map/Background + penjelasan.PNG.import
+assets/textures/ui/Map/map/Background.PNG
+assets/textures/ui/Map/map/Background.PNG.import
+assets/textures/ui/Map/map/Frame 8 (1).png
+assets/textures/ui/Map/map/Frame 8 (1).png.import
+assets/textures/ui/Map/map/icon/Button hover or klik.PNG
+assets/textures/ui/Map/map/icon/Button hover or klik.PNG.import
+assets/textures/ui/Map/map/icon/Button idle.PNG
+assets/textures/ui/Map/map/icon/Button idle.PNG.import
+assets/textures/ui/Map/map/icon/Note hover.PNG
+assets/textures/ui/Map/map/icon/Note hover.PNG.import
+assets/textures/ui/Map/map/icon/Note.PNG
+assets/textures/ui/Map/map/icon/Note.PNG.import
+assets/textures/ui/Map/map/icon/battle.PNG
+assets/textures/ui/Map/map/icon/battle.PNG.import
+assets/textures/ui/Map/map/icon/bos.PNG
+assets/textures/ui/Map/map/icon/bos.PNG.import
+assets/textures/ui/Map/map/icon/button.PNG
+assets/textures/ui/Map/map/icon/button.PNG.import
+assets/textures/ui/Map/map/icon/elit.PNG
+assets/textures/ui/Map/map/icon/elit.PNG.import
+assets/textures/ui/Map/map/icon/event.PNG
+assets/textures/ui/Map/map/icon/event.PNG.import
+assets/textures/ui/Map/map/icon/garis.PNG
+assets/textures/ui/Map/map/icon/garis.PNG.import
+assets/textures/ui/Map/map/icon/hover button.PNG
+assets/textures/ui/Map/map/icon/hover button.PNG.import
+assets/textures/ui/Map/map/icon/hover.PNG
+assets/textures/ui/Map/map/icon/hover.PNG.import
+assets/textures/ui/Map/map/icon/lock.PNG
+assets/textures/ui/Map/map/icon/lock.PNG.import
+assets/textures/ui/Map/map/icon/peti.PNG
+assets/textures/ui/Map/map/icon/peti.PNG.import
+assets/textures/ui/Map/map/icon/player.PNG
+assets/textures/ui/Map/map/icon/player.PNG.import
+assets/textures/ui/Map/map/icon/safe.PNG
+assets/textures/ui/Map/map/icon/safe.PNG.import
+assets/textures/ui/Map/map/icon/shop.PNG
+assets/textures/ui/Map/map/icon/shop.PNG.import
 assets/textures/ui/barbawah/Healt.PNG
 assets/textures/ui/barbawah/Healt.PNG.import
 assets/textures/ui/book/Bukuclose.png
@@ -94,6 +134,7 @@ assets/textures/ui/shield/Shield5.PNG
 assets/textures/ui/shield/Shield5.PNG.import
 assets/textures/ui/shield/Shield6.PNG
 assets/textures/ui/shield/Shield6.PNG.import
+assets/themes/room_theme.tres
 data/cards/asah_baja.tres
 data/cards/asah_tembus.tres
 data/cards/badai_tinta.tres
@@ -164,9 +205,14 @@ data/enemies/empowered_brawler.tres
 data/enemies/experienced_mercenary.tres
 data/enemies/mercenary.tres
 data/enemies/voura.tres
+data/meta_config.tres
 data/rooms/boss_battle.tres
 data/rooms/elite_battle.tres
+data/rooms/event_room.tres
 data/rooms/normal_battle.tres
+data/rooms/safe_room.tres
+data/rooms/shop_room.tres
+data/rooms/treasure_room.tres
 data/run_config.tres
 data/status_config.tres
 docs/ARCHITECTURE.md
@@ -175,6 +221,7 @@ docs/BATTLE_UPDATE.md
 docs/CONTRIBUTING.md
 docs/GAMEPLAY_CONTRACTS.md
 docs/LAYOUT.md
+docs/ROOMS.md
 docs/SPRINT_BACKLOG.md
 project.godot
 scenes/battle/battle.tscn
@@ -182,20 +229,30 @@ scenes/dungeon/map/README.md
 scenes/dungeon/map/dungeon_map.gd
 scenes/dungeon/map/dungeon_map.gd.uid
 scenes/dungeon/map/dungeon_map.tscn
+scenes/dungeon/map/map_node.gd
+scenes/dungeon/map/map_node.gd.uid
+scenes/dungeon/map/map_node.tscn
 scenes/dungeon/rooms/battle_room/README.md
-scenes/dungeon/rooms/battle_room/battle_room.gd
-scenes/dungeon/rooms/battle_room/battle_room.gd.uid
-scenes/dungeon/rooms/battle_room/battle_room.tscn
+scenes/dungeon/rooms/battle_room/normal_battle_room.tscn
 scenes/dungeon/rooms/boss_room/README.md
+scenes/dungeon/rooms/boss_room/boss_battle_room.tscn
 scenes/dungeon/rooms/elite_battle_room/README.md
+scenes/dungeon/rooms/elite_battle_room/elite_battle_room.tscn
 scenes/dungeon/rooms/event_room/README.md
+scenes/dungeon/rooms/event_room/event_room.tscn
 scenes/dungeon/rooms/safe_room/README.md
+scenes/dungeon/rooms/safe_room/safe_room.tscn
 scenes/dungeon/rooms/shop_room/README.md
+scenes/dungeon/rooms/shop_room/shop_room.tscn
 scenes/dungeon/rooms/treasure_room/README.md
+scenes/dungeon/rooms/treasure_room/treasure_room.tscn
 scenes/main_menu/main_menu.tscn
 scenes/ui/menus/README.md
 scenes/ui/rewards/README.md
+scenes/ui/run_end/run_end_screen.tscn
 scenes/ui/shop/README.md
+scripts/autoload/run_state map.gd
+scripts/autoload/run_state map.gd.uid
 scripts/core/game_assets.gd
 scripts/core/game_assets.gd.uid
 scripts/features/battle/battle_config.gd
@@ -269,9 +326,33 @@ scripts/features/loot/rarity.gd.uid
 scripts/features/player/player_battle_data.gd
 scripts/features/player/player_battle_data.gd.uid
 scripts/features/progression/README.md
+scripts/features/progression/meta_config.gd
+scripts/features/progression/meta_config.gd.uid
+scripts/features/progression/meta_progress.gd
+scripts/features/progression/meta_progress.gd.uid
 scripts/features/rewards/future/README.md
 scripts/features/rewards/reward_manager.gd
 scripts/features/rewards/reward_manager.gd.uid
+scripts/features/rooms/chest_data.gd
+scripts/features/rooms/chest_data.gd.uid
+scripts/features/rooms/option_room.gd
+scripts/features/rooms/option_room.gd.uid
+scripts/features/rooms/option_room_config.gd
+scripts/features/rooms/option_room_config.gd.uid
+scripts/features/rooms/room_base.gd
+scripts/features/rooms/room_base.gd.uid
+scripts/features/rooms/room_option.gd
+scripts/features/rooms/room_option.gd.uid
+scripts/features/rooms/room_option_runner.gd
+scripts/features/rooms/room_option_runner.gd.uid
+scripts/features/rooms/shop_config.gd
+scripts/features/rooms/shop_config.gd.uid
+scripts/features/rooms/shop_room.gd
+scripts/features/rooms/shop_room.gd.uid
+scripts/features/rooms/treasure_config.gd
+scripts/features/rooms/treasure_config.gd.uid
+scripts/features/rooms/treasure_room.gd
+scripts/features/rooms/treasure_room.gd.uid
 scripts/features/run/run_config.gd
 scripts/features/run/run_config.gd.uid
 scripts/features/run/run_state.gd
@@ -304,12 +385,12 @@ scripts/ui/popups/pile_popup.gd
 scripts/ui/popups/pile_popup.gd.uid
 scripts/ui/popups/reward_popup.gd
 scripts/ui/popups/reward_popup.gd.uid
-scripts/ui/popups/room_choice_popup.gd
-scripts/ui/popups/room_choice_popup.gd.uid
-scripts/ui/popups/run_end_popup.gd
-scripts/ui/popups/run_end_popup.gd.uid
+scripts/ui/popups/tool_pick_popup.gd
+scripts/ui/popups/tool_pick_popup.gd.uid
 scripts/ui/screens/main_menu.gd
 scripts/ui/screens/main_menu.gd.uid
+scripts/ui/screens/run_end_screen.gd
+scripts/ui/screens/run_end_screen.gd.uid
 tests/README.md
 tests/battle_sim.gd
 tests/battle_sim.gd.uid

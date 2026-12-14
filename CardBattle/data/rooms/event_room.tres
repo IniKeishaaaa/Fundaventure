@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="OptionRoomConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/rooms/room_option.gd" id="1_08bjt"]
+[ext_resource type="Script" path="res://scripts/features/rooms/option_room_config.gd" id="2_lkbix"]
+
+[sub_resource type="Resource" id="Resource_haben"]
+script = ExtResource("1_08bjt")
+effect = 1
+
+[sub_resource type="Resource" id="Resource_ixp0y"]
+script = ExtResource("1_08bjt")
+
+[sub_resource type="Resource" id="Resource_ieyvy"]
+script = ExtResource("1_08bjt")
+effect = 5
+amount = 2
+
+[sub_resource type="Resource" id="Resource_vf5k2"]
+script = ExtResource("1_08bjt")
+effect = 2
+
+[sub_resource type="Resource" id="Resource_xldyn"]
+script = ExtResource("1_08bjt")
+effect = 6
+
+[sub_resource type="Resource" id="Resource_pgtic"]
+script = ExtResource("1_08bjt")
+effect = 4
+
+[sub_resource type="Resource" id="Resource_8uux6"]
+script = ExtResource("1_08bjt")
+effect = 7
+harmful = true
+
+[sub_resource type="Resource" id="Resource_gmc7d"]
+script = ExtResource("1_08bjt")
+effect = 8
+harmful = true
+weight = 5
+
+[sub_resource type="Resource" id="Resource_whjw0"]
+script = ExtResource("1_08bjt")
+effect = 9
+harmful = true
+
+[sub_resource type="Resource" id="Resource_uhvqa"]
+script = ExtResource("1_08bjt")
+effect = 10
+
+[sub_resource type="Resource" id="Resource_5v5cw"]
+script = ExtResource("1_08bjt")
+effect = 11
+amount = 100
+
+[sub_resource type="Resource" id="Resource_ea0hr"]
+script = ExtResource("1_08bjt")
+effect = 12
+amount = 100
+harmful = true
+
+[resource]
+script = ExtResource("2_lkbix")
+descriptions = PackedStringArray("Sebuah halaman sketsa melayang di udara. Tintanya masih basah dan berbisik pelan...", "Nira menemukan meja gambar tua yang ditinggalkan seseorang. Beberapa alat masih tergeletak di sana.", "Bayangan bentuk-bentuk dasar menari di dinding Abyss, menawarkan sesuatu sebagai ganti sesuatu.", "Seorang pelukis tanpa wajah menyodorkan kuasnya. \"Pilih dengan bijak,\" katanya.")
+options = Array[ExtResource("1_08bjt")]([SubResource("Resource_haben"), SubResource("Resource_ixp0y"), SubResource("Resource_ieyvy"), SubResource("Resource_vf5k2"), SubResource("Resource_xldyn"), SubResource("Resource_pgtic"), SubResource("Resource_8uux6"), SubResource("Resource_gmc7d"), SubResource("Resource_whjw0"), SubResource("Resource_uhvqa"), SubResource("Resource_5v5cw"), SubResource("Resource_ea0hr")])
+heal_tiers = PackedInt32Array(20, 35, 50, 70)

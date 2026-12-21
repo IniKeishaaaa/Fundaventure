@@ -9,8 +9,8 @@ display_name = "Dinding Tinta"
 ink_cost = 2
 type = 1
 value = 20
-description = "Dapat 20 shield"
-detail = "Gain 20 shield"
+description = "+20 Shield"
+detail = "Dapat 20 shield."
 fx = {
 "shield": 20
 }

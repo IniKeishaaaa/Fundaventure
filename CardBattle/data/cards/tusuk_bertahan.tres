@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "tusuk_bertahan"
+display_name = "Tusuk Bertahan"
+ink_cost = 2
+type = 0
+rarity = 1
+description = "Serang 8 +2/Piercing\n+2 Shield/Piercing"
+detail = "Serang 8 (+2 per stack Piercing), lalu dapat 2 Shield per stack Piercing."
+fx = {
+"dmg": 8,
+"dmg_per_piercing": 2,
+"shield_per_piercing": 2
+}

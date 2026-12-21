@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/steel_clip.png" id="ic_1"]
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_nuv8h"]
+
+[resource]
+script = ExtResource("1_nuv8h")
+icon = ExtResource("ic_1")
+id = "steel_clip"
+display_name = "Steel Clip"
+description = "Awal turn: +1 Fortified per stack."
+rarity = 1
+price = 175
+effect = 12
+max_stack = 3
+value = 1
+shapes = PackedStringArray()
+status_keys = PackedStringArray("fortified")

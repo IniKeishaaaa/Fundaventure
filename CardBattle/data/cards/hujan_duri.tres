@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "hujan_duri"
+display_name = "Hujan Duri"
+ink_cost = 1
+type = 0
+rarity = 1
+description = "Serang semua 3x2"
+detail = "Serang semua musuh 3 damage, 2 kali. Bonus Piercing kena di tiap pukulan."
+fx = {
+"all_enemies": true,
+"dmg": 3,
+"hits": 2
+}

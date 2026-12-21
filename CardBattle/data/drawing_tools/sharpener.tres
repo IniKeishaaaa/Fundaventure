@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/sharpener.png" id="ic_1"]
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_3e4i7"]
+
+[resource]
+script = ExtResource("1_3e4i7")
+icon = ExtResource("ic_1")
+id = "sharpener"
+display_name = "Sharpener"
+description = "Tiap 2 turn: +1 Piercing per stack."
+rarity = 1
+price = 175
+effect = 12
+max_stack = 3
+value = 1
+shapes = PackedStringArray()
+status_keys = PackedStringArray("piercing")
+interval_turns = 2

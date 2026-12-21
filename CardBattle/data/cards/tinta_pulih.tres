@@ -8,8 +8,8 @@ id = "tinta_pulih"
 display_name = "Tinta Pulih"
 type = 2
 rarity = 1
-description = "+2 New Ink, HP < 50% +1 lagi"
-detail = "Gain 2 stacks of New ink, if your health is below 50%, gain 1 more"
+description = "+2 New Ink\n(+1 HP < 50%)"
+detail = "Dapat 2 stack New Ink. Kalau HP di bawah 50%, dapat 1 lagi."
 fx = {
 "new_ink": 2,
 "new_ink_low_hp": 1

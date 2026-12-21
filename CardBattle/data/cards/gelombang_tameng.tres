@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_eb8q8"]
+
+[resource]
+script = ExtResource("1_eb8q8")
+id = "gelombang_tameng"
+display_name = "Gelombang Tameng"
+ink_cost = 2
+rarity = 2
+description = "Serang semua\n50% Shield"
+detail = "Beri damage sebesar 50% shield-mu ke semua musuh."
+fx = {
+"all_enemies": true,
+"dmg_from_shield": 0.5
+}

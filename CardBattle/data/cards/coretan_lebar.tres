@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "coretan_lebar"
+display_name = "Coretan Lebar"
+ink_cost = 1
+type = 0
+rarity = 0
+description = "Serang semua 7\nAmbil 1 kartu"
+detail = "Serang semua musuh 7 damage lalu ambil 1 kartu."
+fx = {
+"all_enemies": true,
+"dmg": 7,
+"draw": 1
+}

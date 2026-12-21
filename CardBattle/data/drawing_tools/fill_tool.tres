@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/fill_tool.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_jys48"]
 
 [resource]
 script = ExtResource("1_jys48")
+icon = ExtResource("ic_1")
 id = "fill_tool"
 display_name = "Fill Tool"
 description = "+10 shield per stack tiap 3 kartu defensif dalam satu turn."

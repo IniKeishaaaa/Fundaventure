@@ -8,8 +8,8 @@ id = "isi_tinta"
 display_name = "Isi Tinta"
 type = 2
 rarity = 2
-description = "+2 Ink poin"
-detail = "Gain 2 ink poin"
+description = "+2 Ink"
+detail = "Dapat 2 ink poin."
 fx = {
 "ink": 2
 }

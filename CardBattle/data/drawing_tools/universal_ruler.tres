@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/universal_ruler.png" id="ic_1"]
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_1huip"]
+
+[resource]
+script = ExtResource("1_1huip")
+icon = ExtResource("ic_1")
+id = "universal_ruler"
+display_name = "Universal Ruler"
+description = "Efek kartu x2 untuk SEMUA pola. Peluang 5% per stack. Muncul kalau kamu melatih 3+ pola."
+price = 100
+effect = 0
+max_stack = 5
+shapes = PackedStringArray()
+min_selected_shapes = 3
+status_keys = PackedStringArray()
+evolves_to = "reinforced_universal_ruler"

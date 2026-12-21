@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyAIProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_ai_profile.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+min_actions = 1
+max_actions = 2
+extra_action_chance = 0.55
+defensive_chance = 0.0
+special_chance = 0.0
+max_special_per_turn = 1
+tier_weights_full_hp = PackedInt32Array(2, 2, 1)
+tier_weights_low_hp = PackedInt32Array(1, 2, 2)

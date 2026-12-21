@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_ootqd"]
+
+[resource]
+script = ExtResource("1_ootqd")
+id = "cipratan_tajam"
+display_name = "Cipratan Tajam"
+rarity = 1
+value = 7
+description = "Serang 7 semua\n+1 Piercing"
+detail = "Beri 7 damage ke semua musuh, lalu dapat 1 Piercing."
+fx = {
+"all_enemies": true,
+"dmg": 7,
+"piercing": 1
+}

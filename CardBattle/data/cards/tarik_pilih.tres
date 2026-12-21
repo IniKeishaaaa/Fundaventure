@@ -8,8 +8,8 @@ id = "tarik_pilih"
 display_name = "Tarik Pilih"
 type = 2
 rarity = 1
-description = "Tarik 3 kartu, buang 1"
-detail = "Draw 3 cards from deck and discard 1 card"
+description = "Ambil 3 kartu\nBuang 1"
+detail = "Ambil 3 kartu dari deck, lalu buang 1 kartu."
 fx = {
 "draw": 3,
 "draw_discard": 1

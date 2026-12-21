@@ -1,130 +1,56 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_6cuo7"]
-[ext_resource type="Resource" path="res://data/enemies/brawler.tres" id="2_v0tco"]
-[ext_resource type="Resource" path="res://data/enemies/ai/ai_boss.tres" id="3_qfbt3"]
-[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="4_owpb7"]
-[ext_resource type="Texture2D" path="res://assets/textures/enemies/voura.png" id="5_ee0dg"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="2_d"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_voura.tres" id="3_ai"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/voura/voura_body.png" id="4_t"]
+[ext_resource type="Resource" path="res://data/enemies/voura_scythe.tres" id="6_s"]
+[ext_resource type="Resource" path="res://data/enemies/voura_book.tres" id="7_b"]
+[ext_resource type="Resource" path="res://data/enemies/voura_brush.tres" id="8_k"]
+[ext_resource type="Resource" path="res://data/enemies/voura_shield.tres" id="9_p"]
+[ext_resource type="Resource" path="res://data/enemies/voura_tuning.tres" id="10_tu"]
 
-[sub_resource type="Resource" id="Resource_y0n4n"]
-script = ExtResource("1_6cuo7")
+[sub_resource type="Resource" id="Act_0"]
+script = ExtResource("1_a")
 display_name = "Coretan Hampa"
 atk_mult = 2.0
 hits = 3
 
-[sub_resource type="Resource" id="Resource_6i6ru"]
-script = ExtResource("1_6cuo7")
+[sub_resource type="Resource" id="Act_1"]
+script = ExtResource("1_a")
 display_name = "Gigitan Bentuk"
 atk_mult = 3.0
 
-[sub_resource type="Resource" id="Resource_sjjuk"]
-script = ExtResource("1_6cuo7")
-display_name = "Cakar Tinta"
-tier = 1
-atk_mult = 4.0
-self_shield = 100
-
-[sub_resource type="Resource" id="Resource_mrrhx"]
-script = ExtResource("1_6cuo7")
+[sub_resource type="Resource" id="Act_2"]
+script = ExtResource("1_a")
 display_name = "Lahap Bentuk"
 tier = 1
 atk_mult = 5.0
 
-[sub_resource type="Resource" id="Resource_cfb5k"]
-script = ExtResource("1_6cuo7")
+[sub_resource type="Resource" id="Act_3"]
+script = ExtResource("1_a")
 display_name = "Telan Dunia"
 tier = 2
 atk_mult = 7.0
-
-[sub_resource type="Resource" id="Resource_few3o"]
-script = ExtResource("1_6cuo7")
-display_name = "Dinding Abyss"
+cooldown = 2
+[sub_resource type="Resource" id="Act_def"]
+script = ExtResource("1_a")
+display_name = "Selubung Hampa"
 kind = 1
-shield = 300
-
-[sub_resource type="Resource" id="Resource_rk66g"]
-script = ExtResource("1_6cuo7")
-display_name = "Cangkang Dasar"
-kind = 1
-shield = 200
-status = "fortified"
-stacks = 2
-target = 1
-
-[sub_resource type="Resource" id="Resource_lnaw7"]
-script = ExtResource("1_6cuo7")
-display_name = "Tajamkan Kegelapan"
-kind = 2
-status = "piercing"
-stacks = 2
-target = 1
-
-[sub_resource type="Resource" id="Resource_stj2t"]
-script = ExtResource("1_6cuo7")
-display_name = "Kokohkan Wujud"
-kind = 2
-status = "fortified"
-stacks = 2
-target = 1
-
-[sub_resource type="Resource" id="Resource_nwxwp"]
-script = ExtResource("1_6cuo7")
-display_name = "Siaga Balas"
-kind = 2
-status = "counter"
-stacks = 1
-target = 1
-
-[sub_resource type="Resource" id="Resource_14d57"]
-script = ExtResource("1_6cuo7")
-display_name = "Serap Tinta"
-kind = 2
-status = "new_ink"
-stacks = 3
-target = 1
-
-[sub_resource type="Resource" id="Resource_41dgf"]
-script = ExtResource("1_6cuo7")
-display_name = "Tinta Hitam"
-kind = 2
-status = "inked"
-stacks = 2
-
-[sub_resource type="Resource" id="Resource_tom1n"]
-script = ExtResource("1_6cuo7")
-display_name = "Keringkan Tinta"
-kind = 2
-status = "dried"
-stacks = 2
-
-[sub_resource type="Resource" id="Resource_jv84j"]
-script = ExtResource("1_6cuo7")
-display_name = "Kanvas Kosong"
-kind = 2
-status = "painted"
-stacks = 1
-weight = 2
-cooldown = 4
-min_turn = 3
-
-[sub_resource type="Resource" id="Resource_khpom"]
-script = ExtResource("1_6cuo7")
-display_name = "Panggil Kroco"
-kind = 2
-summon = ExtResource("2_v0tco")
-weight = 6
-cooldown = 4
-min_turn = 3
+shield = 180
 
 [resource]
-script = ExtResource("4_owpb7")
+script = ExtResource("2_d")
 id = "voura"
 display_name = "Voura"
-description = "Si Pelahap Bentuk. Boss akhir Abyss. (Stat sementara, mudah diubah di Inspector.)"
+description = "Si Pelahap Bentuk. Selama alatnya masih ada, damage ke Voura berkurang. Kadang memulihkan alat yang hancur."
 category = 2
-sprite = ExtResource("5_ee0dg")
-visual_size = Vector2(250, 250)
-max_hp = 2500
+sprite = ExtResource("4_t")
+visual_size = Vector2(520, 580)
+parts = Array[ExtResource("2_d")]([ExtResource("6_s"), ExtResource("7_b"), ExtResource("8_k"), ExtResource("9_p")])
+damage_taken_while_parts = 0.6
+tuning = ExtResource("10_tu")
+max_hp = 3400
 attack = 10
-actions = Array[ExtResource("1_6cuo7")]([SubResource("Resource_y0n4n"), SubResource("Resource_6i6ru"), SubResource("Resource_sjjuk"), SubResource("Resource_mrrhx"), SubResource("Resource_cfb5k"), SubResource("Resource_few3o"), SubResource("Resource_rk66g"), SubResource("Resource_lnaw7"), SubResource("Resource_stj2t"), SubResource("Resource_nwxwp"), SubResource("Resource_14d57"), SubResource("Resource_41dgf"), SubResource("Resource_tom1n"), SubResource("Resource_jv84j"), SubResource("Resource_khpom")])
-ai = ExtResource("3_qfbt3")
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3"), SubResource("Act_def")])
+ai = ExtResource("3_ai")

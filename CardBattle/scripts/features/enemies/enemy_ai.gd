@@ -8,6 +8,11 @@ extends RefCounted
 
 
 static func plan(enemy: EnemyInstance, bm: BattleManager) -> Array[EnemyAction]:
+	# Boss berbagian: tubuh yang merencanakan semua aksi (lihat _plan_boss). Alat memakai rencana itu.
+	if enemy.is_part() and enemy.body.tuning != null:
+		return enemy.planned
+	if enemy.tuning != null and not enemy.parts.is_empty():
+		return _plan_boss(enemy, bm)
 	var chosen: Array[EnemyAction] = []
 	var profile: EnemyAIProfile = enemy.data.ai if enemy.data.ai != null else EnemyAIProfile.new()
 	var next_turn := enemy.turns_taken + 1
@@ -21,6 +26,16 @@ static func plan(enemy: EnemyInstance, bm: BattleManager) -> Array[EnemyAction]:
 	var count := profile.min_actions
 	while count < profile.max_actions and randf() < profile.extra_action_chance:
 		count += 1
+
+	# Boss berbagian: peluang memulihkan alat yang hancur (angka di BossTuning)
+	var t := enemy.tuning
+	if t != null and t.revive_enabled and enemy.parts.size() > 0 and not enemy.dead_parts().is_empty():
+		var rv := t.revive_action()
+		if not enemy.cooldowns.has(rv) and next_turn >= rv.min_turn and randf() < t.revive_chance:
+			chosen.append(rv)
+			if rv.cooldown > 0:
+				enemy.cooldowns[rv] = rv.cooldown + 1
+			count = maxi(0, count - 1)
 
 	var def_used := 0
 	var special_used := 0
@@ -46,6 +61,118 @@ static func plan(enemy: EnemyInstance, bm: BattleManager) -> Array[EnemyAction]:
 	return chosen
 
 
+## Boss berbagian (Voura): maks `actions_per_turn` aksi per turn untuk tubuh + semua alat.
+## - Heal HP: peluang kecil, makin sering kalau HP tipis, ada cooldown.
+## - Revive alat: peluang kecil, ada cooldown.
+## - Selama alat "attack" (Sabit) masih ada -> ofensif: serangan + buff (Kuas) / serangan.
+## - Sabit hancur -> defensif: shield (Perisai / tubuh) + debuff (Buku) / serangan lemah.
+## Aksi disimpan di `planned` milik pelakunya (tubuh atau alat), jadi intent tampil di atas pelakunya.
+static func _plan_boss(body: EnemyInstance, bm: BattleManager) -> Array[EnemyAction]:
+	var t := body.tuning
+	var turn := body.turns_taken + 1
+	var members: Array[EnemyInstance] = [body]
+	members.append_array(body.parts)
+	for m in members:
+		for a in m.cooldowns.keys():
+			m.cooldowns[a] = int(m.cooldowns[a]) - 1
+			if int(m.cooldowns[a]) <= 0:
+				m.cooldowns.erase(a)
+		m.planned.clear()
+	var slots := t.rage_actions_per_turn if body.raging else t.actions_per_turn
+	# Semua alat hancur & belum pernah Mengamuk -> Mengamuk dulu (heal + shield + semua alat pulih)
+	if t.rage_enabled and not body.raging and body.alive_parts().is_empty() and not body.parts.is_empty():
+		_assign(body, t.rage_action())
+		slots -= 1
+
+	var heal := t.heal_action()
+	if slots > 0 and not body.cooldowns.has(heal) and turn >= heal.min_turn and randf() < t.heal_chance(body.hp_ratio()):
+		_assign(body, heal)
+		slots -= 1
+	var rage_pending := t.rage_enabled and not body.raging
+	if slots > 0 and t.revive_enabled and not body.dead_parts().is_empty() and not (rage_pending and body.alive_parts().is_empty()):
+		var rv := t.revive_action()
+		if not body.cooldowns.has(rv) and turn >= rv.min_turn and randf() < t.revive_chance_now(body.dead_parts().size(), body.parts.size()):
+			_assign(body, rv)
+			slots -= 1
+
+	var attacker := _part_with_role(body, "attack")
+	var offensive := attacker != null
+	var step := 0
+	while slots > 0 and step < 4 + slots * 2:
+		var done := false
+		if offensive:
+			if step % 2 == 0:
+				done = _boss_attack(body, attacker if randf() < t.attack_part_share else body, bm, turn)
+			else:
+				done = _boss_special(_part_with_role(body, "buff"), bm, turn, false)
+				if not done:
+					done = _boss_attack(body, body if randf() < t.attack_part_share else attacker, bm, turn)
+		else:
+			# Defensif: 1 aksi bertahan / debuff + serangan dasar tubuh (tetap bisa melawan)
+			if step % 2 == 0:
+				var try_debuff_first := randf() < 0.5
+				if try_debuff_first:
+					done = _boss_special(_part_with_role(body, "debuff"), bm, turn, true)
+				if not done:
+					var guard := _part_with_role(body, "defense")
+					done = guard != null and _boss_pick(guard, _available(guard, bm, EnemyAction.Kind.DEFENSIVE, turn, guard.planned))
+				if not done:
+					done = _boss_pick(body, _available(body, bm, EnemyAction.Kind.DEFENSIVE, turn, body.planned))
+				if not done and not try_debuff_first:
+					done = _boss_special(_part_with_role(body, "debuff"), bm, turn, true)
+			else:
+				done = _boss_attack(body, body, bm, turn)
+		if done:
+			slots -= 1
+		step += 1
+	return body.planned
+
+
+static func _part_with_role(body: EnemyInstance, role: String) -> EnemyInstance:
+	for p in body.alive_parts():
+		if p.data.part_role == role:
+			return p
+	return null
+
+
+static func _assign(who: EnemyInstance, a: EnemyAction) -> void:
+	who.planned.append(a)
+	if a.cooldown > 0:
+		who.cooldowns[a] = a.cooldown + 1
+
+
+static func _boss_pick(who: EnemyInstance, list: Array[EnemyAction]) -> bool:
+	var a := _weighted(list)
+	if a == null:
+		return false
+	_assign(who, a)
+	return true
+
+
+static func _boss_attack(body: EnemyInstance, who: EnemyInstance, bm: BattleManager, turn: int) -> bool:
+	if who == null:
+		who = body
+	var profile: EnemyAIProfile = who.data.ai if who.data.ai != null else EnemyAIProfile.new()
+	var a := _pick_attack(who, bm, profile, turn, who.planned)
+	if a == null and who != body:
+		return _boss_attack(body, body, bm, turn)
+	if a == null:
+		return false
+	_assign(who, a)
+	return true
+
+
+## Aksi spesial alat: debuff ke pemain (to_player = true) atau buff ke boss.
+static func _boss_special(part: EnemyInstance, bm: BattleManager, turn: int, to_player: bool) -> bool:
+	if part == null:
+		return false
+	var list: Array[EnemyAction] = []
+	for a in _available(part, bm, EnemyAction.Kind.SPECIAL, turn, part.planned):
+		if (a.target == EnemyAction.Target.PLAYER) == to_player:
+			list.append(a)
+	return _boss_pick(part, list)
+
+
 ## Aksi yang boleh dipakai: tidak cooldown, sudah lewat min_turn, summon belum penuh.
 static func _available(enemy: EnemyInstance, bm: BattleManager, kind: EnemyAction.Kind, turn: int, already: Array[EnemyAction]) -> Array[EnemyAction]:
 	var list: Array[EnemyAction] = []
@@ -55,6 +182,8 @@ static func _available(enemy: EnemyInstance, bm: BattleManager, kind: EnemyActio
 		if a.cooldown > 0 and already.has(a):
 			continue
 		if a.is_summon() and bm.alive_enemies().size() >= a.max_allies:
+			continue
+		if a.revive_part and enemy.dead_parts().is_empty():
 			continue
 		list.append(a)
 	return list
@@ -109,18 +238,18 @@ static func _weighted(list: Array[EnemyAction]) -> EnemyAction:
 	return list[0]
 
 
-## Damage satu pukulan (sudah termasuk Inked milik musuh).
+## Damage satu pukulan (sudah termasuk +Piercing / -Inked milik musuh, flat).
 static func attack_damage(enemy: EnemyInstance, a: EnemyAction) -> int:
 	var raw := enemy.attack * a.atk_mult
 	if a.bonus_status != "":
 		raw += a.bonus_per_stack * enemy.stack(a.bonus_status)
-	raw *= RunState.config().damage_scale(enemy.data.category)
-	return maxi(0, roundi(raw * StatusEffectExecutor.outgoing_damage_mult(enemy)))
+	raw *= RunState.config().damage_scale(enemy.data.category) * enemy.damage_mult
+	return maxi(0, roundi(raw) + StatusEffectExecutor.outgoing_flat(enemy))
 
 
 ## Shield musuh ikut skala HP kategorinya (run_config.tres).
 static func scaled_shield(enemy: EnemyInstance, amount: int) -> int:
-	return maxi(0, roundi(amount * RunState.config().hp_scale(enemy.data.category)))
+	return maxi(0, roundi(amount * RunState.config().hp_scale(enemy.data.category) * enemy.shield_mult))
 
 
 ## Teks intent singkat untuk UI, contoh "Serang 20", "Serang 12x3", "Perisai 65", "Buff", "Debuff".
@@ -130,11 +259,23 @@ static func intent_text(enemy: EnemyInstance, a: EnemyAction) -> String:
 		var d := attack_damage(enemy, a)
 		parts.append("Serang %d" % d if a.hits <= 1 else "Serang %dx%d" % [d, a.hits])
 	if a.shield > 0 or a.self_shield > 0:
-		parts.append("Perisai %d" % scaled_shield(enemy, a.shield + a.self_shield))
+		var all := a.shield_target == EnemyAction.Target.ALL_ALLIES
+		parts.append(("Perisai %d (semua)" if all else "Perisai %d") % scaled_shield(enemy, a.shield + a.self_shield))
 	if a.status != "":
-		parts.append("Debuff" if a.target == EnemyAction.Target.PLAYER else "Buff")
+		var sname: String = StatusManager.STATUS_NAMES.get(a.status, a.status)
+		var who := ""
+		match a.target:
+			EnemyAction.Target.PLAYER: who = "ke Nira"
+			EnemyAction.Target.SELF: who = "ke diri sendiri"
+			EnemyAction.Target.ALL_ALLIES: who = "ke semua"
+			EnemyAction.Target.BOSS_BODY: who = "ke %s" % (enemy.body.display_name if enemy.is_part() else enemy.display_name)
+		parts.append("%s %d %s" % [sname, a.stacks, who] if a.status != "painted" else "%s %s" % [sname, who])
 	if a.is_summon():
 		parts.append("Panggil bantuan")
+	if a.revive_part:
+		parts.append("Pulihkan alat")
+	if a.heal_percent > 0.0:
+		parts.append("Pulih %d HP" % roundi(enemy.max_hp * a.heal_percent))
 	return " + ".join(parts) if not parts.is_empty() else a.display_name
 
 
@@ -151,7 +292,19 @@ static func execute(enemy: EnemyInstance, a: EnemyAction, bm: BattleManager) -> 
 		if a.self_shield > 0:
 			bm.gain_shield(enemy, scaled_shield(enemy, a.self_shield))
 	if a.shield > 0:
-		bm.gain_shield(enemy, scaled_shield(enemy, a.shield))
+		if a.shield_target == EnemyAction.Target.ALL_ALLIES:
+			for ally in bm.alive_enemies():
+				bm.gain_shield(ally, scaled_shield(enemy, a.shield))
+		else:
+			bm.gain_shield(enemy, scaled_shield(enemy, a.shield))
+	if a.boss_rage:
+		bm.boss_rage(enemy)
+	if a.revive_part:
+		bm.revive_part(enemy, a.revive_hp_percent)
+	if a.heal_percent > 0.0:
+		var healed := enemy.heal(roundi(enemy.max_hp * a.heal_percent))
+		if healed > 0:
+			bm.request_presentation("heal", enemy, healed)
 	if a.status != "" and a.stacks > 0:
 		match a.target:
 			EnemyAction.Target.PLAYER:
@@ -161,6 +314,9 @@ static func execute(enemy: EnemyInstance, a: EnemyAction, bm: BattleManager) -> 
 			EnemyAction.Target.ALL_ALLIES:
 				for ally in bm.alive_enemies():
 					bm.add_status(ally, a.status, a.stacks)
+			EnemyAction.Target.BOSS_BODY:
+				var who: EnemyInstance = enemy.body if enemy.is_part() and enemy.body.is_alive() else enemy
+				bm.add_status(who, a.status, a.stacks)
 	if a.is_summon():
 		for i in a.summon_count:
 			if bm.alive_enemies().size() >= a.max_allies:

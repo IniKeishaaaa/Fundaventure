@@ -7,8 +7,8 @@ script = ExtResource("1_qytva")
 id = "tusuk_beruntun"
 display_name = "Tusuk Beruntun"
 rarity = 1
-description = "2 dmg per Piercing"
-detail = "Dealt 2 dmg for every Piercing stack"
+description = "Serang 3/Piercing"
+detail = "Damage 3 per stack Piercing (ditambah bonus +1 per Piercing tiap pukulan)."
 fx = {
-"dmg_per_piercing": 2
+"dmg_per_piercing": 3
 }

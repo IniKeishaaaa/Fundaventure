@@ -12,11 +12,16 @@ var on_card_drag_started: Callable    # (CardUI)
 var on_card_drag_moved: Callable      # (CardUI, global_pos)
 var on_card_drag_released: Callable   # (CardUI, global_pos)
 var layout: BattleLayout          # node Layout di scene (boleh null -> posisi bawaan)
-const PLAYER_BAR_WIDTH := 280.0
+const PLAYER_BAR_WIDTH := 320.0
+# Vignette merah saat HP rendah (shader: assets/shaders/low_hp_vignette.gdshader)
+const LOW_HP_START := 0.35   # mulai muncul saat HP di bawah 35%
+const LOW_HP_MAX := 0.85     # kekuatan maksimal (saat HP hampir habis)
 ## Ganti gambar background per room (diisi BattleController dari export scene). null = gambar bawaan.
 var bg_top_override: Texture2D
 var bg_bottom_override: Texture2D
-var bg_overlay_override: Texture2D   # lebar bar HP di atas Nira
+var bg_overlay_override: Texture2D
+var no_overlay := false
+var ground_offset_y := 0.0   # lebar bar HP di atas Nira
 
 var hp_bar: ProgressBar           # bar cadangan (dipakai kalau gambar health tidak ada)
 var health_rect: TextureRect
@@ -35,10 +40,14 @@ var restart_button: Button
 var enemy_row: HBoxContainer      # semua EnemyView (dibuat ulang script tiap battle)
 var enemy_views: Dictionary = {}  # EnemyInstance -> EnemyView
 var player_visual: Control
+var target_arrow: TargetArrow   # panah target kartu serangan 1 musuh
+var target_marker: TargetMarker # panah memantul di atas musuh yang diincar
+var low_hp_vignette: ColorRect
 var book: BookUI
 var droplet_label: Label
 var inventory_button: Button
 var tool_label: Label
+var tool_slots: Array = []   # ToolSlot di HUD
 var fundalized_ui: Control
 var fundalized_pile_view: PileUI
 
@@ -67,8 +76,10 @@ func refresh(bm: BattleManager, max_ink: int, show_intents := true) -> void:
 	_update_tool_label()
 	_update_hud_bars(p)
 
-	player_label.text = "Nira" if p.block <= 0 else "Nira  [Shield %d]" % p.block
+	player_label.text = "Nira"
 	player_bar.set_value(p.hp, p.max_hp)
+	player_bar.set_block(p.block)
+	_update_low_hp(p)
 	player_status.update_status(p.status)
 
 	var target := bm.current_target()
@@ -80,7 +91,7 @@ func refresh(bm: BattleManager, max_ink: int, show_intents := true) -> void:
 	if fundalized_pile_view != null and is_instance_valid(fundalized_pile_view):
 		fundalized_pile_view.set_count(d.fundalized_pile.size())
 		fundalized_ui.modulate = Color.WHITE if not d.fundalized_pile.is_empty() else Color(1, 1, 1, 0.6)
-	_refresh_hand(d.hand, p.ink)
+	_refresh_hand(d.hand, p.ink, d.discard_pile)
 
 
 # ============================================================
@@ -95,10 +106,51 @@ func build_enemies(enemies: Array[EnemyInstance]) -> void:
 		add_enemy_view(e)
 
 
+func _update_low_hp(p: Combatant) -> void:
+	if low_hp_vignette == null:
+		return
+	var r := p.hp_ratio()
+	var k := 0.0
+	if r < LOW_HP_START and p.hp > 0:
+		k = lerpf(0.35, LOW_HP_MAX, 1.0 - r / LOW_HP_START)
+	low_hp_vignette.visible = k > 0.0
+	(low_hp_vignette.material as ShaderMaterial).set_shader_parameter("intensity", k)
+
+
+## Titik tengah musuh (untuk ujung panah target) dan titik atas kepalanya (untuk penanda).
+func target_center(e: EnemyInstance) -> Vector2:
+	var v: EnemyView = enemy_views.get(e)
+	if v == null or v.visual == null:
+		return Vector2.ZERO
+	if v.visual.has_method("fx_center"):
+		return v.visual.call("fx_center")
+	return v.visual.get_global_rect().get_center()
+
+
+func target_top(e: EnemyInstance) -> Vector2:
+	var v: EnemyView = enemy_views.get(e)
+	if v == null or v.visual == null:
+		return Vector2.ZERO
+	if v is EnemyPartView:
+		var sp: PartSprite = (v as EnemyPartView).sprite
+		var r := sp.rect_in_body()
+		return sp.get_parent().get_global_transform() * Vector2(r.get_center().x, r.position.y)
+	var gr := v.visual.get_global_rect()
+	return Vector2(gr.get_center().x, gr.position.y)
+
+
 func add_enemy_view(e: EnemyInstance) -> void:
-	var view := EnemyView.new()
-	enemy_row.add_child(view)
-	view.setup(e)
+	var view: EnemyView
+	var body_view: EnemyView = enemy_views.get(e.body) if e.is_part() else null
+	if body_view != null and is_instance_valid(body_view) and body_view.visual != null:
+		# Bagian boss: gambar ditumpuk di atas gambar tubuhnya
+		var pv := EnemyPartView.new()
+		pv.setup_part(e, body_view)
+		view = pv
+	else:
+		view = EnemyView.new()
+		enemy_row.add_child(view)
+		view.setup(e)
 	if on_enemy_clicked.is_valid():
 		view.clicked.connect(on_enemy_clicked)
 	enemy_views[e] = view
@@ -114,8 +166,16 @@ func view_for(c: Combatant) -> Control:
 	return view.visual if view != null and is_instance_valid(view) else null
 
 
-func _refresh_hand(hand: Array[CardData], ink: int) -> void:
+## Kartu di tangan dibuat ulang, tapi dengan animasi:
+## - kartu yang tetap di tangan bergeser halus ke posisi barunya,
+## - kartu baru (ditarik) terbang dari pita Deck,
+## - kartu yang hilang dari tangan terbang ke pita Buang (atau memudar kalau tidak masuk discard).
+func _refresh_hand(hand: Array[CardData], ink: int, discard: Array = []) -> void:
+	# posisi lama tiap kartu (urut sesuai tangan sebelumnya)
+	var old: Array = []
 	for child in hand_box.get_children():
+		if child is CardUI and not (child as CardUI).is_queued_for_deletion():
+			old.append({"card": (child as CardUI).data, "pos": (child as CardUI).position, "used": false})
 		hand_box.remove_child(child)
 		child.queue_free()
 	var area := hand_box.size
@@ -128,19 +188,106 @@ func _refresh_hand(hand: Array[CardData], ink: int) -> void:
 		step = (area.x - cw) / (n - 1)               # kartu bertumpuk kalau tidak muat
 	var total := cw + step * maxi(0, n - 1)
 	var x0 := (area.x - total) / 2.0
+	var deck_from := book.tab_center(4) - hand_box.global_position - Vector2(cw, area.y) / 2.0
+	var drawn := 0
 	for i in n:
 		var card: CardData = hand[i]
 		var card_ui := CardUI.new()
 		card_ui.setup(card, card.ink_cost <= ink, k)
 		card_ui.draggable = true
-		card_ui.position = Vector2(x0 + step * i, 0)
+		var target := Vector2(x0 + step * i, 0)
+		card_ui.position = target
 		card_ui.pressed.connect(on_card_pressed.bind(card_ui))
 		if on_card_drag_started.is_valid():
 			card_ui.drag_started.connect(on_card_drag_started)
 			card_ui.drag_moved.connect(on_card_drag_moved)
 			card_ui.drag_released.connect(on_card_drag_released)
 		hand_box.add_child(card_ui)
+		var prev: Dictionary = {}
+		for o in old:
+			if not o["used"] and o["card"] == card:
+				prev = o
+				o["used"] = true
+				break
+		if prev.is_empty() and _limbo.has(card):
+			# kartu kembali dari buku (menggambar dibatalkan): geser dari posisi lamanya, bukan dari deck
+			prev = {"pos": _limbo[card]}
+			_limbo.erase(card)
+		if not prev.is_empty():
+			if prev["pos"] != target:
+				card_ui.position = prev["pos"]
+				card_ui.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT) \
+					.tween_property(card_ui, "position", target, 0.22)
+		elif animate_hand:
+			_animate_draw(card_ui, deck_from, target, drawn * DRAW_STAGGER)
+			drawn += 1
+	if animate_hand:
+		var gone := 0
+		for o in old:
+			if o["used"]:
+				continue
+			if discard.has(o["card"]):
+				_animate_discard(o["card"], o["pos"], k, true, gone * 0.06)   # langsung dibuang (akhir giliran)
+				gone += 1
+			else:
+				_limbo[o["card"]] = o["pos"]   # sedang dimainkan (ada di buku): animasi buang menyusul
+		# kartu yang tadi dimainkan sekarang sudah di discard -> terbang dari halaman buku ke pita Buang
+		for c in _limbo.keys():
+			if discard.has(c):
+				var page := _r("BookDrawing").position + _r("BookDrawing/LeftPage").get_center()
+				var from := page - hand_box.global_position - Vector2(cw, area.y) / 2.0
+				_animate_discard(c, from, k, true, 0.0)
+				_limbo.erase(c)
+		if _limbo.size() > 12:
+			_limbo.clear()   # kartu yang tidak pernah masuk discard (mis. Fundalized)
 	_set_cards_interactive(not hand_hidden)
+
+
+const DRAW_STAGGER := 0.07    # jeda antar kartu saat beberapa kartu ditarik sekaligus (detik)
+const DRAW_TIME := 0.32
+const DISCARD_TIME := 0.34
+var animate_hand := true      # dimatikan di test / screenshot
+var _limbo := {}              # kartu yang keluar dari tangan karena dimainkan -> posisi terakhirnya di tangan
+
+
+## Kartu baru terbang dari pita Deck ke slotnya sambil membesar.
+func _animate_draw(card_ui: CardUI, from: Vector2, target: Vector2, delay: float) -> void:
+	card_ui.position = from
+	card_ui.scale = Vector2.ONE * 0.35
+	card_ui.pivot_offset = card_ui.size / 2.0
+	card_ui.modulate.a = 0.0
+	var t := card_ui.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(card_ui, "position", target, DRAW_TIME).set_delay(delay)
+	t.tween_property(card_ui, "scale", Vector2.ONE, DRAW_TIME).set_delay(delay)
+	t.tween_property(card_ui, "modulate:a", 1.0, DRAW_TIME * 0.4).set_delay(delay)
+	if delay <= 0.0:
+		GameAudio.sfx("card")
+
+
+## Salinan kartu (tanpa input) yang terbang ke pita Buang lalu hilang.
+func _animate_discard(card: CardData, local_pos: Vector2, k: float, to_discard: bool, delay: float) -> void:
+	if card == null:
+		return
+	var ghost := CardUI.new()
+	ghost.setup(card, true, k)
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ghost.disabled = true
+	ghost.z_index = 30
+	host.add_child(ghost)
+	ghost.global_position = hand_box.global_position + local_pos
+	ghost.pivot_offset = ghost.size / 2.0
+	var t := ghost.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	if to_discard:
+		var dest := book.tab_center(2) - ghost.size / 2.0
+		t.tween_property(ghost, "global_position", dest, DISCARD_TIME).set_delay(delay)
+		t.tween_property(ghost, "scale", Vector2.ONE * 0.25, DISCARD_TIME).set_delay(delay)
+		t.tween_property(ghost, "rotation", 0.5, DISCARD_TIME).set_delay(delay)
+		t.tween_property(ghost, "modulate:a", 0.0, DISCARD_TIME * 0.35).set_delay(delay + DISCARD_TIME * 0.65)
+	else:
+		# Fundalized / kartu yang dibuang permanen: naik & memudar
+		t.tween_property(ghost, "position:y", ghost.position.y - 80.0, 0.4).set_delay(delay)
+		t.tween_property(ghost, "modulate", Color(1.0, 0.85, 0.4, 0.0), 0.4).set_delay(delay)
+	t.chain().tween_callback(ghost.queue_free)
 
 
 ## Saat buku terbuka, kartu di tangan turun ke kotak HandDrawing (setengah keluar layar, tetap terlihat
@@ -176,9 +323,11 @@ func enemy_at(global_pos: Vector2, highlight := true) -> EnemyInstance:
 	var found: EnemyView = null
 	for e in enemy_views:
 		var view: EnemyView = enemy_views[e]
-		if is_instance_valid(view) and view.visible and (e as EnemyInstance).is_alive() \
-				and view.get_global_rect().grow(10).has_point(global_pos):
-			found = view
+		if is_instance_valid(view) and view.is_visible_in_tree() and (e as EnemyInstance).is_alive() \
+				and view.hit_test(global_pos):
+			# Bagian boss (di atas gambar tubuh) lebih diutamakan daripada tubuhnya
+			if found == null or view is EnemyPartView:
+				found = view
 	if highlight:
 		clear_enemy_highlight()
 		if found != null:
@@ -229,13 +378,13 @@ func update_droplets() -> void:
 		box.z_index = 2
 		host.add_child(box)
 		box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		box.offset_left = -420
-		box.offset_right = -20
+		box.offset_left = -530
+		box.offset_right = -125   # sisakan tempat untuk tombol Menu (autoload GameMenu)
 		box.offset_top = 12
 		box.offset_bottom = 52
 		droplet_label = Label.new()
 		droplet_label.name = "InkDropletLabel"
-		droplet_label.add_theme_font_size_override("font_size", 22)
+		droplet_label.add_theme_font_size_override("font_size", 25)
 		droplet_label.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
 		droplet_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08))
 		droplet_label.add_theme_constant_override("outline_size", 4)
@@ -261,15 +410,22 @@ func _update_tool_label() -> void:
 	if tool_label == null or not is_instance_valid(tool_label):
 		tool_label = Label.new()
 		tool_label.name = "ToolLabel"
-		tool_label.add_theme_font_size_override("font_size", 16)
+		tool_label.add_theme_font_size_override("font_size", 19)
 		tool_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08))
 		tool_label.add_theme_constant_override("outline_size", 4)
 		tool_label.z_index = 2
 		host.add_child(tool_label)
 		tool_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		tool_label.offset_left = 16
-		tool_label.offset_top = 150
+		tool_label.offset_top = 185
 	var inv := RunState.inventory
+	var owned := inv.owned_tools()
+	for i in tool_slots.size():
+		var t: DrawingToolData = owned[i] if i < owned.size() else null
+		(tool_slots[i] as ToolSlot).set_tool(t, inv.stacks(t.id) if t != null else 0)
+	if not tool_slots.is_empty():
+		tool_label.visible = false   # ikon di slot HUD sudah menggantikan daftar teks
+		return
 	var lines: Array[String] = ["Drawing Tool %d/%d" % [inv.used_slots(), inv.max_slots]]
 	var tips: Array[String] = []
 	for t in inv.owned_tools():
@@ -313,12 +469,27 @@ func build_fundalized_pile(on_pressed: Callable) -> void:
 # ============================================================
 func build() -> void:
 	_build_background()
+	target_arrow = TargetArrow.new()
+	host.add_child(target_arrow)
+	target_marker = TargetMarker.new()
+	host.add_child(target_marker)
+	low_hp_vignette = ColorRect.new()
+	low_hp_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	low_hp_vignette.z_index = 40
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://assets/shaders/low_hp_vignette.gdshader")
+	low_hp_vignette.material = mat
+	host.add_child(low_hp_vignette)
+	low_hp_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	low_hp_vignette.visible = false
 
 	# --- Pesan info giliran (kotak Message di Layout) ---
 	message_label = Label.new()
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	message_label.add_theme_font_size_override("font_size", 22)
+	message_label.add_theme_font_size_override("font_size", 27)
+	message_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08))
+	message_label.add_theme_constant_override("outline_size", 6)
 	host.add_child(message_label)
 	var mr := _r("Message")
 	message_label.position = mr.position
@@ -388,9 +559,12 @@ func _build_background() -> void:
 		host.add_child(bg_bottom)
 		bg_bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		bg_bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		if ground_offset_y != 0.0:
+			bg_bottom.offset_top += ground_offset_y
+			bg_bottom.offset_bottom += ground_offset_y
 
 	# Lapisan 3: background_2, menimpa semua background
-	var overlay_tex := bg_overlay_override if bg_overlay_override != null else GameAssets.get_texture(GameAssets.BG_OVERLAY)
+	var overlay_tex: Texture2D = null if no_overlay else (bg_overlay_override if bg_overlay_override != null else GameAssets.get_texture(GameAssets.BG_OVERLAY))
 	if overlay_tex != null:
 		var bg_overlay := TextureRect.new()
 		bg_overlay.texture = overlay_tex
@@ -413,14 +587,14 @@ func _build_stage() -> void:
 	host.add_child(player_box)
 	player_label = Label.new()
 	player_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	player_label.add_theme_font_size_override("font_size", 18)
+	player_label.add_theme_font_size_override("font_size", 22)
 	player_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08))
 	player_label.add_theme_constant_override("outline_size", 4)
 	player_status = StatusIconRow.new()
 	player_box.add_child(player_status)
 	player_box.add_child(player_label)
 	player_bar = HpBar.new()
-	player_bar.setup(PLAYER_BAR_WIDTH, 16)
+	player_bar.setup(PLAYER_BAR_WIDTH, 21)
 	player_box.add_child(player_bar)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 4)   # jarak bar HP ke kepala Nira
@@ -428,7 +602,15 @@ func _build_stage() -> void:
 	player_box.add_child(gap)
 	# Ukuran gambar mengikuti proporsi aslinya supaya kaki Nira tepat di sisi bawah kotak
 	var box := Vector2(pr.size.x, maxf(120.0, pr.size.y - 110.0))   # sisa tinggi untuk ikon status, nama, bar
-	player_visual = GameAssets.make_visual(GameAssets.PLAYER, Color(0.3, 0.6, 1.0), EnemyView.fit_size(GameAssets.get_texture(GameAssets.PLAYER), box))
+	var idle: SpriteFrames = load(GameAssets.PLAYER_IDLE) if ResourceLoader.exists(GameAssets.PLAYER_IDLE) else null
+	var idle_tex := SpriteAnimRect.first_frame(idle)
+	if idle_tex != null:
+		var anim := SpriteAnimRect.new()
+		anim.setup(idle)
+		anim.custom_minimum_size = EnemyView.fit_size(idle_tex, box)
+		player_visual = anim
+	else:
+		player_visual = GameAssets.make_visual(GameAssets.PLAYER, Color(0.3, 0.6, 1.0), EnemyView.fit_size(GameAssets.get_texture(GameAssets.PLAYER), box))
 	player_visual.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	player_box.add_child(player_visual)
 
@@ -444,7 +626,7 @@ func _build_stage() -> void:
 
 func _build_player_hud() -> void:
 	# ===== UKURAN & POSISI HUD =====
-	var hud_width := 300.0            # memperbesar/memperkecil HUD (dulu 420)
+	var hud_width := 420.0            # memperbesar/memperkecil HUD (dulu 370)
 	var hud_pos := Vector2(-40, 2)    # geser HUD. y lebih kecil = lebih ke atas, x negatif = lebih ke kiri
 	var s := hud_width / 420.0        # skala otomatis untuk bar & slot di bawah
 
@@ -514,15 +696,19 @@ func _build_player_hud() -> void:
 		bars.add_child(shield_rect)
 		_set_bar_image(shield_rect, shield_tex, shield_width)
 
-	# --- 5 slot status (di bawah shield) ---
-	var slot_size := Vector2(26, 20) * s
-	var slot_gap := int(7 * s)
+	# --- Slot drawing tool (di bawah shield): ikon tool + jumlah stack, hover = efek ---
+	var slot_size := Vector2(38, 38) * s
+	var slot_gap := int(6 * s)
 	var slots := HBoxContainer.new()
 	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slots.add_theme_constant_override("separation", slot_gap)
 	bars.add_child(slots)
-	for i in 5:
-		slots.add_child(GameAssets.make_visual("", Color(1, 1, 1, 0.15), slot_size))
+	tool_slots.clear()
+	for i in maxi(5, RunState.inventory.max_slots if RunState.inventory != null else 5):
+		var slot := ToolSlot.new()
+		slot.setup(slot_size)
+		slots.add_child(slot)
+		tool_slots.append(slot)
 
 
 # ============================================================

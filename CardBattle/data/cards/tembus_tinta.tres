@@ -9,9 +9,10 @@ display_name = "Tembus Tinta"
 ink_cost = 2
 rarity = 1
 value = 15
-description = "15 dmg, +2 per Piercing"
-detail = "Dealt 15 dmg to 1 enemy, +2 dmg per Piercing stack"
+description = "Serang 12\n+2/Piercing\nTembus shield"
+detail = "Damage 12 + 2 per stack Piercing. Menembus shield penuh."
 fx = {
-"dmg": 15,
-"dmg_per_piercing": 2
+"dmg": 12,
+"dmg_per_piercing": 2,
+"full_pierce": true
 }

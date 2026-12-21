@@ -1,6 +1,18 @@
 [gd_scene format=3 uid="uid://b6h6ury8usruk"]
 
 [ext_resource type="PackedScene" uid="uid://bhdj8blkutlp4" path="res://scenes/battle/battle.tscn" id="1_battle"]
+[ext_resource type="Texture2D" path="res://assets/textures/Backgrounds/boss/bg_boss.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/textures/Backgrounds/boss/ground_boss.png" id="3_gr"]
 
 [node name="BossBattleRoom" instance=ExtResource("1_battle")]
 room_type = 2
+background_top = ExtResource("2_bg")
+background_bottom = ExtResource("3_gr")
+no_overlay = true
+ground_offset_y = 60.0
+
+[node name="EnemyArea" parent="Layout"]
+offset_left = 880.0
+offset_top = 0.0
+offset_right = 1900.0
+offset_bottom = 750.0

@@ -19,6 +19,12 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_q68xp")
 map_node_scene = ExtResource("2_6s24p")
+total_rooms = 30
+total_steps = 16
+elite_step_number = 8
+node_size = Vector2(66, 66)
+min_node_distance = 100.0
+jitter_x = 12.0
 
 [node name="Background" type="TextureRect" parent="." unique_id=567729474]
 self_modulate = Color(1, 1, 1, 0.83137256)

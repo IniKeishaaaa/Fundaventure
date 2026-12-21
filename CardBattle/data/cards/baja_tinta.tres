@@ -10,9 +10,9 @@ ink_cost = 2
 type = 1
 rarity = 1
 value = 15
-description = "15 shield, +2 per Fortified"
-detail = "Gain 15 shield, +2 shield per Fortified Shield stack"
+description = "+15 Shield\n+3 per Fortified"
+detail = "Dapat 15 shield, +3 shield per stack Fortified."
 fx = {
 "shield": 15,
-"shield_per_fortified": 2
+"shield_per_fortified": 3
 }

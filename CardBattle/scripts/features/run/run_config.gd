@@ -30,6 +30,11 @@ extends Resource
 @export var starting_droplets: int = 0
 ## Deck awal run (boleh berisi kartu yang sama berkali-kali)
 @export var starter_deck: Array[CardData] = []
+## Paket deck tambahan yang bisa dicentang di menu sebelum run (tiap paket menambah kartunya ke deck awal)
+@export var deck_packs: Array[DeckPack] = []
+
+## Peluang versi evolve drawing tool muncul di reward/shop, per stack tool dasarnya (0.15 = 15%)
+@export_range(0.0, 1.0) var evolve_chance_per_stack: float = 0.15
 
 @export_group("Rarity")
 ## Bobot peluang muncul per rarity [Common, Uncommon, Rare, Epic] untuk reward & shop

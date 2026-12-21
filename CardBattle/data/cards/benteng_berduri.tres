@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_a7mci"]
+
+[resource]
+script = ExtResource("1_a7mci")
+id = "benteng_berduri"
+display_name = "Benteng Berduri"
+type = 1
+rarity = 1
+value = 8
+description = "+8 Shield\n+2 Counter"
+detail = "Dapat 8 shield dan 2 stack Counter."
+fx = {
+"counter": 2,
+"shield": 8
+}

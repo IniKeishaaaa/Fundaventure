@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_u1lia"]
 [ext_resource type="Texture2D" path="res://assets/textures/enemies/ascended_divine_circle.png" id="4_qmqoy"]
 
+[ext_resource type="SpriteFrames" path="res://assets/animations/ascended_divine_circle/ascended_divine_circle_idle.tres" id="99_idle"]
 [sub_resource type="Resource" id="Resource_tx85u"]
 script = ExtResource("1_r43um")
 display_name = "Sayap Ringan"
@@ -37,6 +38,7 @@ kind = 2
 status = "piercing"
 stacks = 1
 target = 2
+cooldown = 2
 
 [sub_resource type="Resource" id="Resource_qyev4"]
 script = ExtResource("1_r43um")
@@ -44,6 +46,7 @@ display_name = "Noda Tinta"
 kind = 2
 status = "inked"
 stacks = 1
+cooldown = 2
 
 [resource]
 script = ExtResource("3_u1lia")
@@ -52,9 +55,10 @@ display_name = "Ascended Divine Circle"
 description = "Lingkaran suci yang memberkati semua musuh di arena."
 category = 1
 sprite = ExtResource("4_qmqoy")
-float_height = 55.0
+idle_frames = ExtResource("99_idle")
+float_height = 0.0
 bob_amplitude = 10.0
-visual_size = Vector2(220, 220)
+visual_size = Vector2(265, 265)
 max_hp = 860
 actions = Array[ExtResource("1_r43um")]([SubResource("Resource_tx85u"), SubResource("Resource_atg6f"), SubResource("Resource_m7oy5"), SubResource("Resource_0jyip"), SubResource("Resource_1gifk"), SubResource("Resource_qyev4")])
 ai = ExtResource("2_5k7xc")

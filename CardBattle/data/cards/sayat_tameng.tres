@@ -7,8 +7,8 @@ script = ExtResource("1_n5rye")
 id = "sayat_tameng"
 display_name = "Sayat Tameng"
 rarity = 1
-description = "4 dmg tiap kartu shield di tangan"
-detail = "Dealt 4 dmg to 1 enemy for every shield card in hand"
+description = "Serang 5 per\nkartu Shield"
+detail = "Beri 5 damage per kartu Defensif di tanganmu."
 fx = {
-"dmg_per_shield_card": 4
+"dmg_per_shield_card": 5
 }

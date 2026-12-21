@@ -1,13 +1,15 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/pencil.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_dncht"]
 
 [resource]
 script = ExtResource("1_dncht")
+icon = ExtResource("ic_1")
 id = "pencil"
 display_name = "Pencil"
-description = "+5 damage tiap serangan per stack."
+description = "+3 damage tiap serangan per stack."
 price = 100
 max_stack = 5
-value = 5
+value = 3
 shapes = PackedStringArray()

@@ -34,6 +34,10 @@ var _pile_popup: Control                  # popup daftar pile yang sedang terbuk
 @export var background_top: Texture2D
 @export var background_bottom: Texture2D
 @export var background_overlay: Texture2D
+## Centang supaya tidak memakai overlay bawaan (contoh arena boss)
+@export var no_overlay: bool = false
+## Geser gambar ground ke bawah (px, layar 1920x1080) supaya permukaannya pas dengan kaki karakter
+@export var ground_offset_y: float = 0.0
 @export_group("")
 
 # ===== TAMPILAN =====
@@ -82,11 +86,12 @@ func _setup_runtime() -> void:
 	RunState.ensure_active()   # scene dijalankan langsung (F6): mulai run dengan semua pola
 	RunState.current_room = room_type
 	room = RunState.room_config(room_type)
+	GameAudio.music(["normal_battle", "elite_battle", "boss_battle"][clampi(int(room_type), 0, 2)])
 	layout = get_node_or_null("Layout") as BattleLayout
 	_apply_font()
 	var enemy_list: Array[EnemyInstance] = []
 	for d in EncounterBuilder.build(room):
-		enemy_list.append(EnemyInstance.create(d))
+		enemy_list.append_array(EnemyInstance.create_group(d))
 	_setup_systems(enemy_list)
 	_create_ui()
 	ui.build_enemies(bm.enemies)
@@ -99,7 +104,9 @@ func _setup_runtime() -> void:
 
 func _setup_systems(enemy_list: Array[EnemyInstance]) -> void:
 	var cfg := RunState.config()
-	player = PlayerBattleData.new(RunState.hp if RunState.active else cfg.player_max_hp, cfg.player_max_hp, cfg.base_ink)
+	# Max HP run (sudah termasuk upgrade Max HP dari Pure Ink). Dulu pakai cfg.player_max_hp -> upgrade hilang.
+	var run_max := RunState.max_hp if RunState.active and RunState.max_hp > 0 else cfg.player_max_hp + MetaProgress.bonus_max_hp()
+	player = PlayerBattleData.new(RunState.hp if RunState.active else run_max, run_max, cfg.base_ink)
 	deck = DeckManager.new(cfg.max_hand, cfg.reshuffle_threshold)
 	fx = BattleFX.new(self)
 	bm = BattleManager.new(player, enemy_list, deck, room)
@@ -125,14 +132,24 @@ func _wait(seconds: float) -> void:
 func _on_presentation_requested(event_name: String, target: Combatant, payload: Variant) -> void:
 	match event_name:
 		"hit":
+			GameAudio.sfx("hit")
 			fx.hit(target, int(payload))
 		"shield":
+			GameAudio.sfx("shield")
 			fx.shield(target, int(payload))
 		"heal":
 			fx.heal(target, int(payload))
 		"text":
 			fx.text(target, str(payload))
-		"defeated":
+		"status":
+			fx.status(target, str(payload))
+		"counter":
+			fx.counter(target, payload as Combatant)
+		"detonate":
+			fx.detonate(target, int(payload))
+		"rage":
+			fx.rage(target)
+		"defeated", "revived":
 			_refresh_all()
 
 
@@ -148,6 +165,8 @@ func _create_ui() -> void:
 	ui.bg_top_override = background_top
 	ui.bg_bottom_override = background_bottom
 	ui.bg_overlay_override = background_overlay
+	ui.no_overlay = no_overlay
+	ui.ground_offset_y = ground_offset_y
 	ui.on_card_pressed = _on_card_pressed
 	ui.on_enemy_clicked = _on_enemy_clicked
 	ui.on_inventory_pressed = _open_inventory
@@ -256,12 +275,22 @@ func _on_card_drag_started(card_ui: CardUI) -> void:
 func _on_card_drag_moved(card_ui: CardUI, global_pos: Vector2) -> void:
 	if card_ui.data.needs_target():
 		var e := ui.enemy_at(global_pos)
+		if card_ui.arrow_mode:
+			# ujung panah menempel ke musuh yang diincar + penanda memantul di atas kepalanya
+			var end := ui.target_center(e) if e != null else global_pos
+			ui.target_arrow.show_arrow(card_ui.arrow_origin(), end, e != null)
+			if e != null:
+				ui.target_marker.show_at(ui.target_top(e))
+			else:
+				ui.target_marker.hide_marker()
 		if e != null:
 			ui.set_message("Lepas untuk memakai %s ke %s" % [card_ui.data.display_name, e.display_name])
 
 
 func _on_card_drag_released(card_ui: CardUI, global_pos: Vector2) -> void:
 	_dragging_card = null
+	ui.target_arrow.hide_arrow()
+	ui.target_marker.hide_marker()
 	var card := card_ui.data
 	var target := ui.enemy_at(global_pos, false)
 	ui.clear_enemy_highlight()
@@ -284,6 +313,8 @@ func _on_card_drag_released(card_ui: CardUI, global_pos: Vector2) -> void:
 
 
 func _play_card(card: CardData, target: EnemyInstance) -> void:
+	GameAudio.sfx("card")
+	GameAudio.sfx("page", -2.0)
 	pending_target = target
 	# Kartu keluar dari tangan sementara, buku naik & terbuka untuk kartu ini
 	hand_backup = deck.hand.duplicate()
@@ -393,9 +424,15 @@ func _on_battle_ended(won: bool) -> void:
 	var reward := RewardManager.roll_battle_reward(room, RunState.inventory, RunState.shapes)
 	RunState.inventory.add_droplets(int(reward["droplets"]))
 	ui.update_droplets()
+	var bundle := RewardPopup.from_battle_reward(reward)
+	if room.heal_percent_reward > 0.0:
+		var before := RunState.hp
+		RunState.hp = mini(RunState.max_hp, RunState.hp + roundi(RunState.max_hp * room.heal_percent_reward))
+		if RunState.hp > before:
+			(bundle["granted"] as Array).append("Pulih %d HP" % (RunState.hp - before))
 	var popup := RewardPopup.new()
 	add_child(popup)
-	popup.setup(reward, RunState.inventory)
+	popup.setup_bundle(bundle, RunState.inventory)
 	await popup.finished
 	_refresh_all()
 	_return_to_map()
@@ -407,10 +444,10 @@ func _return_to_map() -> void:
 	if map != null and map.has_map:
 		map.return_to_map()
 	else:
-		get_tree().change_scene_to_file(BattleConfig.MENU_SCENE)
+		GameTransition.go(BattleConfig.MENU_SCENE)
 
 
 ## Run berakhir: simpan statistik, lalu buka layar menang / kalah.
 func _finish_run(victory: bool) -> void:
 	RunState.end_run(victory)
-	get_tree().change_scene_to_file(BattleConfig.RUN_END_SCENE)
+	GameTransition.go(BattleConfig.RUN_END_SCENE)

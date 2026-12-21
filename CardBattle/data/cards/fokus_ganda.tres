@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "fokus_ganda"
+display_name = "Fokus Ganda"
+ink_cost = 1
+type = 2
+rarity = 1
+description = "+2 Piercing\nAmbil 1 kartu"
+detail = "Dapat 2 Piercing lalu ambil 1 kartu."
+fx = {
+"draw": 1,
+"piercing": 2
+}

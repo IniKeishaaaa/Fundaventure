@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/triangle_ruler.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_5rd5q"]
 
 [resource]
 script = ExtResource("1_5rd5q")
+icon = ExtResource("ic_1")
 id = "triangle_ruler"
 display_name = "Triangle Ruler"
 description = "Efek kartu x2 saat menggambar segitiga. Peluang 5% per stack."
@@ -11,4 +13,6 @@ price = 100
 effect = 0
 max_stack = 5
 shapes = PackedStringArray("triangle")
+max_selected_shapes = 2
+status_keys = PackedStringArray()
 evolves_to = "reinforced_triangle_ruler"

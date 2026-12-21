@@ -9,8 +9,8 @@ display_name = "Balas Dendam"
 ink_cost = 2
 type = 2
 rarity = 3
-description = "Tiap kena hit +1 Counter"
-detail = "Gain 1 stack of Counter atk every time you got hit. Fundalized"
+description = "Tiap kena serang:\n+1 Counter"
+detail = "Setiap kena serangan, dapat 1 Counter. Hanya sekali per battle (Fundalized)."
 fx = {
 "passive": "counter_on_hit"
 }

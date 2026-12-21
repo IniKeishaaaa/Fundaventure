@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/ledakan_berantai.tres" id="c_ledakan_berantai"]
+[ext_resource type="Resource" path="res://data/cards/gandakan_noda.tres" id="c_gandakan_noda"]
+[ext_resource type="Resource" path="res://data/cards/hantam_noda.tres" id="c_hantam_noda"]
+[ext_resource type="Resource" path="res://data/cards/letupan_basah.tres" id="c_letupan_basah"]
+[ext_resource type="Resource" path="res://data/cards/kutukan_abadi.tres" id="c_kutukan_abadi"]
+[ext_resource type="Resource" path="res://data/cards/noda_mengendap.tres" id="c_noda_mengendap"]
+[ext_resource type="Resource" path="res://data/cards/kabut_kering.tres" id="c_kabut_kering"]
+
+[resource]
+script = ExtResource("1_p")
+id = "debuff_advance"
+display_name = "Debuff Advance"
+description = "Debuff lanjut: gandakan debuff, ledakan berantai, damage per Inked, kutukan pasif ke semua musuh."
+cards = Array[ExtResource("2_c")]([ExtResource("c_ledakan_berantai"), ExtResource("c_gandakan_noda"), ExtResource("c_hantam_noda"), ExtResource("c_letupan_basah"), ExtResource("c_kutukan_abadi"), ExtResource("c_noda_mengendap"), ExtResource("c_kabut_kering")])
+unlocked_by_default = false
+price_pure_ink = 150

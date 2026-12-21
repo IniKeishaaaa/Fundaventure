@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "sapuan_bertahan"
+display_name = "Sapuan Bertahan"
+ink_cost = 2
+type = 0
+rarity = 1
+description = "Serang semua 6\n+4 Shield/musuh"
+detail = "Serang semua musuh 6 damage, dapat 4 shield per musuh yang kena."
+fx = {
+"all_enemies": true,
+"dmg": 6,
+"shield_per_enemy": 4
+}

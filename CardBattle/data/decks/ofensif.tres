@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/asah_cepat.tres" id="c_asah_cepat"]
+[ext_resource type="Resource" path="res://data/cards/fokus_ganda.tres" id="c_fokus_ganda"]
+[ext_resource type="Resource" path="res://data/cards/tusuk_beruntun.tres" id="c_tusuk_beruntun"]
+[ext_resource type="Resource" path="res://data/cards/tembus_tinta.tres" id="c_tembus_tinta"]
+[ext_resource type="Resource" path="res://data/cards/kuda_kuda_tajam.tres" id="c_kuda_kuda_tajam"]
+
+[resource]
+script = ExtResource("1_p")
+id = "ofensif"
+display_name = "Ofensif"
+description = "All-in Piercing. Tumpuk Piercing, serangan makin sakit, tetap punya sedikit shield untuk bertahan."
+cards = Array[ExtResource("2_c")]([ExtResource("c_asah_cepat"), ExtResource("c_fokus_ganda"), ExtResource("c_tusuk_beruntun"), ExtResource("c_tembus_tinta"), ExtResource("c_kuda_kuda_tajam")])
+unlocked_by_default = true
+price_pure_ink = 0

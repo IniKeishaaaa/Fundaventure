@@ -58,7 +58,7 @@ func needs_target() -> bool:
 		return false
 	for k in fx:
 		var key := str(k)
-		if key.begins_with("dmg") or key == "inked" or key == "dried":
+		if key.begins_with("dmg") or key in ["inked", "dried", "vulnerable", "detonate", "double_debuffs", "counter_release"]:
 			return true
 	return false
 

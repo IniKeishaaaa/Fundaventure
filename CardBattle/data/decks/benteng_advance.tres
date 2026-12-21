@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/baja_tinta.tres" id="c_baja_tinta"]
+[ext_resource type="Resource" path="res://data/cards/gelombang_tameng.tres" id="c_gelombang_tameng"]
+[ext_resource type="Resource" path="res://data/cards/hantaman_benteng.tres" id="c_hantaman_benteng"]
+[ext_resource type="Resource" path="res://data/cards/balasan_tertunda.tres" id="c_balasan_tertunda"]
+[ext_resource type="Resource" path="res://data/cards/pantulan.tres" id="c_pantulan"]
+[ext_resource type="Resource" path="res://data/cards/tembok_tumbuh.tres" id="c_tembok_tumbuh"]
+[ext_resource type="Resource" path="res://data/cards/benteng_abadi.tres" id="c_benteng_abadi"]
+
+[resource]
+script = ExtResource("1_p")
+id = "benteng_advance"
+display_name = "Benteng Advance"
+description = "Benteng lanjut: shield berlipat dari Fortified, serangan sebesar Shield, Counter dilepas sekaligus, pasif shield."
+cards = Array[ExtResource("2_c")]([ExtResource("c_baja_tinta"), ExtResource("c_gelombang_tameng"), ExtResource("c_hantaman_benteng"), ExtResource("c_balasan_tertunda"), ExtResource("c_pantulan"), ExtResource("c_tembok_tumbuh"), ExtResource("c_benteng_abadi")])
+unlocked_by_default = false
+price_pure_ink = 150

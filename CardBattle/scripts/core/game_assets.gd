@@ -15,6 +15,7 @@ const BG_BOTTOM := "res://assets/textures/Backgrounds/background_3.png"   # mene
 const BG_OVERLAY := "res://assets/textures/Backgrounds/background_2.png"  # menimpa semua background
 
 const PLAYER := "res://assets/textures/characters/Nira.png"
+const PLAYER_IDLE := "res://assets/animations/nira/nira_idle.tres"   # idle animation Nira (SpriteFrames)
 const PLAYER_PORTRAIT := "res://assets/textures/ui/player_hud.png"
 const PLAYER_HUD := "res://assets/textures/ui/player_hud.png"   # <- pastikan sama persis dengan nama file
 const ICON_INK := "" # asset belum tersedia; UI harus memakai fallback

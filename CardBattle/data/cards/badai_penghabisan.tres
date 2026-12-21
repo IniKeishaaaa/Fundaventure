@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "badai_penghabisan"
+display_name = "Badai Penghabisan"
+ink_cost = 2
+type = 0
+rarity = 2
+description = "Serang semua 12\nx2 ke HP < 50%"
+detail = "Serang semua musuh 12 damage. Damage x2 ke musuh yang HP-nya di bawah 50%."
+fx = {
+"all_enemies": true,
+"dmg": 12,
+"dmg_mult_below_half": 2.0
+}

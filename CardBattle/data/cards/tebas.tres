@@ -7,8 +7,8 @@ script = ExtResource("1_6m4et")
 id = "tebas"
 display_name = "Tebas"
 value = 14
-description = "Beri 14 damage"
-detail = "Dealt 14 dmg to 1 enemy"
+description = "Serang 14"
+detail = "Beri 14 damage ke 1 musuh."
 fx = {
 "dmg": 14
 }

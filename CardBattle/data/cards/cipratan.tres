@@ -7,8 +7,8 @@ script = ExtResource("1_3sk0s")
 id = "cipratan"
 display_name = "Cipratan"
 type = 3
-description = "Musuh +1 Inked"
-detail = "Give 1 enemy 1 stack of Inked"
+description = "Musuh +2 Inked"
+detail = "Beri 2 stack Inked ke 1 musuh (tiap pukulan musuh -1 per stack)."
 fx = {
-"inked": 1
+"inked": 2
 }

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "ritme_coretan"
+display_name = "Ritme Coretan"
+ink_cost = 1
+type = 2
+rarity = 1
+description = "Pasif: +1 Fortified\ntiap turn"
+detail = "Fundalized. Tiap awal giliranmu dapat 1 Fortified."
+fundalized = true
+fx = {
+"passive": "fortified_each_turn",
+"passive_amount": 1
+}

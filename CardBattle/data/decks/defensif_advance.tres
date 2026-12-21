@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/mata_air_tinta.tres" id="c_mata_air_tinta"]
+[ext_resource type="Resource" path="res://data/cards/sumber_tinta.tres" id="c_sumber_tinta"]
+[ext_resource type="Resource" path="res://data/cards/aliran_tajam.tres" id="c_aliran_tajam"]
+[ext_resource type="Resource" path="res://data/cards/tukar_darah.tres" id="c_tukar_darah"]
+[ext_resource type="Resource" path="res://data/cards/kurban_kartu.tres" id="c_kurban_kartu"]
+[ext_resource type="Resource" path="res://data/cards/tinta_balik.tres" id="c_tinta_balik"]
+[ext_resource type="Resource" path="res://data/cards/simpanan_tinta.tres" id="c_simpanan_tinta"]
+
+[resource]
+script = ExtResource("1_p")
+id = "defensif_advance"
+display_name = "Defensif Advance"
+description = "Support lanjut: kartu pasif Fundalized yang mengembalikan Ink, tukar HP / kartu / New Ink jadi Ink point."
+cards = Array[ExtResource("2_c")]([ExtResource("c_mata_air_tinta"), ExtResource("c_sumber_tinta"), ExtResource("c_aliran_tajam"), ExtResource("c_tukar_darah"), ExtResource("c_kurban_kartu"), ExtResource("c_tinta_balik"), ExtResource("c_simpanan_tinta")])
+unlocked_by_default = false
+price_pure_ink = 150

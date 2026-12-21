@@ -3,18 +3,19 @@ extends RefCounted
 ## Daftar status effect & teksnya. Angka efek ada di data/status_config.tres (StatusConfig).
 
 const BUFF_KEYS := ["piercing", "fortified", "counter", "new_ink"]
-const DEBUFF_KEYS := ["inked", "dried", "painted"]
+const DEBUFF_KEYS := ["inked", "dried", "vulnerable", "painted"]
 const STATUS_NAMES := {
 	"piercing": "Piercing", "fortified": "Fortified", "counter": "Counter", "new_ink": "New Ink",
-	"inked": "Inked", "dried": "Dried Ink", "painted": "Painted",
+	"inked": "Inked", "dried": "Dried Ink", "vulnerable": "Rentan", "painted": "Painted",
 }
 const STATUS_DESC := {
-	"piercing": "Serangan mengabaikan shield lawan. 1 stack terpakai tiap serangan.",
-	"fortified": "Selama punya shield, damage yang diterima berkurang 50%. 1 stack terpakai tiap kena pukulan.",
-	"counter": "Setelah giliran lawan, balas 25% damage yang diterima x jumlah stack. Semua stack terpakai.",
+	"piercing": "Tiap pukulan +1 damage per stack, dan 10% damage per stack menembus shield (maks 50%). Bertahan sampai battle selesai.",
+	"fortified": "Tiap pukulan yang diterima -1 damage per stack. Berkurang 1 tiap awal giliran.",
+	"counter": "Setelah giliran lawan, balas damage yang diterima + 2 per stack. Semua stack terpakai.",
 	"new_ink": "Heal 5 HP per stack di awal giliran berikutnya.",
-	"inked": "Damage yang diberikan -5% per stack.",
-	"dried": "Shield yang didapat -5% per stack.",
+	"inked": "Tiap pukulan yang diberikan -1 damage per stack. Berkurang 1 tiap akhir giliran.",
+	"dried": "Tiap dapat shield, shield -2 per stack. Berkurang 1 tiap akhir giliran.",
+	"vulnerable": "Tiap pukulan yang diterima +1 damage per stack. Berkurang 1 tiap akhir giliran. Bisa diledakkan kartu Ledakkan.",
 	"painted": "Giliran berikutnya dilewati.",
 }
 

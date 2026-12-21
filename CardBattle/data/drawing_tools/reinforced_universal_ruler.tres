@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/reinforced_universal_ruler.png" id="ic_1"]
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_e23jt"]
+
+[resource]
+script = ExtResource("1_e23jt")
+icon = ExtResource("ic_1")
+id = "reinforced_universal_ruler"
+display_name = "Reinforced Universal Ruler"
+description = "Efek kartu x3 untuk SEMUA pola. Peluang 80%."
+rarity = 3
+price = 300
+effect = 0
+shapes = PackedStringArray()
+boost_mult = 3
+boost_chance = 0.8
+min_selected_shapes = 3
+status_keys = PackedStringArray()
+is_evolved = true

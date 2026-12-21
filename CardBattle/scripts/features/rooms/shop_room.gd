@@ -3,8 +3,11 @@ extends RoomBase
 ## Shop room (GDD): 6 kartu + 3 drawing tool acak tiap masuk, harga & peluang muncul sesuai rarity.
 ## Bayar dengan Ink Droplet, tidak bisa menjual. Kartu masuk deck, tool masuk slot.
 ##
-## Node (nama unik): %GreetingLabel, %CardsGrid, %ToolsGrid, %DetailName, %DetailRarity,
-##   %DetailDesc, %DetailPrice, %BuyButton, %LeaveButton
+## Node (nama unik): %DescriptionLabel / %GreetingLabel, %ShopButton (buka buku toko), %SkipButton (NAH = pergi),
+##   %ShopPopup (buku toko, isi: %CardsGrid, %ToolsGrid, %DetailName, %DetailRarity, %DetailDesc,
+##   %DetailPrice, %BuyButton, %BackButton tutup buku). %LeaveButton lama tetap didukung.
+
+const SHOP_CARD_SCALE := 1.18  # ukuran kartu di buku toko
 
 const SOLD_COLOR := Color(0.4, 0.4, 0.4)
 
@@ -14,10 +17,30 @@ var items: Array = []           # Array[Dictionary] {"item": CardData/DrawingToo
 var _selected: Dictionary = {}
 
 
+func _music_key() -> String:
+	return "shop"
+
+
 func _room_ready() -> void:
 	if config == null:
 		config = ShopConfig.new()
 	_set_text("%GreetingLabel", config.greeting)
+	_set_text("%DescriptionLabel", config.greeting)
+	var popup := get_node_or_null("%ShopPopup") as CanvasItem
+	if popup != null:
+		popup.visible = false
+	var open_btn := get_node_or_null("%ShopButton") as BaseButton
+	if open_btn != null:
+		open_btn.pressed.connect(open_shop)
+	var back := get_node_or_null("%BackButton") as BaseButton
+	if back != null:
+		back.pressed.connect(close_shop)
+	var skip := get_node_or_null("%SkipButton") as BaseButton
+	if skip != null:
+		skip.pressed.connect(leave_room)
+	var cont := get_node_or_null("%ContinueButton") as CanvasItem
+	if cont != null:
+		cont.visible = false
 	var buy := get_node_or_null("%BuyButton") as BaseButton
 	if buy != null:
 		buy.pressed.connect(_on_buy)
@@ -27,6 +50,26 @@ func _room_ready() -> void:
 	roll_stock()
 	_build_items()
 	_show_detail({})
+
+
+func open_shop() -> void:
+	var popup := get_node_or_null("%ShopPopup") as CanvasItem
+	if popup == null:
+		return
+	popup.visible = true
+	GameAudio.sfx("page")
+	popup.modulate.a = 0.0
+	create_tween().tween_property(popup, "modulate:a", 1.0, 0.18)
+
+
+func close_shop() -> void:
+	var popup := get_node_or_null("%ShopPopup") as CanvasItem
+	if popup != null:
+		popup.visible = false
+	_set_text("%DescriptionLabel", config.greeting if _bought == 0 else "Terima kasih! Masih ada yang mau dibeli?")
+
+
+var _bought := 0
 
 
 ## Isi toko (dipakai juga oleh test).
@@ -59,9 +102,9 @@ func _build_items() -> void:
 		price.text = "%d Ink Droplet" % entry["price"]
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		price.add_theme_font_size_override("font_size", 16)
-		price.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
+		price.add_theme_color_override("font_color", Color(0.15, 0.35, 0.7))
 		if item is CardData:
-			var big := ModalPanel.make_big_card(item, 1.0)
+			var big := ModalPanel.make_big_card(item, SHOP_CARD_SCALE)
 			var ui: CardUI = big["card"]
 			ui.pressed.connect(_select.bind(entry))
 			slot.add_child(big["root"])
@@ -71,8 +114,8 @@ func _build_items() -> void:
 				cards_grid.add_child(slot)
 		else:
 			var tui := ToolCardUI.new()
-			tui.setup(item, "", RunState.inventory.stacks(item.id))
-			tui.custom_minimum_size = Vector2(200, 130)
+			tui.setup(item, "", RunState.inventory.stacks(item.id), false)
+			tui.custom_minimum_size = Vector2(185, 150)
 			tui.pressed.connect(_select.bind(entry))
 			slot.add_child(tui)
 			entry["ui"] = tui
@@ -151,6 +194,8 @@ func _on_buy() -> void:
 		elif r == RunInventory.ToolResult.MAXED or r == RunInventory.ToolResult.INVALID:
 			return
 	inv.spend_droplets(price)
+	_bought += 1
+	GameAudio.sfx("coin")
 	_selected["sold"] = true
 	var ui: Control = _selected["ui"]
 	if ui != null:

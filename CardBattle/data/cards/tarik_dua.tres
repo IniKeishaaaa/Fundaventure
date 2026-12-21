@@ -9,8 +9,8 @@ display_name = "Tarik Dua"
 ink_cost = 0
 type = 2
 rarity = 1
-description = "Tarik 2 kartu"
-detail = "Draw 2 cards from deck"
+description = "Ambil 2 kartu"
+detail = "Ambil 2 kartu dari deck."
 fx = {
 "draw": 2
 }

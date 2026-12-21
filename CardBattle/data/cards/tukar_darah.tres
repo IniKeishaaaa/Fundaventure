@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "tukar_darah"
+display_name = "Tukar Darah"
+ink_cost = 0
+type = 2
+rarity = 1
+description = "Bayar 6 HP\n+3 Ink\nAmbil 1 kartu"
+detail = "Kurangi 6 HP (tidak bisa membuatmu kalah), dapat 3 Ink point dan ambil 1 kartu."
+fx = {
+"draw": 1,
+"hp_cost": 6,
+"ink": 3
+}

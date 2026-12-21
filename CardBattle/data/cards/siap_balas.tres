@@ -7,8 +7,9 @@ script = ExtResource("1_n2co6")
 id = "siap_balas"
 display_name = "Siap Balas"
 type = 2
-description = "+1 Counter Atk"
-detail = "Gain 1 stack of Counter atk"
+description = "+5 Shield\n+2 Counter"
+detail = "+5 Shield dan 2 stack Counter (balas damage yang diterima + 2 per stack)."
 fx = {
-"counter": 1
+"counter": 2,
+"shield": 5
 }

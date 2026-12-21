@@ -74,20 +74,20 @@ expand_mode = 1
 
 [node name="TabInk" type="ReferenceRect" parent="Layout/BookIdle" unique_id=350000343]
 layout_mode = 0
-offset_left = 18.0
-offset_top = 119.0
+offset_left = -42.0
+offset_top = 101.0
 offset_right = 128.0
-offset_bottom = 175.0
+offset_bottom = 193.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
 [node name="TabDeck" type="ReferenceRect" parent="Layout/BookIdle" unique_id=832871567]
 layout_mode = 0
-offset_left = 37.0
-offset_top = 340.0
+offset_left = -23.0
+offset_top = 322.0
 offset_right = 147.0
-offset_bottom = 396.0
+offset_bottom = 414.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
@@ -95,9 +95,9 @@ border_width = 3.0
 [node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookIdle" unique_id=1456462192]
 layout_mode = 0
 offset_left = 1192.0
-offset_top = 112.0
-offset_right = 1302.0
-offset_bottom = 168.0
+offset_top = 94.0
+offset_right = 1362.0
+offset_bottom = 186.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
@@ -105,9 +105,9 @@ border_width = 3.0
 [node name="TabDiscard" type="ReferenceRect" parent="Layout/BookIdle" unique_id=1099766806]
 layout_mode = 0
 offset_left = 1206.0
-offset_top = 364.0
-offset_right = 1316.0
-offset_bottom = 420.0
+offset_top = 346.0
+offset_right = 1376.0
+offset_bottom = 438.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
@@ -157,20 +157,20 @@ border_width = 3.0
 
 [node name="TabInk" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=619628651]
 layout_mode = 0
-offset_left = -56.0
-offset_top = 93.0
+offset_left = -116.0
+offset_top = 75.0
 offset_right = 54.0
-offset_bottom = 149.0
+offset_bottom = 167.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
 [node name="TabDeck" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=1893410116]
 layout_mode = 0
-offset_left = -65.0
-offset_top = 432.0
+offset_left = -125.0
+offset_top = 414.0
 offset_right = 45.0
-offset_bottom = 488.0
+offset_bottom = 506.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
@@ -178,9 +178,9 @@ border_width = 3.0
 [node name="TabEndTurn" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=1735025349]
 layout_mode = 0
 offset_left = 972.0
-offset_top = 87.0
-offset_right = 1082.0
-offset_bottom = 143.0
+offset_top = 69.0
+offset_right = 1142.0
+offset_bottom = 161.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
@@ -188,18 +188,18 @@ border_width = 3.0
 [node name="TabDiscard" type="ReferenceRect" parent="Layout/BookDrawing" unique_id=383772640]
 layout_mode = 0
 offset_left = 979.0
-offset_top = 432.0
-offset_right = 1089.0
-offset_bottom = 488.0
+offset_top = 414.0
+offset_right = 1149.0
+offset_bottom = 506.0
 mouse_filter = 2
 border_color = Color(0.4, 0.9, 1, 1)
 border_width = 3.0
 
 [node name="Hand" type="ReferenceRect" parent="Layout" unique_id=1644344192]
 layout_mode = 0
-offset_left = 560.0
-offset_top = 790.0
-offset_right = 1360.0
+offset_left = 470.0
+offset_top = 760.0
+offset_right = 1450.0
 offset_bottom = 1050.0
 mouse_filter = 2
 border_color = Color(0.9, 0.5, 1, 1)
@@ -207,10 +207,10 @@ border_width = 3.0
 
 [node name="HandDrawing" type="ReferenceRect" parent="Layout" unique_id=433183256]
 layout_mode = 0
-offset_left = 560.0
+offset_left = 470.0
 offset_top = 990.0
-offset_right = 1360.0
-offset_bottom = 1250.0
+offset_right = 1450.0
+offset_bottom = 1280.0
 mouse_filter = 2
 border_color = Color(0.6, 0.35, 0.8, 1)
 border_width = 3.0

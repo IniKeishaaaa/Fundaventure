@@ -9,8 +9,8 @@ display_name = "Potong Biaya"
 ink_cost = 2
 type = 2
 rarity = 2
-description = "Pilih 1 kartu, cost jadi 0"
-detail = "Select one of your cards to turn its ink cost to 0"
+description = "1 kartu\njadi cost 0"
+detail = "Pilih 1 kartu di tangan, cost-nya jadi 0."
 fx = {
 "zero_cost_pick": true
 }

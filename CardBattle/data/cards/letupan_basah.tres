@@ -9,8 +9,8 @@ display_name = "Letupan Basah"
 ink_cost = 2
 type = 3
 rarity = 1
-description = "2 dmg per Inked di musuh"
-detail = "Dealt 2 dmg for every stack of Inked on enemy"
+description = "Serang 3 per\nInked musuh"
+detail = "Beri 3 damage per stack Inked di musuh itu."
 fx = {
-"dmg_per_inked": 2
+"dmg_per_inked": 3
 }

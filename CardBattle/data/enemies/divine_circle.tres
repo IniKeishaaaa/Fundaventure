@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_5rp0x"]
 [ext_resource type="Texture2D" path="res://assets/textures/enemies/divine_circle.png" id="4_ewt8s"]
 
+[ext_resource type="SpriteFrames" path="res://assets/animations/divine_circle/divine_circle_idle.tres" id="99_idle"]
 [sub_resource type="Resource" id="Resource_763rb"]
 script = ExtResource("1_u6mhk")
 display_name = "Sayap Ringan"
@@ -30,6 +31,7 @@ display_name = "Noda Tinta"
 kind = 2
 status = "inked"
 stacks = 1
+cooldown = 2
 
 [resource]
 script = ExtResource("3_5rp0x")
@@ -37,6 +39,7 @@ id = "divine_circle"
 display_name = "Divine Circle"
 description = "Lingkaran bersayap. Memulihkan diri dengan New Ink dan menodai Nira dengan Inked."
 sprite = ExtResource("4_ewt8s")
+idle_frames = ExtResource("99_idle")
 float_height = 45.0
 bob_amplitude = 8.0
 visual_size = Vector2(190, 190)

@@ -10,8 +10,8 @@ ink_cost = 2
 type = 1
 rarity = 2
 value = 24
-description = "24 shield, cost -1 per turn ditahan. Remained"
-detail = "Gain 24 shield. If kept in hand, ink cost -1 per turn. Remained"
+description = "+24 Shield\nCost -1 tiap turn"
+detail = "Dapat 24 shield. Kalau ditahan di tangan, cost -1 tiap turn. Remained."
 fx = {
 "held_cost": 1,
 "shield": 24

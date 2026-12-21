@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_j10ao"]
+
+[resource]
+script = ExtResource("1_j10ao")
+id = "tinta_cepat"
+display_name = "Tinta Cepat"
+ink_cost = 0
+type = 2
+rarity = 1
+description = "+1 Ink\nAmbil 1 kartu"
+detail = "Dapat 1 ink poin dan ambil 1 kartu."
+fx = {
+"draw": 1,
+"ink": 1
+}

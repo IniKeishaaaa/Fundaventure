@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_m41jb"]
+
+[resource]
+script = ExtResource("1_m41jb")
+id = "tameng_kilat"
+display_name = "Tameng Kilat"
+ink_cost = 0
+type = 1
+value = 5
+description = "+5 Shield\n+2 Fortified"
+detail = "+5 Shield dan 2 Fortified (tiap pukulan diterima -1 per stack)."
+fx = {
+"fortified": 2,
+"shield": 5
+}

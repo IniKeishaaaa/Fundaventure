@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/retak_lebar.tres" id="c_retak_lebar"]
+[ext_resource type="Resource" path="res://data/cards/sebaran_tinta.tres" id="c_sebaran_tinta"]
+[ext_resource type="Resource" path="res://data/cards/gelombang_kering.tres" id="c_gelombang_kering"]
+[ext_resource type="Resource" path="res://data/cards/ledakkan.tres" id="c_ledakkan"]
+[ext_resource type="Resource" path="res://data/cards/tirai_noda.tres" id="c_tirai_noda"]
+
+[resource]
+script = ExtResource("1_p")
+id = "debuff"
+display_name = "Debuff"
+description = "Inked, Dried Ink, Rentan. Tumpuk debuff di musuh, lalu ledakkan jadi damage."
+cards = Array[ExtResource("2_c")]([ExtResource("c_retak_lebar"), ExtResource("c_sebaran_tinta"), ExtResource("c_gelombang_kering"), ExtResource("c_ledakkan"), ExtResource("c_tirai_noda")])
+unlocked_by_default = true
+price_pure_ink = 0

@@ -52,12 +52,14 @@ static func roll_cards_any(count: int, weights: PackedInt32Array = PackedInt32Ar
 ## `count` drawing tool berbeda untuk ditawarkan.
 ## - Hanya tool yang cocok dengan pola gambar run ini (Compass hanya kalau lingkaran dipilih, dst).
 ## - Tool yang stack-nya sudah penuh / tidak bisa di-stack dan sudah dimiliki tidak ditawarkan.
-## - Versi evolve yang sudah terbuka (stack tool dasarnya penuh) PASTI ikut ditawarkan.
+## - Versi evolve punya peluang ikut ditawarkan selama tool dasarnya dimiliki:
+##   evolve_chance_per_stack (run_config.tres) x jumlah stack. 1 stack = 15%, 5 stack = 75%.
 static func roll_tools(count: int, inventory: RunInventory, shapes: Array) -> Array:
 	var offers: Array = []
-	for evo in inventory.evolve_ready():
-		if offers.size() < count:
-			offers.append(evo)
+	var per_stack := RunState.config().evolve_chance_per_stack
+	for c in inventory.evolve_candidates():
+		if offers.size() < count and randf() < minf(1.0, per_stack * int(c["stacks"])):
+			offers.append(c["tool"])
 	var pool: Array = []
 	for t in DrawingToolDB.lootable(shapes):
 		var r := inventory.check_tool(t.id)

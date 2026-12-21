@@ -1,0 +1,193 @@
+[gd_resource type="SpriteFrames" load_steps=28 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/animations/empowered_brawler/empowered_brawler_idle.png" id="1_s"]
+
+[sub_resource type="AtlasTexture" id="F_0"]
+atlas = ExtResource("1_s")
+region = Rect2(0, 0, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_1"]
+atlas = ExtResource("1_s")
+region = Rect2(295, 0, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_2"]
+atlas = ExtResource("1_s")
+region = Rect2(590, 0, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_3"]
+atlas = ExtResource("1_s")
+region = Rect2(885, 0, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_4"]
+atlas = ExtResource("1_s")
+region = Rect2(1180, 0, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_5"]
+atlas = ExtResource("1_s")
+region = Rect2(1475, 0, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_6"]
+atlas = ExtResource("1_s")
+region = Rect2(0, 302, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_7"]
+atlas = ExtResource("1_s")
+region = Rect2(295, 302, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_8"]
+atlas = ExtResource("1_s")
+region = Rect2(590, 302, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_9"]
+atlas = ExtResource("1_s")
+region = Rect2(885, 302, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_10"]
+atlas = ExtResource("1_s")
+region = Rect2(1180, 302, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_11"]
+atlas = ExtResource("1_s")
+region = Rect2(1475, 302, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_12"]
+atlas = ExtResource("1_s")
+region = Rect2(0, 604, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_13"]
+atlas = ExtResource("1_s")
+region = Rect2(295, 604, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_14"]
+atlas = ExtResource("1_s")
+region = Rect2(590, 604, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_15"]
+atlas = ExtResource("1_s")
+region = Rect2(885, 604, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_16"]
+atlas = ExtResource("1_s")
+region = Rect2(1180, 604, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_17"]
+atlas = ExtResource("1_s")
+region = Rect2(1475, 604, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_18"]
+atlas = ExtResource("1_s")
+region = Rect2(0, 906, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_19"]
+atlas = ExtResource("1_s")
+region = Rect2(295, 906, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_20"]
+atlas = ExtResource("1_s")
+region = Rect2(590, 906, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_21"]
+atlas = ExtResource("1_s")
+region = Rect2(885, 906, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_22"]
+atlas = ExtResource("1_s")
+region = Rect2(1180, 906, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_23"]
+atlas = ExtResource("1_s")
+region = Rect2(1475, 906, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_24"]
+atlas = ExtResource("1_s")
+region = Rect2(0, 1208, 293, 300)
+
+[sub_resource type="AtlasTexture" id="F_25"]
+atlas = ExtResource("1_s")
+region = Rect2(295, 1208, 293, 300)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("F_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_17")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_18")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_19")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_20")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_21")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_22")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_23")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_24")
+}, {
+"duration": 1.0,
+"texture": SubResource("F_25")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 12.05
+}]

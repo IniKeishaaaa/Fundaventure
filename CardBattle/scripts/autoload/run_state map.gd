@@ -115,15 +115,15 @@ func enter_node(id: int) -> bool:
 			push_warning("RunState: scene ruangan tipe %d belum ada (%s) - dilewati." % [room_type, path])
 			return false
 
-	get_tree().change_scene_to_file(path)
+	GameTransition.go(path)
 	return true
 
 ## Panggil dari scene ruangan kalau ruangan SELESAI (menang battle, selesai pilih event, dst).
 func return_to_map() -> void:
-	get_tree().change_scene_to_file(MAP_SCENE)
+	GameTransition.go(MAP_SCENE)
 
 ## Panggil kalau run berakhir (kalah, atau boss kalah). Peta direset; run berikutnya dapat peta baru.
 func end_run(next_scene_path: String = "") -> void:
 	new_run()
 	if next_scene_path != "" and ResourceLoader.exists(next_scene_path):
-		get_tree().change_scene_to_file(next_scene_path)
+		GameTransition.go(next_scene_path)

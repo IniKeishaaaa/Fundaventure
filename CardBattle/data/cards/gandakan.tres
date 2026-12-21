@@ -9,8 +9,8 @@ display_name = "Gandakan Buff"
 ink_cost = 3
 type = 2
 rarity = 3
-description = "Semua buff x2"
-detail = "Double all of your buffs"
+description = "Gandakan\nsemua buff"
+detail = "Semua stack buff-mu menjadi 2 kali lipat."
 fx = {
 "double_buffs": true
 }

@@ -20,11 +20,12 @@ enum Effect {
 	LOSE_DROPLETS,        # - `amount` Ink Droplet
 	HEAL_PERCENT,         # heal `amount` % Max HP
 	RANDOM_EVOLVED_TOOL,  # dapat 1 drawing tool evolve acak
+	LOSE_HP_PERCENT,      # kehilangan `amount` % Max HP (tidak sampai mati)
 }
 
 @export var effect: Effect = Effect.RANDOM_CARD
-## Teks tombol / baris hadiah. Kosong = teks otomatis
-@export var text: String = ""
+## Teks tombol / baris hadiah. Di event: teks cerita hasilnya. Kosong = teks otomatis
+@export_multiline var text: String = ""
 @export var amount: int = 1
 @export var choices: int = 3
 @export var picks: int = 1
@@ -36,8 +37,11 @@ enum Effect {
 
 
 func label() -> String:
-	if text != "":
-		return text
+	return text if text != "" else effect_label()
+
+
+## Teks efek otomatis (tanpa cerita), contoh "Dapat 100 Ink Droplet".
+func effect_label() -> String:
 	match effect:
 		Effect.RANDOM_CARD:
 			return "Dapat %d kartu acak" % amount
@@ -69,4 +73,6 @@ func label() -> String:
 			return "Pulihkan %d%% HP" % amount
 		Effect.RANDOM_EVOLVED_TOOL:
 			return "Dapat 1 drawing tool evolve acak"
+		Effect.LOSE_HP_PERCENT:
+			return "Kehilangan %d%% HP" % amount
 	return "?"

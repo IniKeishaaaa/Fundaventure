@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/benteng_bertingkat.tres" id="c_benteng_bertingkat"]
+[ext_resource type="Resource" path="res://data/cards/duri_siaga.tres" id="c_duri_siaga"]
+[ext_resource type="Resource" path="res://data/cards/hantaman_tameng.tres" id="c_hantaman_tameng"]
+[ext_resource type="Resource" path="res://data/cards/sayat_tameng.tres" id="c_sayat_tameng"]
+[ext_resource type="Resource" path="res://data/cards/tameng_darurat.tres" id="c_tameng_darurat"]
+
+[resource]
+script = ExtResource("1_p")
+id = "benteng"
+display_name = "Benteng"
+description = "Shield + Fortified + Counter. Tahan serangan, lalu pukul balik dengan damage dari Shield-mu."
+cards = Array[ExtResource("2_c")]([ExtResource("c_benteng_bertingkat"), ExtResource("c_duri_siaga"), ExtResource("c_hantaman_tameng"), ExtResource("c_sayat_tameng"), ExtResource("c_tameng_darurat")])
+unlocked_by_default = true
+price_pure_ink = 0

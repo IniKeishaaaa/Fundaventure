@@ -9,8 +9,8 @@ display_name = "Pena Dendam"
 ink_cost = 2
 rarity = 2
 value = 20
-description = "20 dmg, +5 per turn ditahan. Remained"
-detail = "Dealt 20 dmg to 1 enemy. If kept in hand, dmg +5 per turn. Remained"
+description = "Serang 20\n+5 tiap turn"
+detail = "Beri 20 damage. Kalau ditahan di tangan, damage +5 tiap turn. Remained."
 fx = {
 "dmg": 20,
 "held_dmg": 5

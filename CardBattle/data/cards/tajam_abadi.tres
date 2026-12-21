@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_udt2x"]
+
+[resource]
+script = ExtResource("1_udt2x")
+id = "tajam_abadi"
+display_name = "Tajam Abadi"
+ink_cost = 2
+type = 2
+rarity = 3
+description = "Pasif: +2 Piercing\ntiap turn"
+detail = "Fundalized. Tiap awal turn +2 Piercing sampai battle selesai."
+fx = {
+"passive": "piercing_each_turn",
+"passive_amount": 2
+}
+fundalized = true

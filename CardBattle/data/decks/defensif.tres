@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/tinta_mengalir.tres" id="c_tinta_mengalir"]
+[ext_resource type="Resource" path="res://data/cards/tinta_pulih.tres" id="c_tinta_pulih"]
+[ext_resource type="Resource" path="res://data/cards/napas_tinta.tres" id="c_napas_tinta"]
+[ext_resource type="Resource" path="res://data/cards/tinta_cepat.tres" id="c_tinta_cepat"]
+[ext_resource type="Resource" path="res://data/cards/korban_darah.tres" id="c_korban_darah"]
+
+[resource]
+script = ExtResource("1_p")
+id = "defensif"
+display_name = "Defensif"
+description = "New Ink + Ink point. Pulih tiap turn dan cari Ink tambahan supaya bisa spam kartu status."
+cards = Array[ExtResource("2_c")]([ExtResource("c_tinta_mengalir"), ExtResource("c_tinta_pulih"), ExtResource("c_napas_tinta"), ExtResource("c_tinta_cepat"), ExtResource("c_korban_darah")])
+unlocked_by_default = true
+price_pure_ink = 0

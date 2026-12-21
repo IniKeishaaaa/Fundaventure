@@ -8,8 +8,8 @@ id = "lapis_baja"
 display_name = "Lapis Baja"
 type = 1
 rarity = 1
-description = "2 shield per Fortified"
-detail = "Gain 2 shield for every Fortified Shield stack"
+description = "+4 Shield\nper Fortified"
+detail = "Dapat 4 shield per stack Fortified."
 fx = {
-"shield_per_fortified": 2
+"shield_per_fortified": 4
 }

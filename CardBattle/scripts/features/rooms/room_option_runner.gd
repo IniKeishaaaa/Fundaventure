@@ -84,6 +84,10 @@ static func apply(o: RoomOption, host: Control, bundle: Dictionary) -> void:
 			var lost := mini(o.amount, inv.droplets)
 			inv.add_droplets(-lost)
 			bundle["droplets"] = int(bundle["droplets"]) - lost
+		RoomOption.Effect.LOSE_HP_PERCENT:
+			var before := RunState.hp
+			RunState.hp = maxi(1, RunState.hp - roundi(RunState.max_hp * o.amount / 100.0))
+			(bundle["granted"] as Array).append("Kehilangan %d HP (%d/%d)" % [before - RunState.hp, RunState.hp, RunState.max_hp])
 		RoomOption.Effect.HEAL_PERCENT:
 			var healed := RunState.heal(roundi(RunState.max_hp * o.amount / 100.0))
 			(bundle["granted"] as Array).append("Pulih %d HP (%d/%d)" % [healed, RunState.hp, RunState.max_hp])

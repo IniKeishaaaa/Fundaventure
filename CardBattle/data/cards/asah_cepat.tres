@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_2rlyk"]
+
+[resource]
+script = ExtResource("1_2rlyk")
+id = "asah_cepat"
+display_name = "Asah Cepat"
+ink_cost = 0
+type = 2
+description = "+1 Piercing\nAmbil 1 kartu"
+detail = "Dapat 1 Piercing dan ambil 1 kartu."
+fx = {
+"draw": 1,
+"piercing": 1
+}

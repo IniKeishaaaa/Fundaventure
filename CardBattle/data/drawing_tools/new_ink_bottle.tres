@@ -1,14 +1,18 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/new_ink_bottle.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_ennao"]
 
 [resource]
 script = ExtResource("1_ennao")
+icon = ExtResource("ic_1")
 id = "new_ink_bottle"
 display_name = "New Ink Bottle"
-description = "+1 New Ink tiap awal turn per stack."
+description = "+1 New Ink tiap 2 turn per stack."
 price = 100
 effect = 2
 max_stack = 5
 value = 1
 shapes = PackedStringArray()
+status_keys = PackedStringArray()
+interval_turns = 2

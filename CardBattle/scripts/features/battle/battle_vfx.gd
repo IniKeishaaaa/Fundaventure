@@ -42,28 +42,32 @@ static func shield(parent: Control, global_center: Vector2) -> void:
 	_spawn(parent, global_center, Kind.SHIELD, SHIELD_TIME)
 
 
-# Angka melayang naik lalu memudar (misal damage "-6" atau block "+10")
-static func number(parent: Control, global_center: Vector2, text: String, font_size: int = 40) -> void:
+# Angka melayang naik lalu memudar (misal damage "-6" atau block "+10").
+# linger = lama angka diam sebelum memudar (detik). jitter = jarak acak dari titik tengah (px).
+static func number(parent: Control, global_center: Vector2, text: String, font_size: int = 40,
+		color: Color = PAPER, linger: float = 0.55, jitter: float = 14.0) -> Label:
 	var lbl := Label.new()
 	lbl.text = text
 	lbl.z_index = FX_Z + 1
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.add_theme_font_size_override("font_size", font_size)
-	lbl.add_theme_color_override("font_color", PAPER)
+	lbl.add_theme_color_override("font_color", color)
 	lbl.add_theme_color_override("font_outline_color", INK)
 	lbl.add_theme_constant_override("outline_size", 10)
 	parent.add_child(lbl)
 	lbl.reset_size()
 	lbl.pivot_offset = lbl.size / 2.0
-	var start := global_center - parent.global_position - lbl.size / 2.0 + Vector2(randf_range(-14.0, 14.0), -40.0)
+	var off := Vector2(randf_range(-jitter, jitter), -40.0)
+	var start := global_center - parent.global_position - lbl.size / 2.0 + off
 	lbl.position = start
 	lbl.scale = Vector2.ONE * 0.5
 	var tw := lbl.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(lbl, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(lbl, "position:y", start.y - 50.0, 0.8).set_ease(Tween.EASE_OUT)
-	tw.tween_property(lbl, "modulate:a", 0.0, 0.3).set_delay(0.55)
+	tw.tween_property(lbl, "position:y", start.y - 50.0, 0.8 + linger * 0.5).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.3).set_delay(linger)
 	tw.chain().tween_callback(lbl.queue_free)
+	return lbl
 
 
 # Target (karakter/musuh) berkedip putih lalu bergetar sedikit

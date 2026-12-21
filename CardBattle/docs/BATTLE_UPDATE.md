@@ -23,7 +23,7 @@ Inspector Godot tanpa menyentuh kode (lihat `docs/BALANCING.md`).
 | Undo | Bukan evolve. Tool Epic terpisah, peluang muncul kecil (bobot Epic 3%) |
 | Difficulty | Pola yang dicentang di menu = pola yang muncul di buku gambar. Tool bentuk lain (mis. Compass tanpa lingkaran) tidak muncul di reward |
 | Rarity | 4 tier: Common / Uncommon / Rare / Epic, bobot muncul 60/25/12/3, harga 100/175/200/300 |
-| Boss Voura | Sementara (menunggu diskusi tim). Lebih kuat, serangan bervariasi (multi-hit, serang + shield), shield tebal, spesial memakai semua buff/debuff, Painted peluang kecil + cooldown 4 turn, sesekali memanggil Brawler |
+| Boss Voura | 5 bagian dengan HP terpisah: tubuh + Sabit (serang), Perisai (shield semua), Buku (debuff), Kuas (buff + kroco). Damage ke tubuh -50% selama alat hidup, tubuh bisa memulihkan alat (peluang kecil). Detail di `docs/BALANCING.md` |
 
 ## Alur run sementara
 

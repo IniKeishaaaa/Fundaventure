@@ -8,8 +8,8 @@ id = "intip_jaga"
 display_name = "Intip Jaga"
 type = 2
 rarity = 1
-description = "Tarik 2, ada defensif = tarik 1 lagi"
-detail = "Draw 2 cards, if one of them is defensive, draw one more card"
+description = "Ambil 2 kartu\n(+1 jika Shield)"
+detail = "Ambil 2 kartu. Kalau salah satunya kartu Defensif, ambil 1 lagi."
 fx = {
 "draw": 2,
 "draw_bonus_type": "defensive"

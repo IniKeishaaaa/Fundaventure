@@ -4,3 +4,15 @@
 
 [resource]
 script = ExtResource("1_jmian")
+piercing_damage_per_stack = 1
+piercing_pierce_per_stack = 0.1
+piercing_pierce_max = 0.5
+fortified_reduce_per_stack = 1
+fortified_decay_per_turn = 1
+counter_percent = 1.0
+counter_flat_per_stack = 2
+new_ink_heal = 5
+inked_per_stack = 1
+dried_per_stack = 2
+vulnerable_per_stack = 1
+debuff_decay_per_turn = 1

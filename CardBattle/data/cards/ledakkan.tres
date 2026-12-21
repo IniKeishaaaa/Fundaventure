@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "ledakkan"
+display_name = "Ledakkan"
+ink_cost = 1
+type = 0
+rarity = 1
+description = "Ledakkan debuff\n3 / stack"
+detail = "Buang semua Inked, Dried Ink, dan Rentan di 1 musuh. Tiap stack = 3 damage (tembus shield)."
+fx = {
+"detonate": 3
+}

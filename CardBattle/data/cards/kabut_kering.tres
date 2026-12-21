@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "kabut_kering"
+display_name = "Kabut Kering"
+ink_cost = 2
+type = 3
+rarity = 1
+description = "Semua musuh\n+2 Inked\n+2 Dried"
+detail = "Beri 2 Inked dan 2 Dried Ink ke semua musuh."
+fx = {
+"all_enemies": true,
+"dried": 2,
+"inked": 2
+}

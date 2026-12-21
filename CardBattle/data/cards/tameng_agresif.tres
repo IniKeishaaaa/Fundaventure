@@ -8,8 +8,8 @@ id = "tameng_agresif"
 display_name = "Tameng Agresif"
 type = 1
 rarity = 1
-description = "4 shield tiap kartu ofensif di tangan"
-detail = "Gain 4 shield for every offensive card in hand"
+description = "+5 Shield per\nkartu Serang"
+detail = "Dapat 5 shield per kartu Ofensif di tanganmu."
 fx = {
-"shield_per_offensive_card": 4
+"shield_per_offensive_card": 5
 }

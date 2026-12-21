@@ -9,8 +9,8 @@ display_name = "Coret Brutal"
 ink_cost = 3
 rarity = 2
 value = 38
-description = "38 dmg. Buang 2 kartu, +2 dmg tiap kartu"
-detail = "Dealt 38 dmg to 1 enemy, discard 2 cards. Gain 2 dmg per discarded card"
+description = "Serang 38\nBuang 2 kartu"
+detail = "Beri 38 damage ke 1 musuh, lalu buang 2 kartu dari tangan. +2 damage per kartu yang dibuang."
 fx = {
 "discard": 2,
 "discard_bonus": 2,

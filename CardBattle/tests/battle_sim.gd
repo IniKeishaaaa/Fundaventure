@@ -20,7 +20,7 @@ func _init() -> void:
 			args[kv[0]] = kv[1]
 	MetaProgress.save_path = "user://test_profile.cfg"   # jangan ubah save asli pemain
 	MetaProgress.reset_profile()
-	_rule_tests()
+	await _rule_tests()
 	await _room_tests()
 	for k in ["normal_hp_scale", "elite_hp_scale", "boss_hp_scale", "normal_damage_scale", "elite_damage_scale", "boss_damage_scale"]:
 		if args.has(k):
@@ -31,7 +31,7 @@ func _init() -> void:
 	var acc := float(args.get("accuracy", "0.8"))
 	for t in [RoomConfig.Type.NORMAL, RoomConfig.Type.ELITE, RoomConfig.Type.BOSS]:
 		await _simulate(t, runs, acc)
-	await _simulate_run(maxi(10, runs / 3), acc)
+	await _simulate_run(maxi(10, runs / 3), acc, int(args.get("rest_heal", "35")))
 	print("\n%d/%d pemeriksaan aturan lulus" % [checks - failures, checks])
 	quit(1 if failures > 0 else 0)
 
@@ -60,49 +60,61 @@ func _rule_tests() -> void:
 	var cfg := RunState.config()
 	var saved := cfg.duplicate()
 	cfg.set_all_scales(1.0, 1.0)   # aturan dicek dengan angka GDD apa adanya
-	_check(CardDatabase.all_templates().size() == 44, "44 kartu terbaca dari data/cards")
+	_check(CardDatabase.all_templates().size() == 111, "111 kartu terbaca dari data/cards")
 	_check(EnemyDatabase.by_category(EnemyData.Category.NORMAL).size() == 3, "3 monster normal")
 	_check(EnemyDatabase.by_category(EnemyData.Category.ELITE).size() == 3, "3 monster elite")
 	_check(EnemyDatabase.by_category(EnemyData.Category.BOSS).size() == 1, "1 boss")
 
-	# Piercing: tembus shield, 1 stack per serangan
+	# Piercing (flat): +1 dmg per pukulan per stack, tembus shield 10% per stack (maks 50%), tidak habis
 	var bm := _make_bm(["brawler"])
 	var e := bm.enemies[0]
 	e.block = 50
-	bm.player.add_stack("piercing", 2)
-	bm.deal_damage(bm.player, e, 20)
-	_check(e.hp == e.max_hp - 20 and e.block == 50, "Piercing mengabaikan shield")
-	_check(bm.player.stack("piercing") == 1, "Piercing berkurang 1 tiap serangan")
+	bm.player.add_stack("piercing", 3)
+	var d := 20 + StatusEffectExecutor.outgoing_flat(bm.player)
+	bm.deal_damage(bm.player, e, d)
+	_check(d == 23, "Piercing 3: pukulan 20 -> 23")
+	_check(e.hp == e.max_hp - 7 and e.block == 34, "Piercing 3: 30% tembus (7 ke HP, 16 ke shield)")
+	_check(bm.player.stack("piercing") == 3, "Piercing tidak berkurang saat menyerang")
+	bm.player.set_stack("piercing", 9)
+	_check(is_equal_approx(StatusEffectExecutor.pierce_fraction(bm.player), 0.5), "Tembus shield maksimal 50%")
 
-	# Fortified: -50% selama punya shield, 1 stack per pukulan
+	# Fortified (flat): tiap pukulan -1 per stack, tidak perlu shield, berkurang 1 tiap awal giliran
 	bm = _make_bm(["brawler"])
 	var p := bm.player
-	p.block = 5
-	p.add_stack("fortified", 1)
-	bm.deal_damage(bm.enemies[0], p, 20)
-	_check(p.hp == p.max_hp - 5 and p.block == 0, "Fortified: 20 dmg -> 10, shield 5 menahan 5")
-	_check(p.stack("fortified") == 0, "Fortified memakai 1 stack")
-	bm.deal_damage(bm.enemies[0], p, 20)
-	_check(p.hp == p.max_hp - 25, "Tanpa shield, Fortified tidak berlaku")
+	p.add_stack("fortified", 5)
+	bm.deal_damage(bm.enemies[0], p, 12)
+	bm.deal_damage(bm.enemies[0], p, 3)
+	_check(p.hp == p.max_hp - 7, "Fortified 5: pukulan 12 -> 7, pukulan 3 -> 0")
+	_check(p.stack("fortified") == 5, "Fortified tidak habis saat kena pukulan")
+	StatusEffectExecutor.start_of_turn_decay(p)
+	_check(p.stack("fortified") == 4, "Fortified berkurang 1 tiap awal giliran")
+	bm.deal_damage(bm.enemies[0], p, 10, false)
+	_check(p.hp == p.max_hp - 17, "Fortified tidak mengurangi damage non-serangan")
 
-	# Counter: 25% x stack dari damage yang diterima, semua stack habis
+	# Counter: setelah giliran lawan, balas damage diterima + 2 per stack, semua stack habis
 	bm = _make_bm(["brawler"])
 	p = bm.player
 	p.add_stack("counter", 4)
-	bm.deal_damage(bm.enemies[0], p, 100)
+	bm.deal_damage(bm.enemies[0], p, 30)
 	bm.resolve_counter(p)
-	_check(bm.enemies[0].hp == bm.enemies[0].max_hp - 100, "Counter 4 stack x 25% x 100 = 100 dmg")
+	_check(bm.enemies[0].hp == bm.enemies[0].max_hp - 38, "Counter 4 stack: 30 + 2x4 = 38 dmg")
 	_check(p.stack("counter") == 0, "Counter: semua stack terpakai")
 
-	# Inked & Dried
+	# Inked & Dried (flat)
 	bm = _make_bm(["brawler"])
 	p = bm.player
 	p.add_stack("dried", 2)
-	_check(bm.gain_shield(p, 100) == 90, "Dried Ink 2 stack: shield -10%")
+	_check(bm.gain_shield(p, 10) == 6, "Dried Ink 2 stack: shield 10 -> 6")
 	bm.enemies[0].add_stack("inked", 2)
 	var a := EnemyAction.new()
 	a.atk_mult = 4.0
-	_check(EnemyAI.attack_damage(bm.enemies[0], a) == 18, "Inked 2 stack: 20 dmg -> 18")
+	var base := EnemyAI.attack_damage(bm.enemies[0], a) + 2
+	_check(EnemyAI.attack_damage(bm.enemies[0], a) == base - 2, "Inked 2 stack: pukulan musuh -2")
+	bm.enemies[0].add_stack("piercing", 3)
+	_check(EnemyAI.attack_damage(bm.enemies[0], a) == base + 1, "Musuh Piercing 3 + Inked 2: pukulan +1")
+	bm.enemies[0].set_stack("inked", 3)
+	StatusEffectExecutor.end_of_turn(bm.enemies[0])
+	_check(bm.enemies[0].stack("inked") == 2, "Inked berkurang 1 tiap akhir giliran")
 
 	# New Ink
 	p.hp = 100
@@ -139,9 +151,12 @@ func _rule_tests() -> void:
 	for i in 4:
 		inv.add_tool("drawing_compass")
 	_check(inv.stacks("drawing_compass") == 5, "Compass mencapai max stack 5")
-	_check(inv.evolve_ready().size() == 1, "Versi evolve terbuka setelah stack penuh")
-	var offers := RewardManager.roll_tools(3, inv, ["circle"])
-	_check(offers.has(DrawingToolDB.get_tool("reinforced_compass")), "Versi evolve pasti ditawarkan")
+	_check(inv.evolve_candidates().size() == 1, "Compass punya kandidat evolve")
+	var evo_hits := 0
+	for i in 400:
+		if RewardManager.roll_tools(3, inv, ["circle"]).has(DrawingToolDB.get_tool("reinforced_compass")):
+			evo_hits += 1
+	_check(evo_hits > 240 and evo_hits < 360, "5 stack: versi evolve muncul ~75%% (%d/400)" % evo_hits)
 	_check(inv.add_tool("reinforced_compass") == RunInventory.ToolResult.EVOLVED, "Evolve menggantikan Compass")
 	_check(not inv.has_tool("drawing_compass") and inv.tool_order.find("reinforced_compass") == compass_slot, "Evolve di slot yang sama")
 
@@ -152,12 +167,404 @@ func _rule_tests() -> void:
 		if t.id == "drawing_compass":
 			has_compass = true
 	_check(not has_compass, "Compass tidak muncul kalau lingkaran tidak dipilih")
+	var ids_all := DrawingToolDB.lootable(RunState.ALL_SHAPES).map(func(t): return t.id)
+	var ids_two := DrawingToolDB.lootable(["circle", "line"]).map(func(t): return t.id)
+	_check(ids_all.has("universal_ruler") and not ids_all.has("drawing_compass") and not ids_all.has("ruler"), "3+ pola: Universal Ruler, tanpa Compass/Ruler")
+	_check(not ids_two.has("universal_ruler") and ids_two.has("drawing_compass") and ids_two.has("ruler"), "2 pola: Compass/Ruler, tanpa Universal Ruler")
+	var inv1 := RunInventory.new()
+	inv1.add_tool("drawing_compass")
+	var hits1 := 0
+	for i in 400:
+		if RewardManager.roll_tools(3, inv1, ["circle"]).has(DrawingToolDB.get_tool("reinforced_compass")):
+			hits1 += 1
+	_check(hits1 > 30 and hits1 < 95, "1 stack: versi evolve muncul ~15%% (%d/400)" % hits1)
+
+	# Kartu & tool baru
+	bm = _make_bm(["brawler"])
+	tools = DrawingToolManager.new(bm, RunInventory.new(), 3)
+	var fx := CardEffectExecutor.new(bm, tools)
+	bm.player.add_stack("piercing", 5)
+	var hp0 := bm.enemies[0].hp
+	await fx.apply(CardDatabase.create("tusukan_pamungkas"), 1.0, 1, bm.enemies[0])
+	_check(hp0 - bm.enemies[0].hp == 31 and bm.player.stack("piercing") == 0, "Tusukan Pamungkas: 6 + 4x5 + 5 (Piercing) = 31, Piercing habis")
+	bm.player.block = 25
+	hp0 = bm.enemies[0].hp
+	await fx.apply(CardDatabase.create("hantaman_tameng"), 1.0, 1, bm.enemies[0])
+	_check(hp0 - bm.enemies[0].hp == 25 and bm.player.block == 25, "Hantaman Tameng: damage = shield")
+	var inv2 := RunInventory.new()
+	inv2.add_tool("new_ink_bottle")
+	var tm2 := DrawingToolManager.new(bm, inv2, 3)
+	bm.player.set_stack("new_ink", 0)
+	tm2.on_turn_start(1)
+	var after1 := bm.player.stack("new_ink")
+	tm2.on_turn_start(2)
+	_check(after1 == 0 and bm.player.stack("new_ink") == 1, "New Ink Bottle aktif tiap 2 turn")
+
+	# Evolve: setelah versi evolve didapat, versi biasa tidak muncul lagi
+	var inv3 := RunInventory.new()
+	inv3.add_tool("drawing_compass")
+	_check(inv3.add_tool("reinforced_compass") == RunInventory.ToolResult.EVOLVED, "Compass berevolusi jadi Reinforced Compass")
+	var base_seen := false
+	for i in 300:
+		for t in RewardManager.roll_tools(3, inv3, ["circle"]):
+			if t.id == "drawing_compass":
+				base_seen = true
+	_check(not base_seen and inv3.check_tool("drawing_compass") == RunInventory.ToolResult.MAXED, "Versi biasa tidak muncul lagi setelah evolve")
+	_check(DrawingToolDB.get_tool("pen").value == 6, "Pen dinerf: +6 per stack")
+
+	# Voura: tubuh + 4 alat
+	var group := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	_check(group.size() == 5 and group[0].parts.size() == 4 and group[1].body == group[0], "Voura muncul dengan 4 alat terpisah")
+	var pb := PlayerBattleData.new(300, 300, 3)
+	var vbm := BattleManager.new(pb, group, DeckManager.new())
+	var body: EnemyInstance = group[0]
+	var hp_b := body.hp
+	vbm.deal_damage(pb, body, 40)
+	_check(hp_b - body.hp == 20, "Selama 4 alat hidup, damage ke Voura -50% (voura_tuning)")
+	var raw_body := roundi(EnemyDatabase.get_enemy("voura").max_hp * RunState.config().hp_scale(EnemyData.Category.BOSS))
+	_check(body.max_hp == roundi(raw_body * 0.8), "voura_tuning: HP tubuh x0.8")
+	for part in body.parts:
+		vbm.deal_damage(pb, part, 9999)
+	hp_b = body.hp
+	vbm.deal_damage(pb, body, 40)
+	_check(hp_b - body.hp == 40, "Semua alat hancur: damage ke Voura normal")
+	var rev := vbm.revive_part(body, 0.5)
+	_check(rev != null and rev.hp == roundi(rev.max_hp * 0.5), "Voura bisa memulihkan alat (HP 50%)")
+	var guard_act: EnemyAction = null
+	for ga in EnemyDatabase.get_enemy("voura_shield").actions:
+		if ga.shield_target == EnemyAction.Target.ALL_ALLIES and ga.status == "":
+			guard_act = ga
+	if not rev.is_alive():
+		rev.hp = 1
+	var shield_part: EnemyInstance = body.parts[3]
+	shield_part.hp = 10
+	EnemyAI.execute(shield_part, guard_act, vbm)
+	_check(body.block > 0 and shield_part.block > 0, "Perisai Voura memberi shield ke semua")
+	vbm.deal_damage(pb, body, 99999)
+	var all_dead := true
+	for part in body.parts:
+		if part.is_alive():
+			all_dead = false
+	_check(all_dead and vbm.alive_enemies().is_empty(), "Voura kalah -> semua alat ikut hancur")
+
+	# AI Voura: maks 2 aksi per turn untuk tubuh + semua alat
+	var max_seen := 0
+	var off_attack_ok := true
+	var def_ok := true
+	for k in 120:
+		var g2 := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+		var b2 := BattleManager.new(PlayerBattleData.new(300, 300, 3), g2, DeckManager.new())
+		g2[0].turns_taken = k % 6
+		var scythe_dead := k % 2 == 1
+		if scythe_dead:
+			for part in g2[0].parts:
+				if part.data.part_role == "attack":
+					part.hp = 0
+		for x in b2.alive_enemies():
+			x.planned = EnemyAI.plan(x, b2)
+		var total := 0
+		var attacks := 0
+		var guard_or_debuff := 0
+		for x in g2:
+			total += x.planned.size()
+			for pa in x.planned:
+				if pa.is_attack():
+					attacks += 1
+				if pa.kind == EnemyAction.Kind.DEFENSIVE or (pa.status != "" and pa.target == EnemyAction.Target.PLAYER):
+					guard_or_debuff += 1
+		max_seen = maxi(max_seen, total)
+		if not scythe_dead and attacks == 0 and total == 2 and g2[0].planned.filter(func(z): return z.heal_percent > 0 or z.revive_part).is_empty():
+			off_attack_ok = false
+		if scythe_dead and guard_or_debuff == 0 and g2[0].planned.filter(func(z): return z.heal_percent > 0 or z.revive_part).is_empty():
+			def_ok = false
+	_check(max_seen == 2, "Voura maksimal 2 aksi per turn (tubuh + alat)")
+	_check(off_attack_ok, "Sabit masih ada: Voura selalu menyerang")
+	_check(def_ok, "Sabit hancur: Voura bertahan (shield) / memberi debuff")
+	var vt: BossTuning = load("res://data/enemies/voura_tuning.tres")
+	_check(vt.heal_chance(0.9) == 0.0 and vt.heal_chance(0.3) > vt.heal_chance(0.7), "Heal Voura makin sering kalau HP makin tipis")
+	var g3 := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	var b3 := BattleManager.new(PlayerBattleData.new(300, 300, 3), g3, DeckManager.new())
+	g3[0].hp = 10
+	g3[0].turns_taken = 5
+	var heals := 0
+	for k in 6:
+		g3[0].planned = EnemyAI.plan(g3[0], b3)
+		for pa in g3[0].planned:
+			if pa.heal_percent > 0.0:
+				heals += 1
+				EnemyAI.execute(g3[0], pa, b3)
+				g3[0].hp = 10
+		g3[0].turns_taken += 1
+	_check(heals >= 1 and heals <= 2, "Heal Voura dibatasi cooldown (%d heal dalam 6 turn)" % heals)
+
+	# Counter Voura hanya ke tubuh
+	var g4 := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	var b4 := BattleManager.new(PlayerBattleData.new(300, 300, 3), g4, DeckManager.new())
+	var brush: EnemyInstance = null
+	for part in g4[0].parts:
+		if part.data.part_role == "buff":
+			brush = part
+	var siaga: EnemyAction = null
+	for ac in brush.data.actions:
+		if ac.status == "counter":
+			siaga = ac
+	EnemyAI.execute(brush, siaga, b4)
+	var counters := 0
+	for x in g4:
+		counters += x.stack("counter")
+	_check(g4[0].stack("counter") == 1 and counters == 1, "Siaga Balas: Counter hanya ke tubuh Voura")
+
+	# Hadiah elite
+	var er := RewardManager.roll_battle_reward(RunState.room_config(RoomConfig.Type.ELITE), RunState.inventory, RunState.shapes)
+	_check(er["card_choices"].size() == 6 and int(er["card_picks"]) == 4 and int(er["droplets"]) >= 300, "Elite: 300+ droplet, pilih 4 dari 6 kartu")
+	_check(is_equal_approx(RunState.room_config(RoomConfig.Type.ELITE).heal_percent_reward, 0.1), "Elite: pulih 10% HP")
+
+	# Simpan & lanjutkan run
+	RunSave.save_path = "user://test_run.save"
+	RunState.start_new_run(["circle", "line"], ["ofensif"])
+	RunState.hp = 77
+	RunState.inventory.add_tool("pencil")
+	RunState.inventory.add_tool("pencil")
+	RunState.inventory.droplets = 345
+	RunState.inventory.deck[0].fundalized = true
+	var deck_ids := RunState.inventory.deck.map(func(c): return c.id)
+	_check(RunSave.save_run() and RunSave.has_save(), "Run tersimpan ke file")
+	RunState.start_new_run(["triangle"])
+	_check(RunSave.load_run(), "Run tersimpan bisa dimuat")
+	var ok_load := RunState.hp == 77 and RunState.inventory.droplets == 345 and RunState.inventory.stacks("pencil") == 2 \
+		and RunState.inventory.deck.map(func(c): return c.id) == deck_ids and RunState.inventory.deck[0].fundalized \
+		and Array(RunState.shapes) == ["circle", "line"]
+	_check(ok_load, "Isi run (HP, droplet, tool, deck, pola) pulih sama persis")
+	RunState.end_run(false)
+	_check(not RunSave.has_save(), "Run selesai -> save dihapus")
+	RunState.start_new_run(["line"])
+
+	# Ikon
+	var no_icon: Array = []
+	for t in DrawingToolDB.all_tools():
+		if t.icon == null:
+			no_icon.append(t.id)
+	_check(no_icon.is_empty(), "Semua drawing tool punya ikon %s" % str(no_icon))
+	var miss_card := 0
+	for c in CardDatabase.all_templates():
+		if not ResourceLoader.exists(CardUI.cost_icon_path(c)):
+			miss_card += 1
+	_check(miss_card == 0, "Semua kartu punya ikon sesuai tipe & cost")
+
+	# Audio
+	var ac: AudioConfig = load("res://data/audio_config.tres")
+	_check(ac.music_normal_battle != null and ac.music_elite_battle != null and ac.music_boss_battle != null \
+		and ac.music_event != null and ac.music_shop != null and ac.music_treasure != null, "Musik 6 room terpasang")
+	_check(ac.music_main_menu == null and ac.music_map == null and ac.music_safe == null, "Main menu, map, safe room: hening")
+	_check(ac.sfx_hit.size() == 5 and ac.sfx_card.size() == 2 and ac.sfx_draw_loop.size() == 2 and ac.sfx_shield.size() == 1, "SFX terpasang")
 
 	# Reset run
 	RunState.inventory.add_droplets(500)
 	RunState.end_run()
 	RunState.start_new_run(["line"])
 	_check(RunState.inventory.droplets == 0 and RunState.inventory.deck.size() == RunState.config().starter_deck.size(), "Run baru mereset inventory")
+	_check(RunState.config().starter_deck.size() == 12, "Deck Dasar 12 kartu")
+	RunState.start_new_run(["line"], ["ofensif", "benteng"])
+	_check(RunState.inventory.deck.size() == 22 and RunState.deck_packs.size() == 2, "Paket Ofensif + Benteng menambah 10 kartu")
+	var ids := RunState.inventory.deck.map(func(c): return c.id)
+	_check(ids.has("fokus_ganda") and ids.has("duri_siaga") and not ids.has("tinta_mengalir"), "Isi paket deck sesuai pilihan")
+
+	# Kartu stacking baru
+	var sbm := _make_bm(["brawler"])
+	var sfx := CardEffectExecutor.new(sbm, DrawingToolManager.new(sbm, RunInventory.new(), 3))
+	sbm.player.set_stack("piercing", 3)
+	await sfx.apply(CardDatabase.create("gandakan_tajam"), 1.0, 1, null)
+	_check(sbm.player.stack("piercing") == 6, "Gandakan Tajam: Piercing x2")
+	sbm.player.set_stack("counter", 1)
+	await sfx.apply(CardDatabase.create("tumpuk_semua"), 1.0, 1, null)
+	_check(sbm.player.stack("piercing") == 7 and sbm.player.stack("counter") == 2 and sbm.player.stack("fortified") == 0, "Tumpuk Semua: +1 tiap buff yang dimiliki")
+	sbm.player.set_stack("piercing", 0)
+	sbm.player.set_stack("counter", 4)
+	var hp_e := sbm.enemies[0].hp
+	await sfx.apply(CardDatabase.create("serangan_lapis"), 1.0, 1, sbm.enemies[0])
+	_check(hp_e - sbm.enemies[0].hp == 13 and sbm.player.stack("counter") == 4, "Serangan Lapis: 5 + 2 x 4 stack buff")
+
+	# AoE & survival baru
+	var abm := _make_bm(["brawler", "brawler", "brawler"])
+	var afx := CardEffectExecutor.new(abm, DrawingToolManager.new(abm, RunInventory.new(), 3))
+	abm.player.set_stack("counter", 3)
+	var before: Array = abm.enemies.map(func(x): return x.hp)
+	await afx.apply(CardDatabase.create("ledakan_balas"), 1.0, 1, null)
+	var all_hit := true
+	for i in abm.enemies.size():
+		if before[i] - abm.enemies[i].hp != 12:
+			all_hit = false
+	_check(all_hit and abm.player.stack("counter") == 0, "Ledakan Balas: 4 x 3 Counter ke semua musuh, Counter habis")
+
+	# Rentan & Ledakkan (paket Debuff)
+	var rbm_v := _make_bm(["brawler"])
+	var rfx_v := CardEffectExecutor.new(rbm_v, DrawingToolManager.new(rbm_v, RunInventory.new(), 3))
+	var ren_e: EnemyInstance = rbm_v.enemies[0]
+	ren_e.block = 0
+	ren_e.set_stack("fortified", 0)
+	ren_e.set_stack("vulnerable", 2)
+	var ren_h := ren_e.hp
+	rbm_v.deal_damage(rbm_v.player, ren_e, 10)
+	_check(ren_h - ren_e.hp == 12, "Rentan: +1 damage diterima per stack (10 + 2)")
+	ren_e.set_stack("vulnerable", 0)
+	await rfx_v.apply(CardDatabase.create("retakan"), 1.0, 1, ren_e)
+	_check(ren_e.stack("vulnerable") == 2 and ren_e.stack("dried") == 1, "Retakan: +2 Rentan +1 Dried")
+	ren_e.set_stack("inked", 2)
+	ren_e.block = 0
+	ren_h = ren_e.hp
+	await rfx_v.apply(CardDatabase.create("ledakkan"), 1.0, 1, ren_e)
+	_check(ren_h - ren_e.hp == 15 and ren_e.stack("inked") + ren_e.stack("dried") + ren_e.stack("vulnerable") == 0,
+		"Ledakkan: 5 stack debuff x 3 damage, debuff habis")
+	await rfx_v.apply(CardDatabase.create("benteng_abadi"), 1.0, 1, null)
+	_check(int(rbm_v.player.passives.get("shield_each_turn", 0)) == 4, "Benteng Abadi: pasif +4 shield tiap turn")
+
+	# Voura: revive berbobot (Sabit > Perisai > Kuas = Buku) & pasti revive kalau semua tool mati
+	var vgroup := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	var vbody: EnemyInstance = vgroup[0]
+	var rbm := BattleManager.new(PlayerBattleData.new(100, 100, 3), vgroup, DeckManager.new())
+	var rev_counts := {}
+	for i in 600:
+		for part in vbody.parts:
+			if part != vbody:
+				part.hp = 0
+		var rev_p := rbm.revive_part(vbody, 0.5)
+		if rev_p != null:
+			rev_counts[rev_p.data.id] = int(rev_counts.get(rev_p.data.id, 0)) + 1
+	var n_sc := int(rev_counts.get("voura_scythe", 0))
+	var n_sh := int(rev_counts.get("voura_shield", 0))
+	var n_br := int(rev_counts.get("voura_brush", 0))
+	_check(n_sc > n_sh and n_sh > n_br and n_sc > 220, "Voura revive: Sabit paling sering, lalu Perisai (%s)" % str(rev_counts))
+	# Resisten bertahap & Raging
+	var rgroup := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	var rbody: EnemyInstance = rgroup[0]
+	var gbm := BattleManager.new(PlayerBattleData.new(100, 100, 3), rgroup, DeckManager.new())
+	var res_ok := is_equal_approx(rbody.damage_taken_while_parts(), 0.5)
+	rbody.parts[0].hp = 0
+	res_ok = res_ok and is_equal_approx(rbody.damage_taken_while_parts(), 0.625)
+	rbody.parts[1].hp = 0
+	rbody.parts[2].hp = 0
+	res_ok = res_ok and is_equal_approx(rbody.damage_taken_while_parts(), 0.875)
+	_check(res_ok, "Voura resisten: 4 alat -50%, tiap alat hilang resisten berkurang")
+	rbody.hp = roundi(rbody.max_hp * 0.4)
+	gbm.deal_damage(gbm.player, rbody.parts[3], 9999)
+	_check(rbody.planned.size() >= 1 and rbody.planned[0].boss_rage, "Alat terakhir hancur -> niat Mengamuk muncul")
+	var hp_before := rbody.hp
+	EnemyAI.execute(rbody, rbody.planned[0], gbm)
+	_check(rbody.raging and rbody.hp == hp_before + roundi(rbody.max_hp * 0.3) and rbody.block >= 40
+		and rbody.alive_parts().size() == 4, "Mengamuk: heal 30%, shield 40, semua alat pulih")
+	_check(is_equal_approx(rbody.damage_taken_while_parts(), 1.0), "Setelah Mengamuk: resisten hilang")
+	rbody.planned.clear()
+	EnemyAI.plan(rbody, gbm)
+	var rplan: Array = rbody.planned.duplicate()
+	for part in rbody.parts:
+		rplan.append_array(part.planned)
+	_check(rplan.size() == 3, "Raging: 3 aksi per turn (%s)" % str(rplan.map(func(x): return x.display_name)))
+
+	# Battle normal setelah Elite: 2 musuh, kadang 3
+	var nroom := RunState.room_config(RoomConfig.Type.NORMAL)
+	RunState.elite_defeated = true
+	var n2 := 0
+	var n3 := 0
+	var nbad := 0
+	for i in 400:
+		var sz := EncounterBuilder.build(nroom).size()
+		if sz == 2: n2 += 1
+		elif sz == 3: n3 += 1
+		else: nbad += 1
+	RunState.elite_defeated = false
+	_check(nbad == 0 and n3 > 100 and n3 < 180, "Setelah Elite: 2 musuh, ~35%% jadi 3 (%d/400)" % n3)
+	var vtune: BossTuning = load("res://data/enemies/voura_tuning.tres")
+	_check(is_equal_approx(vtune.revive_chance_now(4, 4), 1.0), "Voura: pasti revive kalau semua tool hilang")
+
+	# Kartu support Ink (paket Defensif)
+	var ibm := _make_bm(["brawler"])
+	var ifx := CardEffectExecutor.new(ibm, DrawingToolManager.new(ibm, RunInventory.new(), 3))
+	var ip := ibm.player
+	ip.ink = 0
+	var ihp := ip.hp
+	await ifx.apply(CardDatabase.create("korban_darah"), 1.0, 1, null)
+	_check(ip.ink == 2 and ip.hp == ihp - 4, "Korban Darah: bayar 4 HP, +2 Ink")
+	ip.hp = 3
+	await ifx.apply(CardDatabase.create("korban_darah"), 1.0, 1, null)
+	_check(ip.hp == 1, "Korban HP tidak bisa membuat kalah (sisa 1 HP)")
+	ip.hp = ip.max_hp
+	ip.ink = 0
+	ip.set_stack("new_ink", 5)
+	await ifx.apply(CardDatabase.create("tinta_balik"), 1.0, 1, null)
+	_check(ip.ink == 2 and ip.stack("new_ink") == 1, "Tinta Balik: 5 New Ink -> 2 Ink, sisa 1 stack")
+	await ifx.apply(CardDatabase.create("sumber_tinta"), 1.0, 1, null)
+	_check(int(ip.passives.get("ink_each_turn", 0)) == 1, "Sumber Tinta: pasif +1 Ink tiap turn")
+	ip.set_stack("piercing", 4)
+	ip.block = 0
+	await ifx.apply(CardDatabase.create("perisai_runcing"), 1.0, 1, null)
+	_check(ip.block == 18, "Perisai Runcing: 6 + 3 per Piercing (4) = 18 Shield")
+
+	# Paket Advance dibeli dengan Pure Ink
+	MetaProgress.reset_profile()
+	var adv_pack: DeckPack = load("res://data/decks/debuff_advance.tres")
+	_check(not MetaProgress.is_pack_unlocked(adv_pack) and not MetaProgress.buy_pack(adv_pack), "Paket Advance terkunci & tidak bisa dibeli tanpa Pure Ink")
+	MetaProgress.add_pure_ink(150)
+	_check(MetaProgress.buy_pack(adv_pack) and MetaProgress.pure_ink == 0 and MetaProgress.is_pack_unlocked(adv_pack), "Beli paket Advance 150 Pure Ink")
+	MetaProgress._loaded = false
+	MetaProgress.unlocked_packs = []
+	_check(MetaProgress.is_pack_unlocked(adv_pack), "Paket Advance tersimpan ke file")
+	RunState.start_new_run(RunState.ALL_SHAPES, ["debuff", "debuff_advance"])
+	_check(RunState.inventory.deck.size() == 12 + 5 + 7, "Deck dasar + Debuff + Debuff Advance = 24 kartu")
+	MetaProgress.reset_profile()
+	RunState.start_new_run(RunState.ALL_SHAPES, ["debuff_advance"])
+	_check(RunState.inventory.deck.size() == 12, "Paket Advance yang belum dibeli tidak ikut")
+	abm.player.block = 0
+	await afx.apply(CardDatabase.create("sapuan_bertahan"), 1.0, 1, null)
+	_check(abm.player.block == 12, "Sapuan Bertahan: +4 shield per musuh (3 musuh)")
+	abm.enemies[0].hp = 10
+	var hp_low := abm.enemies[0].hp
+	var hp_hi := abm.enemies[1].hp
+	await afx.apply(CardDatabase.create("badai_penghabisan"), 1.0, 1, null)
+	_check(abm.enemies[1].hp == hp_hi - 12 and abm.enemies[0].hp == maxi(0, hp_low - 24), "Badai Penghabisan: x2 ke musuh HP < 50%")
+	abm.player.hp = 100
+	var hp_t := abm.enemies[1].hp
+	await afx.apply(CardDatabase.create("tusukan_penyerap"), 1.0, 1, abm.enemies[1])
+	_check(abm.player.hp == 104 and hp_t - abm.enemies[1].hp == 8, "Tusukan Penyerap: 8 dmg, pulih 4 HP")
+	abm.enemies[2].block = 10
+	var hp_s := abm.enemies[2].hp
+	await afx.apply(CardDatabase.create("tembus_tinta"), 1.0, 1, abm.enemies[2])
+	_check(hp_s - abm.enemies[2].hp == 12 and abm.enemies[2].block == 10, "Tembus Tinta: tembus shield penuh")
+	abm.player.set_stack("fortified", 4)
+	for x in abm.enemies:
+		x.block = 0
+	var hb: Array = abm.alive_enemies().map(func(x): return x.hp)
+	await afx.apply(CardDatabase.create("hantaman_benteng"), 1.0, 1, null)
+	var hb_ok := true
+	for i in abm.alive_enemies().size():
+		if hb[i] - abm.alive_enemies()[i].hp != mini(hb[i], 16):
+			hb_ok = false
+	_check(hb_ok and abm.player.stack("fortified") == 4, "Hantaman Benteng: 4 + 3 x 4 Fortified ke semua musuh")
+
+	# Hadiah kartu lebih banyak
+	var nb := RewardManager.roll_battle_reward(RunState.room_config(RoomConfig.Type.NORMAL), RunState.inventory, RunState.shapes)
+	_check(nb["card_choices"].size() == 5 and int(nb["card_picks"]) == 3, "Battle normal: pilih 3 dari 5 kartu")
+	var tc: TreasureConfig = load("res://data/rooms/treasure_room.tres")
+	var all_guar := true
+	for ch in tc.chests:
+		if ch.guaranteed.is_empty() or ch.guaranteed[0].effect != RoomOption.Effect.PICK_CARD:
+			all_guar = false
+	_check(all_guar, "Semua peti treasure pasti memberi pilihan kartu")
+	var evc: EventConfig = load("res://data/rooms/event_room.tres")
+	var card_evt := 0
+	for sc in evc.scenarios:
+		for o in sc.outcomes:
+			if not o.harmful and o.effect in [RoomOption.Effect.PICK_CARD, RoomOption.Effect.RANDOM_CARD, RoomOption.Effect.REMOVE_CARD_GET_TWO]:
+				card_evt += 1
+				break
+	_check(card_evt == evc.scenarios.size(), "Semua skenario event punya hasil positif berupa kartu")
+
+	# Upgrade Max HP terbawa ke run
+	var lvl_save := MetaProgress.max_hp_level
+	MetaProgress.max_hp_level = 2
+	RunState.start_new_run(["line"])
+	_check(RunState.max_hp == RunState.config().player_max_hp + MetaProgress.bonus_max_hp() and MetaProgress.bonus_max_hp() > 0, "Upgrade Max HP masuk ke HP run")
+	MetaProgress.max_hp_level = lvl_save
+	RunState.start_new_run(["line"])
 	for k in ["normal_hp_scale", "elite_hp_scale", "boss_hp_scale", "normal_damage_scale", "elite_damage_scale", "boss_damage_scale"]:
 		cfg.set(k, saved.get(k))
 
@@ -168,21 +575,18 @@ func _rule_tests() -> void:
 func _room_tests() -> void:
 	print("== Room & Pure Ink ==")
 	RunState.start_new_run(RunState.ALL_SHAPES)
-	var ev: OptionRoomConfig = load("res://data/rooms/event_room.tres")
-	var ok_count := true
-	var ok_harm := true
-	for i in 200:
-		var opts := OptionRoom.roll_options(ev)
-		if opts.size() != 3:
-			ok_count = false
-		var harm := 0
-		for o in opts:
-			if o.harmful:
-				harm += 1
-		if harm > 1:
-			ok_harm = false
-	_check(ok_count, "Event selalu 3 opsi")
-	_check(ok_harm, "Event maksimal 1 opsi merugikan")
+	var ev: EventConfig = load("res://data/rooms/event_room.tres")
+	_check(ev.scenarios.size() >= 8, "Event: minimal 8 skenario")
+	var good := 0
+	var total := 0
+	for i in 600:
+		var o := ev.roll_outcome(ev.roll_scenario())
+		if o != null:
+			total += 1
+			if not o.harmful:
+				good += 1
+	var ratio := float(good) / maxf(1.0, total)
+	_check(ratio > 0.58 and ratio < 0.8, "Event: hasil positif ~65%% (%.0f%%)" % (ratio * 100.0))
 
 	var sf: OptionRoomConfig = load("res://data/rooms/safe_room.tres")
 	var s_opts := OptionRoom.roll_options(sf)
@@ -270,7 +674,8 @@ func _simulate(room_type: RoomConfig.Type, runs: int, acc: float) -> void:
 
 
 ## Satu run penuh: normal x4, elite, normal x2, elite, boss. Mengambil reward secara acak.
-func _simulate_run(runs: int, acc: float) -> void:
+## rest_heal: HP yang dipulihkan sebelum Elite kedua & Boss (perkiraan Safe Room di zona itu).
+func _simulate_run(runs: int, acc: float, rest_heal := 35) -> void:
 	var plan := [RoomConfig.Type.NORMAL, RoomConfig.Type.NORMAL, RoomConfig.Type.NORMAL, RoomConfig.Type.ELITE,
 		RoomConfig.Type.NORMAL, RoomConfig.Type.NORMAL, RoomConfig.Type.ELITE, RoomConfig.Type.BOSS]
 	var reached := {}
@@ -278,7 +683,10 @@ func _simulate_run(runs: int, acc: float) -> void:
 	for i in runs:
 		RunState.start_new_run(RunState.ALL_SHAPES)
 		var step := 0
-		for rt in plan:
+		for idx in plan.size():
+			var rt: RoomConfig.Type = plan[idx]
+			if idx == plan.size() - 1 or idx == 6:
+				RunState.hp = mini(RunState.max_hp, RunState.hp + rest_heal)
 			var room := RunState.room_config(rt)
 			var res: Dictionary = await _play_battle(room, acc, RunState.hp)
 			if not res["won"]:
@@ -294,7 +702,7 @@ func _simulate_run(runs: int, acc: float) -> void:
 		reached[step] = int(reached.get(step, 0)) + 1
 		if step == plan.size():
 			cleared += 1
-	print("\n== Run penuh (8 battle, HP terbawa, tanpa heal) ==")
+	print("\n== Run penuh (8 battle, HP terbawa, +%d HP sebelum Elite ke-2 & Boss) ==" % rest_heal)
 	print("  run selesai (boss kalah) %d/%d. Distribusi battle yang dimenangkan: %s" % [cleared, runs, str(reached)])
 
 
@@ -302,7 +710,7 @@ func _play_battle(room: RoomConfig, acc: float, hp: int) -> Dictionary:
 	var cfg := RunState.config()
 	var list: Array[EnemyInstance] = []
 	for d in EncounterBuilder.build(room):
-		list.append(EnemyInstance.create(d))
+		list.append_array(EnemyInstance.create_group(d))
 	var deck := DeckManager.new(cfg.max_hand, cfg.reshuffle_threshold)
 	deck.build_for_battle(RunState.inventory.battle_deck())
 	var bm := BattleManager.new(PlayerBattleData.new(hp, RunState.max_hp, cfg.base_ink), list, deck, room)

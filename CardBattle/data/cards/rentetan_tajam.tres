@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "rentetan_tajam"
+display_name = "Rentetan Tajam"
+ink_cost = 1
+type = 0
+rarity = 0
+description = "Serang semua 2x3"
+detail = "Serang semua musuh 2 damage, 3 kali. Bonus Piercing kena di tiap pukulan."
+fx = {
+"all_enemies": true,
+"dmg": 2,
+"hits": 3
+}

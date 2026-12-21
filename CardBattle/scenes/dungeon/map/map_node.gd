@@ -46,6 +46,12 @@ enum NodeType { BATTLE, ELITE, EVENT, SHOP, TREASURE, REST, BOSS, START } # STAR
 		_update_state()
 
 @export var bounce_peak_scale: float = 1.18
+## Hover lebih jelas: ring berwarna + cahaya lembut di belakang ikon
+@export var hover_color: Color = Color(0.95, 0.45, 0.12)
+@export var hover_glow_color: Color = Color(1.0, 0.85, 0.35, 0.45)
+@export var hover_ring_scale: float = 1.25
+var _hovering := false
+var _hover_t := 0.0
 @export var hover_settle_scale: float = 1.06
 @export var bounce_duration: float = 0.16
 @export var return_duration: float = 0.14
@@ -149,14 +155,20 @@ func _on_mouse_entered() -> void:
 		_initial_scale = destination_icon.scale
 		_has_captured_scale = true
 
+	# ring gambar lama (garis hitam tipis) diganti ring oranye yang digambar di _draw()
 	if hover_ring:
-		hover_ring.visible = true
+		hover_ring.visible = false
+	_hovering = true
+	_hover_t = 0.0
+	queue_redraw()
 
 	_play_hover_bounce()
 
 func _on_mouse_exited() -> void:
 	if hover_ring:
 		hover_ring.visible = false
+	_hovering = false
+	queue_redraw()
 
 	_reset_to_initial_scale(return_duration)
 
@@ -194,7 +206,37 @@ func _kill_tween() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 
-func _process(_delta: float) -> void:
+## Cahaya lembut di belakang ikon saat disorot (digambar di bawah ikon & ring).
+func _draw() -> void:
+	if not _hovering:
+		return
+	# pusat & ukuran diambil dari ikon yang terlihat (bisa lebih besar dari kotak node)
+	var c := size / 2.0
+	var r := minf(size.x, size.y) * 0.5 * hover_ring_scale
+	if destination_icon != null and destination_icon.visible and destination_icon.texture != null:
+		var icon_size := destination_icon.size * destination_icon.scale
+		var tex_size := destination_icon.texture.get_size()
+		var fit := minf(icon_size.x / tex_size.x, icon_size.y / tex_size.y)
+		if destination_icon.expand_mode == TextureRect.EXPAND_KEEP_SIZE:
+			icon_size = tex_size * destination_icon.scale
+			fit = destination_icon.scale.x
+		c = get_global_transform().affine_inverse() * (destination_icon.get_global_transform() * (destination_icon.size / 2.0))
+		r = maxf(tex_size.x, tex_size.y) * fit * 0.5 * hover_ring_scale * 1.0
+	var pulse := 1.0 + 0.06 * sin(_hover_t * 6.0)
+	for i in 4:
+		var k := 1.0 - i * 0.18
+		draw_circle(c, r * k * pulse, Color(hover_glow_color, hover_glow_color.a * (0.35 + i * 0.2)))
+	# ring oranye tebal, berputar pelan, dengan celah seperti goresan pensil
+	var rr := r * 1.02 * pulse
+	var rot := _hover_t * 1.2
+	draw_arc(c, rr, rot, rot + TAU * 0.82, 48, Color(0.15, 0.08, 0.05, 0.6), 9.0, true)
+	draw_arc(c, rr, rot, rot + TAU * 0.82, 48, hover_color, 5.5, true)
+
+
+func _process(delta: float) -> void:
+	if _hovering:
+		_hover_t += delta
+		queue_redraw()
 	if not destination_icon or not _has_captured_scale:
 		return
 

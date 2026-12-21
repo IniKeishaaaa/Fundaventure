@@ -9,8 +9,8 @@ display_name = "Tusuk Jaga"
 ink_cost = 2
 rarity = 1
 value = 15
-description = "+14 shield, beri 15 damage"
-detail = "Gain 14 shield and dealt 15 dmg to 1 enemy"
+description = "+14 Shield\nSerang 15"
+detail = "Dapat 14 shield dan beri 15 damage ke 1 musuh."
 fx = {
 "dmg": 15,
 "shield": 14

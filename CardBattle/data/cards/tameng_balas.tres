@@ -7,10 +7,10 @@ script = ExtResource("1_dod86")
 id = "tameng_balas"
 display_name = "Tameng Balas"
 type = 1
-value = 4
-description = "+5 shield, beri 4 damage"
-detail = "Gain 5 shield and dealt 4 dmg to 1 enemy"
+value = 6
+description = "+6 Shield\n+1 Counter"
+detail = "Dapat 6 shield dan 1 stack Counter."
 fx = {
-"dmg": 4,
-"shield": 5
+"counter": 1,
+"shield": 6
 }

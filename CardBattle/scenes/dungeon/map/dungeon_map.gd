@@ -10,6 +10,11 @@ extends Control
 @export var total_steps: int = 8
 # Maksimal cabang (node) dalam satu tahap
 @export var max_lanes: int = 3
+# Minimal cabang di tahap biasa (selain START, Elite, Boss). Kalau total_rooms tidak cukup untuk
+# total_steps dengan cabang sebanyak ini, jumlah tahap otomatis dikurangi (total_rooms tetap).
+@export var min_lanes: int = 2
+# Rata-rata cabang yang dituju saat tahap dikurangi otomatis (2.25 -> 20 ruangan = 11 tahap)
+@export var target_avg_lanes: float = 2.25
 # Posisi Elite (1-based). Otomatis dibatasi supaya ada tahap sebelum & sesudahnya.
 @export var elite_step_number: int = 4
 
@@ -77,12 +82,14 @@ var _use_polygon: bool = false
 
 
 func _ready() -> void:
+	GameAudio.music("map")   # kosong di data/audio_config.tres = hening
 	await get_tree().process_frame
 
 	# Peta dibuat SEKALI per run. Kalau sudah ada (mis. kembali dari battle), pakai yang tersimpan.
 	if not RunStateMap.has_map:
 		_generate_map_data()
 	_build_view()
+	RunSave.capture_map_snapshot()   # keadaan ini yang disimpan kalau pemain memilih "Simpan Run"
 
 # Debug: tekan R untuk membuat run baru + peta baru (hanya di debug build)
 func _unhandled_input(event: InputEvent) -> void:
@@ -108,36 +115,28 @@ func _generate_map_data() -> void:
 	var map_nodes: Array = []
 	var step_ids: Array = [] # step_ids[s] = daftar id node di tahap s, urut dari atas ke bawah
 
-	# A. Penempatan: x mengikuti kolom tahap (kiri -> kanan), y diacak penuh di dalam polygon
+	# A. Penempatan: x mengikuti kolom tahap (kiri -> kanan). Node satu tahap dibagi rata dari atas
+	#    ke bawah (lajur), lalu digeser sedikit acak supaya tidak kaku. Urutan lajur = urutan vertikal,
+	#    jadi jalur antar tahap tidak saling silang.
+	var jx := minf(jitter_x, col_step * 0.18)
 	for s in range(_step_count):
 		var is_boss := (s + 1 == _step_count)
 		var count: int = 1 if is_boss else maxi(step_lanes[s], 1)
-		var start_idx := map_nodes.size()
-
-		for c in range(count):
-			var best_pos := Vector2.ZERO
-			var best_dist := -1.0
-
-			for attempt in range(placement_attempts):
-				var p := _random_point(left_for_step(s, col_step), is_boss or s == 0, rng)
-				var d := _nearest_distance(p, map_nodes)
-				if d > best_dist:
-					best_dist = d
-					best_pos = p
-				if d >= min_node_distance:
-					break
-
-			map_nodes.append({"step": s, "lane": 0, "type": -1, "pos": best_pos})
-
-		# Urutkan node satu tahap dari atas ke bawah, supaya index lane = urutan vertikal
-		var slice: Array = map_nodes.slice(start_idx)
-		slice.sort_custom(func(a, b): return a["pos"].y < b["pos"].y)
-		map_nodes.resize(start_idx)
+		var base_x := left_for_step(s, col_step)
 		var ids: Array = []
-		for i in range(slice.size()):
-			slice[i]["lane"] = i
+		for c in range(count):
+			var px := base_x
+			if s != 0 and not is_boss:
+				px = clampf(base_x + rng.randf_range(-jx, jx), _left, _right)
+			var yr := _y_range_at(px)
+			var band := (yr.y - yr.x) / float(count)
+			var py := yr.x + band * (c + 0.5)
+			if count > 1:
+				py += rng.randf_range(-band * 0.18, band * 0.18)
+			elif s != 0 and not is_boss:
+				py += rng.randf_range(-(yr.y - yr.x) * 0.08, (yr.y - yr.x) * 0.08)
 			ids.append(map_nodes.size())
-			map_nodes.append(slice[i])
+			map_nodes.append({"step": s, "lane": c, "type": -1, "pos": Vector2(px, py)})
 		step_ids.append(ids)
 
 	# B. Tipe ruangan
@@ -210,8 +209,19 @@ func _y_range_at(px: float) -> Vector2:
 
 func _setup_structure() -> void:
 	_step_count = maxi(total_steps, 5)
-	# Elite butuh >=1 tahap sebelum (selain tahap awal) dan >=1 tahap sesudah sebelum Boss
-	_elite_step = clampi(elite_step_number, 3, _step_count - 2)
+	# Tahap biasa harus punya >= min_lanes cabang. Kalau ruangan tidak cukup, kurangi jumlah tahap
+	# (START, Elite, Boss = 3 tahap berisi 1 node).
+	var flex_nodes := (total_rooms + 1) - 3
+	var lanes_min := clampi(min_lanes, 1, maxi(max_lanes, 1))
+	if 3 + floori(float(flex_nodes) / lanes_min) < _step_count:
+		var avg := clampf(target_avg_lanes, float(lanes_min), float(maxi(max_lanes, 1)))
+		_step_count = maxi(5, 3 + int(floor(flex_nodes / avg)))
+	# Elite butuh >=1 tahap sebelum (selain tahap awal) dan >=1 tahap sesudah sebelum Boss.
+	# Kalau tahap dikurangi otomatis, posisi Elite ikut diskalakan.
+	var elite := elite_step_number
+	if _step_count != maxi(total_steps, 5):
+		elite = roundi(float(elite_step_number) * _step_count / float(maxi(total_steps, 5)))
+	_elite_step = clampi(elite, 3, _step_count - 2)
 
 # Jumlah node per tahap. Tahap awal (START), Elite & Boss selalu 1 node. Tahap 2 minimal 2 node
 # (jalur mulai bercabang tepat setelah START). Sisanya dibagi acak sampai total node = total_rooms + 1 (START).
@@ -220,9 +230,11 @@ func _build_step_lanes(rng: RandomNumberGenerator) -> Array[int]:
 
 	var lanes: Array[int] = []
 	for i in range(_step_count):
-		lanes.append(1)
+		var step_num := i + 1
+		var fixed := i == 0 or step_num == _elite_step or step_num == _step_count
+		lanes.append(1 if fixed else clampi(min_lanes, 1, lane_cap))
 	if lane_cap >= 2:
-		lanes[1] = 2
+		lanes[1] = maxi(lanes[1], 2)
 
 	# Tahap yang jumlah node-nya boleh bertambah (bukan awal, Elite, Boss)
 	var flexible_steps: Array[int] = []
@@ -414,52 +426,25 @@ func _roll_weighted_room(allow_safe: bool, rng: RandomNumberGenerator) -> int:
 # Jalur
 # ---------------------------------------------------------------------
 
+# Jalur antar dua tahap = "tangga" dari lajur paling atas ke paling bawah. Tiap langkah maju satu
+# lajur di tahap ini ATAU di tahap berikutnya, jadi: semua node punya jalur masuk & keluar, jalur
+# tidak pernah saling silang, dan cabangnya maksimal.
 func _generate_edges(map_nodes: Array, step_ids: Array, rng: RandomNumberGenerator) -> Array:
 	var edges: Array = []
-	var next_of: Dictionary = {}
-	for id in range(map_nodes.size()):
-		next_of[id] = []
-
 	for s in range(_step_count - 1):
 		var cur: Array = step_ids[s]
 		var nxt: Array = step_ids[s + 1]
-
-		for c in range(cur.size()):
-			var from_id: int = cur[c]
-			var ratio := 0.5 if cur.size() <= 1 else float(c) / float(cur.size() - 1)
-			var target_idx := clampi(roundi(ratio * max(nxt.size() - 1, 0)), 0, nxt.size() - 1)
-			var candidates: Array = [target_idx]
-
-			if target_idx - 1 >= 0 and rng.randf() < 0.4:
-				candidates.append(target_idx - 1)
-			if target_idx + 1 < nxt.size() and rng.randf() < 0.4:
-				candidates.append(target_idx + 1)
-
-			for k in range(candidates.size()):
-				var to_id: int = nxt[candidates[k]]
-				if next_of[from_id].has(to_id):
-					continue
-				# Jalur tambahan tidak boleh menyilang jalur lain
-				if k > 0 and _edge_crosses(from_id, to_id, edges, map_nodes):
-					continue
-				next_of[from_id].append(to_id)
-				edges.append(Vector2i(from_id, to_id))
-
-		# Pastikan setiap node di tahap berikutnya punya minimal 1 jalur masuk
-		for idx in range(nxt.size()):
-			var to_id: int = nxt[idx]
-			var has_incoming := false
-			for from_id in cur:
-				if next_of[from_id].has(to_id):
-					has_incoming = true
-					break
-			if not has_incoming:
-				var fb_ratio := 0.5 if nxt.size() <= 1 else float(idx) / float(nxt.size() - 1)
-				var fb_idx := clampi(roundi(fb_ratio * max(cur.size() - 1, 0)), 0, cur.size() - 1)
-				var fb_id: int = cur[fb_idx]
-				next_of[fb_id].append(to_id)
-				edges.append(Vector2i(fb_id, to_id))
-
+		var i := 0
+		var j := 0
+		edges.append(Vector2i(cur[0], nxt[0]))
+		while i < cur.size() - 1 or j < nxt.size() - 1:
+			var can_i := i < cur.size() - 1
+			var can_j := j < nxt.size() - 1
+			if can_i and (not can_j or rng.randf() < 0.5):
+				i += 1
+			else:
+				j += 1
+			edges.append(Vector2i(cur[i], nxt[j]))
 	return edges
 
 func _edge_crosses(a: int, b: int, edges: Array, map_nodes: Array) -> bool:
@@ -625,7 +610,7 @@ func _get_polygon_y_bounds_at_x(poly: Polygon2D, target_x: float, fallback_top: 
 
 
 func _on_button_back_pressed() -> void:
-	get_tree().change_scene_to_file(BattleConfig.MENU_SCENE)
+	GameTransition.go(BattleConfig.MENU_SCENE)
 
 	
 

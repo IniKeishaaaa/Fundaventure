@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_uir20"]
+
+[resource]
+script = ExtResource("1_uir20")
+id = "pantulan"
+display_name = "Pantulan"
+type = 2
+rarity = 2
+description = "Gandakan\nCounter"
+detail = "Stack Counter-mu menjadi 2 kali lipat."
+fx = {
+"double_counter": true
+}

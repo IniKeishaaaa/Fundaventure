@@ -11,8 +11,8 @@ Main Menu → Start → pilih fundamental → **Map** → klik room → room sel
 | Normal battle | `battle_room/normal_battle_room.tscn` | `battle_controller.gd` (room_type = Normal) | `data/rooms/normal_battle.tres` |
 | Elite battle | `elite_battle_room/elite_battle_room.tscn` | sama (room_type = Elite) | `data/rooms/elite_battle.tres` |
 | Boss battle | `boss_room/boss_battle_room.tscn` | sama (room_type = Boss) | `data/rooms/boss_battle.tres` |
-| Event | `event_room/event_room.tscn` | `scripts/features/rooms/option_room.gd` | `data/rooms/event_room.tres` |
-| Safe | `safe_room/safe_room.tscn` | `option_room.gd` (sama dengan event) | `data/rooms/safe_room.tres` |
+| Event | `event_room/event_room.tscn` | `scripts/features/rooms/event_room.gd` | `data/rooms/event_room.tres` (EventConfig) |
+| Safe | `safe_room/safe_room.tscn` | `option_room.gd` | `data/rooms/safe_room.tres` |
 | Treasure | `treasure_room/treasure_room.tscn` | `treasure_room.gd` | `data/rooms/treasure_room.tres` |
 | Shop | `shop_room/shop_room.tscn` | `shop_room.gd` | `data/rooms/shop_room.tres` |
 
@@ -29,8 +29,11 @@ Semua room non-battle adalah node biasa (PanelContainer, Label, Button, TextureR
 - Event / safe: tombol opsi dibuat dari `%OptionTemplate` (disembunyikan). Style tombol itu = style semua opsi.
 
 ## Logika (GDD tab Breakdown Room)
-- **Event:** 3 opsi acak dari 12 kejadian GDD, maksimal 1 yang merugikan, ada tombol Tinggalkan.
-  Opsi yang tidak mungkin (mis. hapus tool padahal tidak punya) tidak ditawarkan.
+- **Event:** 1 skenario acak (misal "Botol Misterius") dengan 2 pilihan: aksi ("Buka botolnya") atau pergi.
+  Aksi memberi 1 hasil acak dari daftar skenario itu: 65% positif, 35% negatif (`positive_chance`).
+  Tambah skenario: buka `data/rooms/event_room.tres` → Scenarios → tambah EventScenario (judul, cerita,
+  teks 2 tombol, daftar Outcomes). Tiap outcome = RoomOption dengan `text` (cerita hasil) & `harmful`.
+  Hasil yang tidak mungkin dijalankan (mis. hapus tool padahal tidak punya) dilewati.
 - **Safe:** 2 opsi = 1 heal (20 / 35 / 50 / 70%) + 1 hadiah acak. Heal makin besar kalau HP makin rendah
   dan makin dekat boss (`heal_progress_weight`, `heal_missing_hp_weight`, `heal_randomness`).
 - **Treasure:** peti Bronze / Silver / Gold (bobot 60 / 30 / 10). Klik peti → 2 / 3 / 3 hadiah acak tanpa duplikat.

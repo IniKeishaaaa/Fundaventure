@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="2_d"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_voura_caster.tres" id="3_ai"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/voura/voura_book.png" id="4_t"]
+
+[sub_resource type="Resource" id="Act_0"]
+script = ExtResource("1_a")
+display_name = "Halaman Terkoyak"
+atk_mult = 2.5
+
+[sub_resource type="Resource" id="Act_1"]
+script = ExtResource("1_a")
+display_name = "Tinta Hitam"
+kind = 2
+status = "inked"
+stacks = 2
+cooldown = 3
+
+[sub_resource type="Resource" id="Act_2"]
+script = ExtResource("1_a")
+display_name = "Keringkan Tinta"
+kind = 2
+status = "dried"
+stacks = 2
+cooldown = 3
+
+[sub_resource type="Resource" id="Act_3"]
+script = ExtResource("1_a")
+display_name = "Kanvas Kosong"
+kind = 2
+status = "painted"
+stacks = 1
+weight = 3
+cooldown = 5
+min_turn = 3
+
+[resource]
+script = ExtResource("2_d")
+id = "voura_book"
+display_name = "Buku Voura"
+description = "Alat Voura. Memberi debuff ke Nira."
+category = 2
+sprite = ExtResource("4_t")
+part_role = "debuff"
+revive_weight = 10
+part_info_side = 1
+visual_size = Vector2(520, 580)
+spawn_in_rooms = false
+max_hp = 800
+attack = 9
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3")])
+ai = ExtResource("3_ai")

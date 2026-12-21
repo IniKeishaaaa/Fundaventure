@@ -9,8 +9,8 @@ display_name = "Badai Tinta"
 ink_cost = 2
 rarity = 2
 value = 19
-description = "19 dmg ke semua musuh"
-detail = "Dealt 19 dmg to all enemies"
+description = "Serang 19\nsemua musuh"
+detail = "Beri 19 damage ke semua musuh."
 fx = {
 "all_enemies": true,
 "dmg": 19

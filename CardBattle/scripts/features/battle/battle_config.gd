@@ -27,7 +27,9 @@ const HIT_FLASH_COLOR := Color(1.0, 0.35, 0.35)
 
 # ===== BAR HP MUSUH =====
 const ENEMY_BAR_FRAME := "res://assets/textures/ui/barbawah/Healt.PNG"   # dipakai bar musuh DAN bar player
-const ENEMY_BAR_WIDTH := 200.0
+const ENEMY_BAR_WIDTH := 290.0
+const ENEMY_BAR_FONT := 20
+const PART_BAR_WIDTH := 190.0
 # Area isi bar di dalam bingkai: Rect2(x, y, lebar, tinggi) dalam PERSEN ukuran bingkai.
 const ENEMY_FILL_AREA := Rect2(0.03, 0.2, 0.94, 0.6)
 

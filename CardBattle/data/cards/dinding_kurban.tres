@@ -10,8 +10,8 @@ ink_cost = 3
 type = 1
 rarity = 2
 value = 38
-description = "38 shield. Buang 2 kartu, +2 tiap kartu"
-detail = "Gain 38 shield, discard 2 cards. Gain 2 shield per discarded card"
+description = "+38 Shield\nBuang 2 kartu"
+detail = "Dapat 38 shield, lalu buang 2 kartu dari tangan. +2 shield per kartu yang dibuang."
 fx = {
 "discard": 2,
 "discard_bonus": 2,

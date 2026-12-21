@@ -7,8 +7,8 @@ script = ExtResource("1_vxdre")
 id = "asah_baja"
 display_name = "Asah Baja"
 type = 2
-description = "+1 Fortified Shield"
-detail = "Gain 1 stack of Fortified shield"
+description = "+3 Fortified"
+detail = "Dapat 3 Fortified: tiap pukulan yang diterima -1 per stack. Berkurang 1 tiap turn."
 fx = {
-"fortified": 1
+"fortified": 3
 }

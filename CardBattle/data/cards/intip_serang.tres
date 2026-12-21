@@ -8,8 +8,8 @@ id = "intip_serang"
 display_name = "Intip Serang"
 type = 2
 rarity = 1
-description = "Tarik 2, ada ofensif = tarik 1 lagi"
-detail = "Draw 2 cards, if one of them is offensive, draw one more card"
+description = "Ambil 2 kartu\n(+1 jika Serang)"
+detail = "Ambil 2 kartu. Kalau salah satunya kartu Ofensif, ambil 1 lagi."
 fx = {
 "draw": 2,
 "draw_bonus_type": "offensive"

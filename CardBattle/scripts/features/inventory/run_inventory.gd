@@ -81,16 +81,17 @@ func base_of_evolved(evolved_id: String) -> DrawingToolData:
 	return null
 
 
-## Versi evolve yang sudah "terbuka": tool dasarnya dimiliki dengan stack penuh.
-func evolve_ready() -> Array[DrawingToolData]:
-	var list: Array[DrawingToolData] = []
+## Versi evolve yang bisa muncul: tool dasarnya dimiliki (berapa pun stack-nya).
+## Hasil: Array of {"tool": DrawingToolData (versi evolve), "stacks": stack tool dasar}
+func evolve_candidates() -> Array:
+	var list: Array = []
 	for id in tool_order:
 		var t := DrawingToolDB.get_tool(id)
-		if t == null or t.evolves_to == "" or stacks(id) < t.max_stack:
+		if t == null or t.evolves_to == "":
 			continue
 		var evo := DrawingToolDB.get_tool(t.evolves_to)
 		if evo != null and not has_tool(evo.id):
-			list.append(evo)
+			list.append({"tool": evo, "stacks": stacks(id)})
 	return list
 
 
@@ -101,6 +102,9 @@ func check_tool(id: String) -> ToolResult:
 		return ToolResult.INVALID
 	if has_tool(id):
 		return ToolResult.STACKED if stacks(id) < t.max_stack else ToolResult.MAXED
+	# Versi evolve-nya sudah dimiliki -> versi biasa tidak bisa diambil lagi
+	if t.evolves_to != "" and has_tool(t.evolves_to):
+		return ToolResult.MAXED
 	if t.is_evolved and base_of_evolved(id) != null:
 		return ToolResult.EVOLVED
 	if free_slots() <= 0:

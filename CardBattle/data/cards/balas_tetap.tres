@@ -9,8 +9,8 @@ display_name = "Balas Tetap"
 ink_cost = 2
 type = 2
 rarity = 3
-description = "Tiap turn +1 Counter kalau punya shield"
-detail = "Gain 1 stack of Counter atk every turn if you have shield. Fundalized"
+description = "Tiap turn:\n+1 Counter"
+detail = "Tiap akhir turn, dapat 1 Counter kalau punya shield. Hanya sekali per battle (Fundalized)."
 fx = {
 "passive": "counter_each_turn"
 }

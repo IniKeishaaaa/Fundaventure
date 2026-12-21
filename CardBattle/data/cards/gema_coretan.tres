@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "gema_coretan"
+display_name = "Gema Coretan"
+ink_cost = 2
+type = 0
+rarity = 2
+description = "Serang semua 5x2\nAmbil 1 kartu"
+detail = "Serang semua musuh 5 damage, 2 kali, lalu ambil 1 kartu."
+fx = {
+"all_enemies": true,
+"dmg": 5,
+"draw": 1,
+"hits": 2
+}

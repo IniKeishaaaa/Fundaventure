@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "tumpuk_semua"
+display_name = "Tumpuk Semua"
+ink_cost = 1
+type = 2
+rarity = 2
+description = "+1 tiap buff\nyang dimiliki"
+detail = "+1 stack untuk tiap buff yang sudah kamu punya (Piercing, Fortified, Counter, New Ink)."
+fx = {
+"stack_all_buffs": 1
+}

@@ -1,162 +1,246 @@
 [gd_scene format=3 uid="uid://6hd1xbntj87b"]
 
-[ext_resource type="Theme" path="res://assets/themes/room_theme.tres" id="1_n675f"]
-[ext_resource type="Script" path="res://scripts/features/rooms/option_room.gd" id="2_epsn3"]
-[ext_resource type="Resource" path="res://data/rooms/safe_room.tres" id="3_7oml6"]
-[ext_resource type="Texture2D" path="res://assets/textures/Backgrounds/background_1.png" id="4_j6pi1"]
-[ext_resource type="Texture2D" path="res://assets/textures/characters/Nira.png" id="5_qnrul"]
+[ext_resource type="Theme" path="res://assets/themes/room_theme.tres" id="1_r"]
+[ext_resource type="Script" path="res://scripts/features/rooms/option_room.gd" id="2_r"]
+[ext_resource type="Resource" path="res://data/rooms/safe_room.tres" id="3_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/common/background.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/common/foreground_1.png" id="5_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/common/nira.png" id="6_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/common/foreground_2.png" id="7_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/common/text_box.png" id="8_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/common/status_bar.png" id="9_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/Map/map/icon/Button hover or klik.PNG" id="10_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/Map/map/icon/Button idle.PNG" id="11_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/event/option_1.png" id="12_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/rooms/event/option_2.png" id="13_r"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i11jb"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 12.0
-content_margin_bottom = 12.0
-bg_color = Color(0.08, 0.08, 0.1, 0.85)
-border_color = Color(0, 0, 0, 0)
-
-[node name="SafeRoom" type="Control" unique_id=1768678992]
+[node name="SafeRoom" type="Control"]
 layout_mode = 3
-anchors_preset = 0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("1_n675f")
-script = ExtResource("2_epsn3")
-config = ExtResource("3_7oml6")
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_r")
+script = ExtResource("2_r")
+config = ExtResource("3_r")
 
-[node name="BackgroundColor" type="ColorRect" parent="." unique_id=515131204]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.12, 0.11, 0.15, 1)
-
-[node name="BackgroundImage" type="TextureRect" parent="." unique_id=1106685924]
-modulate = Color(0.45, 0.45, 0.5, 1)
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-texture = ExtResource("4_j6pi1")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="TopBar" type="PanelContainer" parent="." unique_id=831183341]
+[node name="BackgroundColor" type="ColorRect" parent="."]
 layout_mode = 0
 offset_right = 1920.0
-offset_bottom = 64.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_i11jb")
-
-[node name="Items" type="HBoxContainer" parent="TopBar" unique_id=1306166829]
-layout_mode = 2
-theme_override_constants/separation = 40
-
-[node name="HpLabel" type="Label" parent="TopBar/Items" unique_id=132082339]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.55, 0.55, 1)
-text = "HP 160 / 160"
-
-[node name="DropletLabel" type="Label" parent="TopBar/Items" unique_id=1023658056]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.55, 0.75, 1, 1)
-text = "Ink Droplet: 0"
-
-[node name="PureInkLabel" type="Label" parent="TopBar/Items" unique_id=324182854]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.75, 0.65, 1, 1)
-text = "Pure Ink: 0"
-
-[node name="Spacer" type="Control" parent="TopBar/Items" unique_id=396924718]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="InventoryButton" type="Button" parent="TopBar/Items" unique_id=1671552384]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
-layout_mode = 2
-focus_mode = 0
-text = "Inventory"
-
-[node name="Portrait" type="TextureRect" parent="." unique_id=475883727]
-layout_mode = 0
-offset_left = 20.0
-offset_top = 380.0
-offset_right = 580.0
 offset_bottom = 1080.0
 mouse_filter = 2
-texture = ExtResource("5_qnrul")
+color = Color(0.1, 0.1, 0.12, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("4_r")
 expand_mode = 1
-stretch_mode = 5
 
-[node name="TitleTag" type="PanelContainer" parent="." unique_id=521291771]
+[node name="Foreground1" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 560.0
-offset_top = 100.0
-offset_right = 780.0
-offset_bottom = 160.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("5_r")
+expand_mode = 1
 
-[node name="TitleLabel" type="Label" parent="TitleTag" unique_id=239608116]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Event"
-horizontal_alignment = 1
-
-[node name="DescriptionPanel" type="PanelContainer" parent="." unique_id=788461397]
+[node name="Nira" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 560.0
-offset_top = 170.0
-offset_right = 1860.0
-offset_bottom = 470.0
+offset_left = 110.0
+offset_top = 407.0
+offset_right = 639.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("6_r")
+expand_mode = 1
 
-[node name="DescriptionLabel" type="Label" parent="DescriptionPanel" unique_id=2069141897]
+[node name="Foreground2" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("7_r")
+expand_mode = 1
+
+[node name="TextBox" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1920.0
+offset_bottom = 578.0
+mouse_filter = 2
+texture = ExtResource("8_r")
+expand_mode = 1
+
+[node name="TitleLabel" type="Label" parent="TextBox"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Keterangan event..."
+layout_mode = 0
+offset_left = 150.0
+offset_top = 84.0
+offset_right = 1400.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.35, 0.25, 0.55, 1)
+theme_override_font_sizes/font_size = 40
+text = "Safe Room"
+horizontal_alignment = 0
 vertical_alignment = 1
+
+[node name="DescriptionLabel" type="Label" parent="TextBox"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 150.0
+offset_top = 140.0
+offset_right = 1440.0
+offset_bottom = 390.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 34
+text = "..."
+horizontal_alignment = 0
+vertical_alignment = 0
 autowrap_mode = 3
 
-[node name="OptionsBox" type="VBoxContainer" parent="." unique_id=2044072812]
+[node name="StatusBar" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 1478.0
+offset_top = 0.0
+offset_right = 1900.0
+offset_bottom = 310.0
+mouse_filter = 1
+texture = ExtResource("9_r")
+expand_mode = 1
+tooltip_text = "HP  /  Ink Droplet  /  Pure Ink"
+
+[node name="HpLabel" type="Label" parent="StatusBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 128.0
+offset_top = 24.0
+offset_right = 246.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 28
+text = "160/160"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="DropletLabel" type="Label" parent="StatusBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 282.0
+offset_top = 64.0
+offset_right = 416.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PureInkLabel" type="Label" parent="StatusBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 332.0
+offset_top = 133.0
+offset_right = 418.0
+offset_bottom = 189.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="InventoryButton" type="TextureButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1622.0
+offset_top = 330.0
+offset_right = 1882.0
+offset_bottom = 418.0
+pivot_offset = Vector2(130.0, 44.0)
+texture_normal = ExtResource("11_r")
+ignore_texture_size = true
+stretch_mode = 0
+texture_hover = ExtResource("10_r")
+flip_h = true
+
+[node name="Label" type="Label" parent="InventoryButton"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 10.0
+offset_right = 230.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 34
+text = "Inventory"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Option1" type="TextureButton" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 860.0
-offset_top = 510.0
-offset_right = 1860.0
-offset_bottom = 910.0
-theme_override_constants/separation = 20
+offset_top = 480.0
+offset_right = 1875.0
+offset_bottom = 814.0
+pivot_offset = Vector2(507.5, 167.0)
+texture_normal = ExtResource("12_r")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="OptionTemplate" type="Button" parent="OptionsBox" unique_id=757467109]
+[node name="Option1Label" type="Label" parent="Option1"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 28
-text = "1.  Pilihan event"
-alignment = 0
+layout_mode = 0
+offset_left = 255.0
+offset_top = 95.0
+offset_right = 915.0
+offset_bottom = 255.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 40
+text = "Pilihan 1"
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="LeaveButton" type="Button" parent="." unique_id=1041953255]
+[node name="Option2" type="TextureButton" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1600.0
-offset_top = 980.0
-offset_right = 1860.0
-offset_bottom = 1044.0
-focus_mode = 0
-text = "Tinggalkan"
+offset_left = 820.0
+offset_top = 730.0
+offset_right = 1866.0
+offset_bottom = 992.0
+pivot_offset = Vector2(523.0, 131.0)
+texture_normal = ExtResource("13_r")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="ContinueButton" type="Button" parent="." unique_id=1523434589]
+[node name="Option2Label" type="Label" parent="Option2"]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 1600.0
-offset_top = 980.0
-offset_right = 1860.0
-offset_bottom = 1044.0
-focus_mode = 0
-text = "Lanjut"
+offset_left = 235.0
+offset_top = 100.0
+offset_right = 915.0
+offset_bottom = 225.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 40
+text = "Pilihan 2"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

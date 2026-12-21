@@ -9,8 +9,8 @@ display_name = "Ledakan Buff"
 ink_cost = 3
 type = 2
 rarity = 3
-description = "Ubah semua stack buff jadi damage, buff hilang"
-detail = "Accumulate all buffs, deal damage per stack, then remove all buffs"
+description = "Semua buff jadi\ndamage (8/stack)"
+detail = "Ubah semua stack buff jadi damage (8 per stack) ke 1 musuh. Semua buff habis."
 fx = {
-"burst_buffs": 5
+"burst_buffs": 8
 }

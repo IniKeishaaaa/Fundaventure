@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/drip_ink.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_l43od"]
 
 [resource]
 script = ExtResource("1_l43od")
+icon = ExtResource("ic_1")
 id = "drip_paint"
 display_name = "Drip Paint"
 description = "Serangan lanjutan 8 dmg per stack tiap 3 kartu ofensif dalam satu turn."

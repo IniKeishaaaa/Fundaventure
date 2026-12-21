@@ -8,8 +8,16 @@ static func build(room: RoomConfig) -> Array[EnemyData]:
 	var list: Array[EnemyData] = []
 	_add_random(list, EnemyData.Category.BOSS, room.boss_count)
 	_add_random(list, EnemyData.Category.ELITE, room.elite_count)
-	var normals := randi_range(room.normal_min, maxi(room.normal_min, room.normal_max))
-	if randf() < room.extra_normal_chance:
+	var n_min := room.normal_min
+	var n_max := room.normal_max
+	var extra := room.extra_normal_chance
+	if RunState.elite_defeated and room.post_elite_normal_min >= 0:
+		# area setelah Elite: musuh lebih ramai (hadiah juga sudah lebih banyak)
+		n_min = room.post_elite_normal_min
+		n_max = maxi(n_min, room.post_elite_normal_max)
+		extra = room.post_elite_extra_chance
+	var normals := randi_range(n_min, maxi(n_min, n_max))
+	if randf() < extra:
 		normals += 1
 	_add_random(list, EnemyData.Category.NORMAL, normals)
 	if list.is_empty():

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BossTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/boss_tuning.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+body_hp_mult = 0.8
+part_hp_mult = 0.8
+damage_mult = 1.1
+shield_mult = 0.8
+damage_taken_all_parts = 0.5
+revive_enabled = true
+revive_chance = 0.1
+revive_chance_per_dead = 0.08
+revive_hp_percent = 0.5
+revive_cooldown = 2
+revive_min_turn = 3
+part_spread = 45.0
+float_amplitude = 16.0
+float_period = 1.4
+sway_degrees = 1.5
+actions_per_turn = 2
+attack_part_share = 0.6
+heal_enabled = true
+heal_percent = 0.12
+heal_below_hp = 0.8
+heal_chance_base = 0.05
+heal_chance_low_hp = 0.45
+heal_cooldown = 3
+heal_min_turn = 2
+revive_guaranteed_when_all_dead = true
+rage_enabled = true
+rage_heal_percent = 0.3
+rage_shield = 40
+rage_revive_hp_percent = 0.75
+rage_actions_per_turn = 3

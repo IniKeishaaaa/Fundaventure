@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="2_d"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_voura_guard.tres" id="3_ai"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/voura/voura_shield.png" id="4_t"]
+
+[sub_resource type="Resource" id="Act_0"]
+script = ExtResource("1_a")
+display_name = "Hantaman Perisai"
+atk_mult = 2.5
+
+[sub_resource type="Resource" id="Act_1"]
+script = ExtResource("1_a")
+display_name = "Dinding Abyss"
+kind = 1
+shield = 220
+shield_target = 2
+
+[sub_resource type="Resource" id="Act_2"]
+script = ExtResource("1_a")
+display_name = "Cangkang Dasar"
+kind = 1
+shield = 120
+shield_target = 2
+status = "fortified"
+stacks = 2
+target = 2
+cooldown = 2
+
+[resource]
+script = ExtResource("2_d")
+id = "voura_shield"
+display_name = "Perisai Voura"
+description = "Alat Voura. Memberi shield ke Voura dan semua alatnya."
+category = 2
+sprite = ExtResource("4_t")
+part_role = "defense"
+revive_weight = 30
+part_info_side = -1
+visual_size = Vector2(520, 580)
+spawn_in_rooms = false
+max_hp = 1100
+attack = 8
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2")])
+ai = ExtResource("3_ai")

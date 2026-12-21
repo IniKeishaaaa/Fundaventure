@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/reinforced_triangle_ruler.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_s3nt2"]
 
 [resource]
 script = ExtResource("1_s3nt2")
+icon = ExtResource("ic_1")
 id = "reinforced_triangle_ruler"
 display_name = "Reinforced Triangle Ruler"
 description = "Efek kartu x3 saat menggambar segitiga. Peluang 80%."
@@ -13,4 +15,6 @@ effect = 0
 shapes = PackedStringArray("triangle")
 boost_mult = 3
 boost_chance = 0.8
+max_selected_shapes = 2
+status_keys = PackedStringArray()
 is_evolved = true

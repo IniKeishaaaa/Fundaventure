@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AudioConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/audio/audio_config.gd" id="1_cfg"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/normal.mp3" id="a1"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/elite.mp3" id="a2"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/boss.mp3" id="a3"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/event.mp3" id="a4"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/shop.mp3" id="a5"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/treasure.mp3" id="a6"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/hit_1.mp3" id="a7"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/hit_2.wav" id="a8"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/hit_3.mp3" id="a9"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/hit_4.mp3" id="a10"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/hit_5.mp3" id="a11"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/shield.mp3" id="a12"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/card_1.mp3" id="a13"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/card_2.mp3" id="a14"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/page.mp3" id="a15"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/draw_loop_1.mp3" id="a16"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/draw_loop_2.mp3" id="a17"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/coin.wav" id="a18"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/reward.wav" id="a19"]
+
+[resource]
+script = ExtResource("1_cfg")
+music_volume_db = -8.0
+sfx_volume_db = -4.0
+music_fade = 1.2
+music_normal_battle = ExtResource("a1")
+music_elite_battle = ExtResource("a2")
+music_boss_battle = ExtResource("a3")
+music_event = ExtResource("a4")
+music_shop = ExtResource("a5")
+music_treasure = ExtResource("a6")
+sfx_hit = Array[AudioStream]([ExtResource("a7"), ExtResource("a8"), ExtResource("a9"), ExtResource("a10"), ExtResource("a11")])
+sfx_shield = Array[AudioStream]([ExtResource("a12")])
+sfx_card = Array[AudioStream]([ExtResource("a13"), ExtResource("a14")])
+sfx_page = Array[AudioStream]([ExtResource("a15")])
+sfx_draw_loop = Array[AudioStream]([ExtResource("a16"), ExtResource("a17")])
+sfx_coin = Array[AudioStream]([ExtResource("a18")])
+sfx_reward = Array[AudioStream]([ExtResource("a19")])

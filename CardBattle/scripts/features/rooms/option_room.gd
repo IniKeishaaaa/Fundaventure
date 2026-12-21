@@ -14,6 +14,10 @@ var _options: Array[RoomOption] = []
 var _chosen := false
 
 
+func _music_key() -> String:
+	return "safe"
+
+
 func _room_ready() -> void:
 	if config == null:
 		push_warning("OptionRoom: config belum diisi")
@@ -78,6 +82,12 @@ static func _weighted(pool: Array) -> RoomOption:
 
 
 func _build_buttons() -> void:
+	if has_choice_buttons():
+		for i in [1, 2, 3]:
+			hide_choice(i)
+		for i in _options.size():
+			set_choice(i + 1, _options[i].label(), _on_option.bind(_options[i]))
+		return
 	var box := get_node_or_null("%OptionsBox")
 	var template := get_node_or_null("%OptionTemplate") as Button
 	if box == null:
@@ -97,6 +107,7 @@ func _on_option(o: RoomOption) -> void:
 	if _chosen:
 		return
 	_chosen = true
+	lock_choices()
 	var box := get_node_or_null("%OptionsBox")
 	if box != null:
 		for b in box.get_children():
@@ -115,6 +126,9 @@ func _on_option(o: RoomOption) -> void:
 		lines.append("- Ink Droplet %+d" % int(bundle["droplets"]))
 	_set_text("%DescriptionLabel", "\n".join(lines))
 	refresh_top_bar()
+	if has_choice_buttons():
+		show_continue_choice()
+		return
 	var cont := get_node_or_null("%ContinueButton") as Control
 	if cont != null:
 		cont.visible = true

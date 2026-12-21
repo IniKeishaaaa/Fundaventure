@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "mata_air_tinta"
+display_name = "Mata Air Tinta"
+ink_cost = 2
+type = 2
+rarity = 2
+description = "+1 Ink\nPasif +1 New Ink\ntiap turn"
+detail = "Fundalized. Langsung +1 Ink point, lalu tiap awal turn +1 New Ink sampai battle selesai."
+fundalized = true
+fx = {
+"ink": 1,
+"passive": "new_ink_each_turn",
+"passive_amount": 1
+}

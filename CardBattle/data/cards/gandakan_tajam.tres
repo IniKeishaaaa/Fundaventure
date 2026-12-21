@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "gandakan_tajam"
+display_name = "Gandakan Tajam"
+ink_cost = 3
+type = 2
+rarity = 2
+description = "Piercing x2"
+detail = "Stack Piercing kamu jadi 2 kali lipat."
+fx = {
+"double_stack": "piercing"
+}

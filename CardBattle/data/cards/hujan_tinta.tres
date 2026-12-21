@@ -8,8 +8,8 @@ id = "hujan_tinta"
 display_name = "Hujan Tinta"
 rarity = 1
 value = 10
-description = "10 dmg ke semua musuh"
-detail = "Dealt 10 dmg to all enemies"
+description = "Serang 10\nsemua musuh"
+detail = "Beri 10 damage ke semua musuh."
 fx = {
 "all_enemies": true,
 "dmg": 10

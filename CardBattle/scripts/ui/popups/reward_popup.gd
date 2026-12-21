@@ -54,6 +54,13 @@ func setup_bundle(bundle: Dictionary, inventory: RunInventory) -> void:
 	_sub.visible = false
 	root.add_child(_sub)
 	_build_main()
+	_ready_sfx()
+
+
+func _ready_sfx() -> void:
+	GameAudio.sfx("reward")
+	if int(_bundle.get("droplets", 0)) > 0:
+		GameAudio.sfx("coin", -2.0)
 
 
 func _build_main() -> void:
@@ -162,6 +169,7 @@ func _show_cards(gi: int) -> void:
 
 
 func _on_card_chosen(gi: int, card: CardData) -> void:
+	GameAudio.sfx("card")
 	if _group_left[gi] <= 0:
 		return
 	_inv.add_card(card)

@@ -25,6 +25,19 @@ const BOOK_OPEN := "res://assets/textures/ui/book/Bukuopen.png"
 # Bentuk pita berganti dari btndefault ke btnholder saat disorot / diklik.
 const TAB_DEFAULT := "res://assets/textures/ui/book/btndefault/%d.png"
 const TAB_HOLD := "res://assets/textures/ui/book/btnholder/%d.png"
+## Area badan tiap pita (0-1) yang aman untuk teks & ikon, sesuai bentuk gambar btndefault/<n>.png
+const TAB_SAFE := {
+	1: Rect2(0.05, 0.2, 0.76, 0.52),
+	2: Rect2(0.05, 0.16, 0.78, 0.5),
+	3: Rect2(0.16, 0.2, 0.8, 0.58),
+	4: Rect2(0.09, 0.14, 0.85, 0.6),
+}
+const TAB_ICONS := {
+	"end_turn": "res://assets/textures/ui/book/icons/end_turn.png",
+	"discard": "res://assets/textures/ui/book/icons/discard.png",
+	"ink": "res://assets/textures/ui/book/icons/ink.png",
+	"deck": "res://assets/textures/ui/book/icons/deck.png",
+}
 const TAB_NODES := {1: "TabEndTurn", 2: "TabDiscard", 3: "TabInk", 4: "TabDeck"}
 const TAB_Z := 6               # di atas kartu di tangan (kartu = z 5)
 
@@ -340,18 +353,19 @@ func _make_tabs() -> void:
 	_tabs_root.z_index = TAB_Z
 	add_child(_tabs_root)
 
-	# [nomor, sisi (-1 kiri / 1 kanan), bisa diklik, tooltip, teks awal]
+	# [nomor, sisi (-1 kiri / 1 kanan), bisa diklik, tooltip, teks awal, keterangan]
 	var defs := [
-		[1, 1, true, "Akhiri giliran (End Turn)", "End"],
-		[2, 1, true, "Kartu yang sudah dipakai (Discard pile)", "0"],
-		[3, -1, false, "", "0/0"],
-		[4, -1, true, "Kartu di deck", "0"],
+		[1, 1, true, "Akhiri giliran (End Turn)", "Akhiri Giliran", "", "end_turn"],
+		[2, 1, true, "Kartu yang sudah dipakai (Discard pile)", "0", "BUANG", "discard"],
+		[3, -1, false, "", "0/0", "INK", "ink"],
+		[4, -1, true, "Kartu di deck", "0", "DECK", "deck"],
 	]
 	for d in defs:
 		var tab := BookTab.new()
 		tab.name = TAB_NODES[d[0]]
 		tab.setup(d[0], _r("BookIdle/" + TAB_NODES[d[0]]).size, d[1], d[2], d[3])
 		tab.label.text = d[4]
+		tab.set_caption(d[5], TAB_ICONS[d[6]], TAB_SAFE[d[0]])
 		_tabs_root.add_child(tab)
 		_tabs[d[0]] = tab
 	(_tabs[1] as BookTab).pressed.connect(func(): skip_pressed.emit())
@@ -405,6 +419,14 @@ func set_discard(count: int) -> void:
 	_set_tab_text(2, str(count))
 
 
+## Titik tengah pita di layar (dipakai animasi kartu: ditarik dari Deck, dibuang ke pita Buang).
+func tab_center(id: int) -> Vector2:
+	if not _tabs.has(id):
+		return global_position
+	var tab: BookTab = _tabs[id]
+	return tab.global_position + tab.base_size / 2.0   # pivot di tengah, jadi pusat tidak bergeser saat di-scale
+
+
 func set_skip_enabled(value: bool) -> void:
 	if _tabs.has(1):
 		var tab: BookTab = _tabs[1]
@@ -418,11 +440,13 @@ func _on_pad_changed() -> void:
 # Goresan baru dimulai: batalkan timer kirim otomatis yang sedang menunggu
 func _on_stroke_started() -> void:
 	_submit_token += 1
+	GameAudio.draw_start()
 
 
 # Klik dilepas: kartu otomatis terpakai (langsung kalau Perfect, selain itu setelah jeda SUBMIT_DELAY
 # kalau pemain tidak menggores lagi).
 func _on_stroke_finished() -> void:
+	GameAudio.draw_stop()
 	if not is_open or pad == null or pad.strokes.is_empty():
 		return
 	if SUBMIT_DELAY <= 0.0 or pad.score(_tol_px) >= float(DrawingRules.TIERS[0]["min"]):

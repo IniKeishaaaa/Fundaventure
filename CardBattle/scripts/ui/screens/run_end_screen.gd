@@ -33,12 +33,12 @@ func _ready() -> void:
 	if a != null:
 		a.pressed.connect(func():
 			MainMenu.open_on_difficulty = true
-			get_tree().change_scene_to_file(BattleConfig.MENU_SCENE))
+			GameTransition.go(BattleConfig.MENU_SCENE))
 	var b := get_node_or_null("%MenuButton") as BaseButton
 	if b != null:
 		b.pressed.connect(func():
 			MainMenu.open_on_difficulty = false
-			get_tree().change_scene_to_file(BattleConfig.MENU_SCENE))
+			GameTransition.go(BattleConfig.MENU_SCENE))
 	if won:
 		var t := get_node_or_null("%TitleLabel") as Label
 		if t != null:

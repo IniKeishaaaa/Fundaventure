@@ -4,19 +4,34 @@
 [ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_50uc7"]
 [ext_resource type="Resource" path="res://data/cards/tebas.tres" id="3_mcwy5"]
 [ext_resource type="Resource" path="res://data/cards/tarik_dua.tres" id="3_mn2wd"]
-[ext_resource type="Resource" path="res://data/cards/tinta_pulih.tres" id="4_0pcqs"]
+[ext_resource type="Resource" path="res://data/cards/tinta_baru.tres" id="4_0pcqs"]
 [ext_resource type="Resource" path="res://data/cards/perisai_tinta.tres" id="4_f12q0"]
 [ext_resource type="Resource" path="res://data/cards/tusukan.tres" id="5_djshr"]
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="6_dp"]
+[ext_resource type="Resource" path="res://data/decks/benteng.tres" id="7_pb"]
+[ext_resource type="Resource" path="res://data/decks/ofensif.tres" id="7_po"]
+[ext_resource type="Resource" path="res://data/decks/defensif.tres" id="7_pd"]
+[ext_resource type="Resource" path="res://data/cards/tameng_kilat.tres" id="8_b1"]
+[ext_resource type="Resource" path="res://data/cards/asah_tembus.tres" id="8_b2"]
+[ext_resource type="Resource" path="res://data/cards/siap_balas.tres" id="8_b3"]
+[ext_resource type="Resource" path="res://data/cards/cipratan.tres" id="8_b4"]
+[ext_resource type="Resource" path="res://data/cards/retakan.tres" id="8_b5"]
+[ext_resource type="Resource" path="res://data/decks/debuff.tres" id="7_pdb"]
+[ext_resource type="Resource" path="res://data/decks/benteng_advance.tres" id="7_pba"]
+[ext_resource type="Resource" path="res://data/decks/ofensif_advance.tres" id="7_poa"]
+[ext_resource type="Resource" path="res://data/decks/defensif_advance.tres" id="7_pda"]
+[ext_resource type="Resource" path="res://data/decks/debuff_advance.tres" id="7_pxa"]
 
 [resource]
 script = ExtResource("1_yc2t6")
 player_max_hp = 160
-normal_hp_scale = 0.15
-elite_hp_scale = 0.11
+normal_hp_scale = 0.19
+elite_hp_scale = 0.13
 boss_hp_scale = 0.12
-normal_damage_scale = 0.28
-elite_damage_scale = 0.22
+normal_damage_scale = 0.33
+elite_damage_scale = 0.24
 boss_damage_scale = 0.22
-starter_deck = Array[ExtResource("2_50uc7")]([ExtResource("3_mn2wd"), ExtResource("3_mn2wd"), ExtResource("4_0pcqs"), ExtResource("4_0pcqs"), ExtResource("4_f12q0"), ExtResource("4_f12q0"), ExtResource("4_f12q0"), ExtResource("4_f12q0"), ExtResource("3_mcwy5"), ExtResource("3_mcwy5"), ExtResource("3_mcwy5"), ExtResource("5_djshr")])
+starter_deck = Array[ExtResource("2_50uc7")]([ExtResource("3_mcwy5"), ExtResource("3_mcwy5"), ExtResource("3_mcwy5"), ExtResource("4_f12q0"), ExtResource("4_f12q0"), ExtResource("8_b1"), ExtResource("3_mn2wd"), ExtResource("8_b2"), ExtResource("8_b3"), ExtResource("4_0pcqs"), ExtResource("8_b4"), ExtResource("8_b5")])
+deck_packs = Array[ExtResource("6_dp")]([ExtResource("7_pb"), ExtResource("7_po"), ExtResource("7_pd"), ExtResource("7_pdb"), ExtResource("7_pba"), ExtResource("7_poa"), ExtResource("7_pda"), ExtResource("7_pxa")])
 rarity_weights = PackedInt32Array(60, 25, 12, 3)
 rarity_prices = PackedInt32Array(100, 175, 200, 300)

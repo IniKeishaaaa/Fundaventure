@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "korban_darah"
+display_name = "Korban Darah"
+ink_cost = 0
+type = 2
+rarity = 0
+description = "Bayar 4 HP\n+2 Ink"
+detail = "Kurangi 4 HP (tidak bisa membuatmu kalah), dapat 2 Ink point."
+fx = {
+"hp_cost": 4,
+"ink": 2
+}

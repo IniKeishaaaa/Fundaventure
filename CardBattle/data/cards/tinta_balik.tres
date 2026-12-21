@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "tinta_balik"
+display_name = "Tinta Balik"
+ink_cost = 0
+type = 2
+rarity = 2
+description = "New Ink jadi Ink\n(2 stack = 1 Ink)"
+detail = "Tukar stack New Ink-mu jadi Ink point: tiap 2 stack = 1 Ink."
+fx = {
+"new_ink_to_ink": 2
+}

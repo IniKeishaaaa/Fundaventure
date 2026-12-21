@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "kutukan_abadi"
+display_name = "Kutukan Abadi"
+ink_cost = 2
+type = 3
+rarity = 3
+description = "Pasif: musuh\n+1 Rentan/turn"
+detail = "Fundalized. Tiap awal giliranmu, semua musuh dapat 1 Rentan."
+fundalized = true
+fx = {
+"passive": "vulnerable_all_each_turn",
+"passive_amount": 1
+}

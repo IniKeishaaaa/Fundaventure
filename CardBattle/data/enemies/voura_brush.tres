@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="2_d"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_voura_caster.tres" id="3_ai"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/voura/voura_brush.png" id="4_t"]
+
+[sub_resource type="Resource" id="Act_0"]
+script = ExtResource("1_a")
+display_name = "Sapuan Kuas"
+atk_mult = 2.0
+
+[sub_resource type="Resource" id="Act_1"]
+script = ExtResource("1_a")
+display_name = "Tajamkan Kegelapan"
+kind = 2
+status = "piercing"
+stacks = 1
+target = 2
+cooldown = 3
+
+[sub_resource type="Resource" id="Act_2"]
+script = ExtResource("1_a")
+display_name = "Siaga Balas"
+kind = 2
+status = "counter"
+stacks = 1
+target = 3
+cooldown = 3
+
+[sub_resource type="Resource" id="Act_3"]
+script = ExtResource("1_a")
+display_name = "Serap Tinta"
+kind = 2
+status = "new_ink"
+stacks = 2
+target = 2
+cooldown = 3
+
+[sub_resource type="Resource" id="Act_4"]
+script = ExtResource("1_a")
+display_name = "Lapisan Kuas"
+kind = 2
+status = "fortified"
+stacks = 2
+target = 2
+cooldown = 3
+
+[resource]
+script = ExtResource("2_d")
+id = "voura_brush"
+display_name = "Kuas Voura"
+description = "Alat Voura. Memberi buff ke Voura dan semua alatnya."
+category = 2
+sprite = ExtResource("4_t")
+part_role = "buff"
+revive_weight = 10
+part_info_side = 1
+visual_size = Vector2(520, 580)
+spawn_in_rooms = false
+max_hp = 800
+attack = 9
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3"), SubResource("Act_4")])
+ai = ExtResource("3_ai")

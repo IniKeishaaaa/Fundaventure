@@ -8,8 +8,8 @@ id = "tusukan"
 display_name = "Tusukan"
 ink_cost = 2
 value = 22
-description = "Beri 22 damage"
-detail = "Dealt 22 dmg to 1 enemy"
+description = "Serang 22"
+detail = "Beri 22 damage ke 1 musuh."
 fx = {
 "dmg": 22
 }

@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/eraser.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_smcgn"]
 
 [resource]
 script = ExtResource("1_smcgn")
+icon = ExtResource("ic_1")
 id = "eraser"
 display_name = "Eraser"
 description = "Hapus semua debuff dari diri sendiri tiap 2 turn."

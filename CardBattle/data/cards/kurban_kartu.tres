@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "kurban_kartu"
+display_name = "Kurban Kartu"
+ink_cost = 0
+type = 2
+rarity = 1
+description = "Buang 2 kartu\n+1 Ink / kartu"
+detail = "Pilih sampai 2 kartu di tangan untuk dibuang. Tiap kartu yang dibuang = +1 Ink point."
+fx = {
+"discard": 2,
+"ink_per_discard": 1
+}

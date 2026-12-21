@@ -12,6 +12,7 @@ enum Target {
 	PLAYER,       # kena ke pemain
 	SELF,         # diri sendiri
 	ALL_ALLIES,   # semua musuh yang masih hidup (termasuk diri sendiri)
+	BOSS_BODY,    # tubuh boss (dipakai alat boss; kalau bukan alat = diri sendiri)
 }
 
 @export var display_name: String = "Serang"
@@ -31,6 +32,8 @@ enum Target {
 
 @export_group("Perisai")
 @export var shield: int = 0
+## Siapa yang mendapat shield: SELF = diri sendiri, ALL_ALLIES = semua musuh hidup (PLAYER tidak dipakai)
+@export var shield_target: Target = Target.SELF
 
 @export_group("Status")
 ## Kunci status: piercing, fortified, counter, new_ink, inked, dried, painted
@@ -43,6 +46,16 @@ enum Target {
 @export var summon_count: int = 1
 ## Batas jumlah musuh hidup di arena. Summon tidak dipakai kalau sudah penuh
 @export var max_allies: int = 3
+
+@export_group("Revive (boss)")
+## Hidupkan lagi 1 bagian tubuh yang sudah hancur (contoh: Voura memulihkan alatnya)
+@export var revive_part: bool = false
+## Boss masuk Raging: heal besar + shield + semua alat pulih (angka di BossTuning, grup Raging)
+@export var boss_rage: bool = false
+## HP bagian yang dihidupkan (persen dari max HP)
+@export_range(0.1, 1.0, 0.05) var revive_hp_percent: float = 0.5
+## Pulihkan HP diri sendiri (persen dari max HP, 0 = tidak)
+@export_range(0.0, 1.0, 0.01) var heal_percent: float = 0.0
 
 @export_group("AI")
 ## Bobot saat AI memilih di antara aksi sejenis. Makin besar = makin sering

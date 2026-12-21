@@ -23,23 +23,57 @@ static func end_of_turn(c: Combatant) -> void:
 	if decay > 0:
 		c.add_stack("inked", -decay)
 		c.add_stack("dried", -decay)
+		c.add_stack("vulnerable", -decay)
 
 
-## Inked: pengali damage yang diberikan.
-static func outgoing_damage_mult(c: Combatant) -> float:
-	return 1.0 - minf(cfg().debuff_cap, cfg().inked_percent * c.stack("inked"))
+## Awal giliran pemilik: Fortified berkurang.
+static func start_of_turn_decay(c: Combatant) -> void:
+	var d := cfg().fortified_decay_per_turn
+	if d > 0 and c.stack("fortified") > 0:
+		c.add_stack("fortified", -d)
 
 
-## Dried Ink: pengali shield yang didapat.
-static func shield_gain_mult(c: Combatant) -> float:
-	return 1.0 - minf(cfg().debuff_cap, cfg().dried_percent * c.stack("dried"))
+## Tambahan / pengurang flat tiap pukulan yang DIBERIKAN: +Piercing, -Inked.
+static func outgoing_flat(c: Combatant) -> int:
+	return c.stack("piercing") * cfg().piercing_damage_per_stack - c.stack("inked") * cfg().inked_per_stack
 
 
-## Counter Atk: damage balasan dari total damage yang diterima.
+## Bagian damage yang menembus shield (Piercing: 10% per stack, maks 50%).
+static func pierce_fraction(c: Combatant) -> float:
+	if c == null:
+		return 0.0
+	return minf(cfg().piercing_pierce_max, c.stack("piercing") * cfg().piercing_pierce_per_stack)
+
+
+## Rentan: tambahan flat tiap pukulan yang DITERIMA.
+static func incoming_bonus(c: Combatant) -> int:
+	return c.stack("vulnerable") * cfg().vulnerable_per_stack
+
+
+## Jumlah semua stack debuff yang bisa diledakkan (Inked, Dried Ink, Rentan).
+const DETONATE_KEYS := ["inked", "dried", "vulnerable"]
+
+
+static func debuff_stacks(c: Combatant) -> int:
+	var n := 0
+	for k in DETONATE_KEYS:
+		n += c.stack(k)
+	return n
+
+
+## Fortified: pengurang flat tiap pukulan yang DITERIMA.
+static func incoming_reduction(c: Combatant) -> int:
+	return c.stack("fortified") * cfg().fortified_reduce_per_stack
+
+
+## Dried Ink: pengurang flat shield yang didapat.
+static func shield_gain_penalty(c: Combatant) -> int:
+	return c.stack("dried") * cfg().dried_per_stack
+
+
+## Counter Atk: damage diterima x persen + flat x stack, dibalas sekali setelah giliran lawan.
 static func counter_damage(received: int, c: Combatant) -> int:
-	return roundi(received * cfg().counter_percent * c.stack("counter"))
-
-
-## Fortified: damage setelah dikurangi (dipanggil hanya kalau target punya shield & stack fortified).
-static func fortified_reduce(amount: int) -> int:
-	return roundi(amount * (1.0 - cfg().fortified_reduction))
+	var n := c.stack("counter")
+	if n <= 0:
+		return 0
+	return roundi(received * cfg().counter_percent) + cfg().counter_flat_per_stack * n

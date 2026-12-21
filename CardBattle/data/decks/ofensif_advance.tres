@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DeckPack" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/run/deck_pack.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="2_c"]
+[ext_resource type="Resource" path="res://data/cards/mata_tajam.tres" id="c_mata_tajam"]
+[ext_resource type="Resource" path="res://data/cards/gandakan_tajam.tres" id="c_gandakan_tajam"]
+[ext_resource type="Resource" path="res://data/cards/tajam_abadi.tres" id="c_tajam_abadi"]
+[ext_resource type="Resource" path="res://data/cards/tusukan_pamungkas.tres" id="c_tusukan_pamungkas"]
+[ext_resource type="Resource" path="res://data/cards/tusukan_penyerap.tres" id="c_tusukan_penyerap"]
+[ext_resource type="Resource" path="res://data/cards/perisai_runcing.tres" id="c_perisai_runcing"]
+[ext_resource type="Resource" path="res://data/cards/tusuk_bertahan.tres" id="c_tusuk_bertahan"]
+
+[resource]
+script = ExtResource("1_p")
+id = "ofensif_advance"
+display_name = "Ofensif Advance"
+description = "Piercing lanjut: gandakan Piercing, finisher, dan kartu survival yang shield-nya ikut naik dari Piercing."
+cards = Array[ExtResource("2_c")]([ExtResource("c_mata_tajam"), ExtResource("c_gandakan_tajam"), ExtResource("c_tajam_abadi"), ExtResource("c_tusukan_pamungkas"), ExtResource("c_tusukan_penyerap"), ExtResource("c_perisai_runcing"), ExtResource("c_tusuk_bertahan")])
+unlocked_by_default = false
+price_pure_ink = 150

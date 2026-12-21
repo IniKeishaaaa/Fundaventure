@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/layering_brush.png" id="ic_1"]
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_3yann"]
+
+[resource]
+script = ExtResource("1_3yann")
+icon = ExtResource("ic_1")
+id = "layering_brush"
+display_name = "Layering Brush"
+description = "Setiap kartu memberi Piercing, Fortified, atau Counter: +1 stack tambahan per stack."
+rarity = 2
+price = 200
+effect = 11
+max_stack = 2
+value = 1
+shapes = PackedStringArray()
+status_keys = PackedStringArray("piercing", "fortified", "counter")

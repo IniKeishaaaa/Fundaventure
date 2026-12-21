@@ -9,8 +9,8 @@ display_name = "Sketsa Tunggu"
 ink_cost = 3
 rarity = 2
 value = 30
-description = "30 dmg, cost -1 per turn ditahan. Remained"
-detail = "Dealt 30 dmg to 1 enemy. If kept in hand, ink cost -1 per turn. Remained"
+description = "Serang 30\nCost -1 tiap turn"
+detail = "Beri 30 damage. Kalau ditahan di tangan, cost -1 tiap turn. Remained."
 fx = {
 "dmg": 30,
 "held_cost": 1

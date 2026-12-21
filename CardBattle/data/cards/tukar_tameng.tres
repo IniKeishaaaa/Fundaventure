@@ -8,8 +8,8 @@ id = "tukar_tameng"
 display_name = "Tukar Tameng"
 type = 3
 rarity = 1
-description = "Ambil 5% shield, +1 Ink poin"
-detail = "Take 5% of your shield, gain 1 ink poin"
+description = "-5% Shield\n+1 Ink"
+detail = "Kurangi 5% shield-mu, dapat 1 ink poin."
 fx = {
 "ink": 1,
 "shield_tax": 0.05

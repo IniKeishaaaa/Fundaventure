@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "gandakan_noda"
+display_name = "Gandakan Noda"
+ink_cost = 1
+type = 3
+rarity = 2
+description = "Debuff musuh x2"
+detail = "Gandakan semua stack Inked, Dried Ink, dan Rentan di 1 musuh."
+fx = {
+"double_debuffs": true
+}

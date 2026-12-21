@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "badai_balasan"
+display_name = "Badai Balasan"
+ink_cost = 2
+type = 0
+rarity = 2
+description = "Serang semua 8\n+2 Counter"
+detail = "Serang semua musuh 8 damage dan dapat 2 stack Counter."
+fx = {
+"all_enemies": true,
+"counter": 2,
+"dmg": 8
+}

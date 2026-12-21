@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "sebaran_tinta"
+display_name = "Sebaran Tinta"
+ink_cost = 1
+type = 3
+rarity = 0
+description = "Serang semua 4\n+1 Inked"
+detail = "Serang semua musuh 4 damage dan beri 1 Inked."
+fx = {
+"all_enemies": true,
+"dmg": 4,
+"inked": 1
+}

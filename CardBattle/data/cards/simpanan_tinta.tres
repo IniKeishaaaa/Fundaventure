@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "simpanan_tinta"
+display_name = "Simpanan Tinta"
+ink_cost = 1
+type = 2
+rarity = 1
+description = "+3 New Ink\n+5 Shield"
+detail = "Remained. Dapat 3 New Ink dan +5 Shield."
+remained = true
+fx = {
+"new_ink": 3,
+"shield": 5
+}

@@ -13,6 +13,7 @@ static var pure_ink := 0
 static var max_hp_level := 0
 static var runs_played := 0
 static var runs_won := 0
+static var unlocked_packs: Array = []   # id paket deck Advance yang sudah dibeli
 
 static var _loaded := false
 static var _config: MetaConfig
@@ -37,6 +38,7 @@ static func ensure_loaded() -> void:
 	max_hp_level = int(cf.get_value("profile", "max_hp_level", 0))
 	runs_played = int(cf.get_value("stats", "runs_played", 0))
 	runs_won = int(cf.get_value("stats", "runs_won", 0))
+	unlocked_packs = cf.get_value("profile", "unlocked_packs", [])
 
 
 static func save() -> void:
@@ -45,6 +47,7 @@ static func save() -> void:
 	cf.set_value("profile", "max_hp_level", max_hp_level)
 	cf.set_value("stats", "runs_played", runs_played)
 	cf.set_value("stats", "runs_won", runs_won)
+	cf.set_value("profile", "unlocked_packs", unlocked_packs)
 	var err := cf.save(save_path)
 	if err != OK:
 		push_warning("MetaProgress: gagal menyimpan profile (%d)" % err)
@@ -85,6 +88,25 @@ static func buy_max_hp() -> bool:
 	return true
 
 
+## Paket deck bisa dipakai? (terbuka dari awal, atau sudah dibeli)
+static func is_pack_unlocked(pack: DeckPack) -> bool:
+	ensure_loaded()
+	return pack.unlocked_by_default or unlocked_packs.has(pack.id)
+
+
+static func can_buy_pack(pack: DeckPack) -> bool:
+	return not is_pack_unlocked(pack) and pure_ink >= pack.price_pure_ink
+
+
+static func buy_pack(pack: DeckPack) -> bool:
+	if not can_buy_pack(pack):
+		return false
+	pure_ink -= pack.price_pure_ink
+	unlocked_packs.append(pack.id)
+	save()
+	return true
+
+
 static func record_run(won: bool) -> void:
 	ensure_loaded()
 	runs_played += 1
@@ -99,5 +121,6 @@ static func reset_profile() -> void:
 	max_hp_level = 0
 	runs_played = 0
 	runs_won = 0
+	unlocked_packs = []
 	_loaded = true
 	save()

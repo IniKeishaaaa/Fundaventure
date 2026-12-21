@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_380tp"]
+
+[resource]
+script = ExtResource("1_380tp")
+id = "balasan_tertunda"
+display_name = "Balasan Tertunda"
+ink_cost = 2
+rarity = 2
+description = "Lepas Counter:\n12 per stack"
+detail = "Lepas Counter sekarang: 12 damage per stack ke 1 musuh. Semua Counter habis."
+fx = {
+"counter_release": 12
+}

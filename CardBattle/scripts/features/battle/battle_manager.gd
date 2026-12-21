@@ -65,26 +65,29 @@ func add_enemy(data: EnemyData) -> EnemyInstance:
 # ============================================================
 # DAMAGE & SHIELD
 # ============================================================
-## Serangan dari `attacker` ke `target`. `amount` sudah termasuk pengali kartu & Inked.
-## Urutan: Piercing (abaikan shield) -> Fortified (-50% selama punya shield) -> shield -> HP.
-## is_attack = false untuk damage non-serangan (Counter, efek tool): tidak memakai Piercing
+## Satu pukulan dari `attacker` ke `target`. `amount` sudah termasuk bonus flat penyerang
+## (+Piercing, -Inked: lihat StatusEffectExecutor.outgoing_flat, dihitung oleh kartu / AI).
+## Urutan: Fortified target (-flat per pukulan) -> tubuh boss berbagian -> tembus shield (Piercing
+## penyerang 10%/stack, maks 50%) -> sisanya kena shield -> HP.
+## is_attack = false untuk damage non-serangan (Counter, efek tool): tanpa Fortified / tembus,
 ## dan tidak dicatat untuk Counter lawan (supaya tidak saling balas tanpa henti).
-## force_pierce = true: tembus shield tanpa memakai stack (dipakai kartu ke semua musuh,
-## karena 1 kartu hanya memakai 1 stack Piercing).
-func deal_damage(attacker: Combatant, target: Combatant, amount: int, is_attack := true, force_pierce := false) -> int:
+## full_pierce = true: seluruh damage menembus shield.
+func deal_damage(attacker: Combatant, target: Combatant, amount: int, is_attack := true, full_pierce := false) -> int:
 	if game_over or target == null or not target.is_alive():
 		return 0
 	amount = maxi(0, amount)
-	var piercing := force_pierce
-	if not piercing and is_attack and attacker != null and attacker.stack("piercing") > 0:
-		piercing = true
-		attacker.add_stack("piercing", -RunState.status_config().piercing_per_attack)
-	if not piercing and target.block > 0 and target.stack("fortified") > 0:
-		amount = StatusEffectExecutor.fortified_reduce(amount)
-		target.add_stack("fortified", -1)
-	var absorbed := 0 if piercing else mini(target.block, amount)
+	if is_attack and amount > 0:
+		amount += StatusEffectExecutor.incoming_bonus(target)   # Rentan
+		amount = maxi(0, amount - StatusEffectExecutor.incoming_reduction(target))
+	# Boss berbagian: tubuh menerima damage lebih kecil selama bagiannya masih hidup
+	if target is EnemyInstance and not (target as EnemyInstance).alive_parts().is_empty():
+		amount = roundi(amount * (target as EnemyInstance).damage_taken_while_parts())
+	var frac := 1.0 if full_pierce else (StatusEffectExecutor.pierce_fraction(attacker) if is_attack else 0.0)
+	var pierced := roundi(amount * frac) if target.block > 0 else 0
+	var absorbed := mini(target.block, amount - pierced)
 	target.block -= absorbed
 	var taken := amount - absorbed
+	var hp_before := target.hp
 	target.hp = maxi(0, target.hp - taken)
 
 	if is_attack and attacker != null and amount > 0:
@@ -93,20 +96,89 @@ func deal_damage(attacker: Combatant, target: Combatant, amount: int, is_attack 
 		player.add_stack("counter", player.passive_counter_hit)
 
 	if taken > 0:
-		request_presentation("hit", target, taken)
+		request_presentation("hit", target, mini(taken, hp_before))   # angka = HP yang benar-benar hilang
 	if absorbed > 0:
 		request_presentation("shield", target, -1)
 		if taken == 0:
 			request_presentation("text", target, "Blok")
-	if piercing:
-		request_presentation("text", target, "Piercing!")
+	if pierced > 0 and absorbed > 0:
+		request_presentation("text", target, "Tembus %d" % pierced)
+	if not target.is_alive() and target is EnemyInstance and (target as EnemyInstance).is_part():
+		_queue_rage((target as EnemyInstance).body)
 	if not target.is_alive():
+		# Tubuh boss kalah -> semua bagiannya ikut hancur
+		if target is EnemyInstance:
+			for part in (target as EnemyInstance).parts:
+				if part.is_alive():
+					part.hp = 0
+					request_presentation("defeated", part, null)
 		request_presentation("defeated", target, null)
 	return taken
 
 
+## Alat terakhir hancur -> boss akan Mengamuk di awal gilirannya (niat langsung terlihat di atas kepalanya).
+func _queue_rage(body: EnemyInstance) -> void:
+	if body == null or not body.is_alive() or body.raging or body.tuning == null or not body.tuning.rage_enabled:
+		return
+	if not body.alive_parts().is_empty():
+		return
+	var rage := body.tuning.rage_action()
+	if body.planned.has(rage):
+		return
+	body.planned.push_front(rage)
+	request_presentation("text", body, "Mulai marah...")
+	state_changed.emit()
+
+
+## Raging: heal besar + shield + semua alat pulih. Setelah ini resisten hilang & aksi per turn bertambah.
+func boss_rage(body: EnemyInstance) -> void:
+	if body == null or not body.is_alive() or body.raging:
+		return
+	var t := body.tuning
+	body.raging = true
+	request_presentation("rage", body, null)
+	var healed := body.heal(roundi(body.max_hp * t.rage_heal_percent))
+	if healed > 0:
+		request_presentation("heal", body, healed)
+	gain_shield(body, t.rage_shield)
+	for part in body.dead_parts():
+		_restore_part(part, t.rage_revive_hp_percent)
+	state_changed.emit()
+
+
+func _restore_part(part: EnemyInstance, hp_percent: float) -> void:
+	part.hp = maxi(1, roundi(part.max_hp * hp_percent))
+	part.block = 0
+	part.status = StatusManager.new_status()
+	part.received_from.clear()
+	part.planned.clear()
+	request_presentation("revived", part, null)
+	request_presentation("text", part, "Pulih!")
+
+
+## Hidupkan lagi 1 bagian tubuh boss yang sudah hancur (acak). Mengembalikan bagian itu (null kalau tidak ada).
+func revive_part(boss: EnemyInstance, hp_percent: float) -> EnemyInstance:
+	var dead := boss.dead_parts()
+	if dead.is_empty() or not boss.is_alive():
+		return null
+	# pilih acak berbobot (EnemyData.revive_weight): Sabit paling sering, lalu Perisai, lalu Kuas & Buku
+	var total := 0
+	for d in dead:
+		total += maxi(0, d.data.revive_weight)
+	var part: EnemyInstance = dead[randi() % dead.size()]
+	if total > 0:
+		var roll := randi() % total
+		for d in dead:
+			roll -= maxi(0, d.data.revive_weight)
+			if roll < 0:
+				part = d
+				break
+	_restore_part(part, hp_percent)
+	return part
+
+
 func gain_shield(c: Combatant, amount: int) -> int:
-	var n := maxi(0, roundi(amount * StatusEffectExecutor.shield_gain_mult(c)))
+	var n := maxi(0, amount - StatusEffectExecutor.shield_gain_penalty(c))
 	if n <= 0:
 		return 0
 	c.block += n
@@ -122,6 +194,7 @@ func add_status(c: Combatant, key: String, n: int) -> void:
 	else:
 		c.add_stack(key, n)
 	request_presentation("text", c, "+%d %s" % [n, StatusManager.STATUS_NAMES.get(key, key)])
+	request_presentation("status", c, key)
 
 
 ## Counter Atk milik `owner`: balas semua penyerang sesuai damage yang diterima, lalu semua stack habis.
@@ -136,6 +209,7 @@ func resolve_counter(owner: Combatant) -> void:
 			var dmg := StatusEffectExecutor.counter_damage(int(owner.received_from[attacker]), owner)
 			if dmg > 0:
 				request_presentation("text", owner, "Counter!")
+				request_presentation("counter", owner, c)
 				deal_damage(owner, c, dmg, false)
 		owner.set_stack("counter", 0)
 	owner.received_from.clear()

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "cipratan_hijau"
+display_name = "Cipratan Hijau"
+ink_cost = 1
+type = 0
+rarity = 1
+description = "Serang semua 5\n+2 New Ink"
+detail = "Serang semua musuh 5 damage dan dapat 2 New Ink."
+fx = {
+"all_enemies": true,
+"dmg": 5,
+"new_ink": 2
+}

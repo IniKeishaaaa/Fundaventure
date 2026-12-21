@@ -12,3 +12,5 @@ extends Resource
 ## Jumlah hadiah yang diambil acak dari `items` (tanpa duplikat)
 @export var item_count: int = 2
 @export var items: Array[RoomOption] = []
+## Hadiah yang SELALU didapat dari peti ini (di luar `items` acak). Contoh: pilih 1 dari 3 kartu rarity tinggi.
+@export var guaranteed: Array[RoomOption] = []

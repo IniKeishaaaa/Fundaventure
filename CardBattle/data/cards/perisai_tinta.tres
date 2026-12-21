@@ -8,8 +8,8 @@ id = "perisai_tinta"
 display_name = "Perisai Tinta"
 type = 1
 value = 10
-description = "Dapat 10 shield"
-detail = "Gain 10 shield"
+description = "+10 Shield"
+detail = "Dapat 10 shield."
 fx = {
 "shield": 10
 }

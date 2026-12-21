@@ -34,15 +34,28 @@ func start_turn() -> bool:
 	if bm.game_over:
 		return false
 	turn_number += 1
-	var p := bm.player
-	p.block = 0                       # shield pemain habis di awal giliran berikutnya
+	var p := bm.player                       # shield pemain habis di awal giliran berikutnya
 	tools.reset_turn_counters()
 	# Ink: kalau di bawah ink dasar -> di-reset ke ink dasar. Kalau di atasnya, sisa ink terbawa.
 	p.ink = maxi(p.ink, tools.max_ink())
 	var heal := StatusEffectExecutor.start_of_turn_heal(p)
 	if heal > 0:
 		bm.request_presentation("heal", p, heal)
+	StatusEffectExecutor.start_of_turn_decay(p)   # Fortified -1
 	tools.on_turn_start(turn_number)
+	if p.passive_piercing_turn > 0:
+		bm.add_status(p, "piercing", p.passive_piercing_turn)
+	if int(p.passives.get("ink_each_turn", 0)) > 0:
+		p.ink += int(p.passives["ink_each_turn"])   # pasif Sumber Tinta: Ink ekstra di atas ink dasar
+	if int(p.passives.get("shield_each_turn", 0)) > 0:
+		bm.gain_shield(p, int(p.passives["shield_each_turn"]))
+	if int(p.passives.get("new_ink_each_turn", 0)) > 0:
+		bm.add_status(p, "new_ink", int(p.passives["new_ink_each_turn"]))
+	if int(p.passives.get("fortified_each_turn", 0)) > 0:
+		bm.add_status(p, "fortified", int(p.passives["fortified_each_turn"]))
+	if int(p.passives.get("vulnerable_all_each_turn", 0)) > 0:
+		for e in bm.alive_enemies():
+			bm.add_status(e, "vulnerable", int(p.passives["vulnerable_all_each_turn"]))
 	bm.deck.draw(draw_per_turn + tools.bonus_draw(turn_number))
 	for e in bm.alive_enemies():
 		e.planned = EnemyAI.plan(e, bm)
@@ -97,6 +110,7 @@ func _enemy_phase() -> void:
 		if not e.is_alive():
 			continue
 		e.block = 0   # shield musuh habis di awal gilirannya
+		StatusEffectExecutor.start_of_turn_decay(e)   # Fortified -1
 		e.turns_taken += 1
 		var heal := StatusEffectExecutor.start_of_turn_heal(e)
 		if heal > 0:

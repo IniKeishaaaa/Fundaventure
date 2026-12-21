@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "ledakan_balas"
+display_name = "Ledakan Balas"
+ink_cost = 1
+type = 0
+rarity = 2
+description = "Serang semua\n4 per Counter"
+detail = "Serang semua musuh 4 damage per stack Counter, lalu semua Counter habis."
+fx = {
+"all_enemies": true,
+"consume_counter": true,
+"dmg_per_counter": 4
+}

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "sumber_tinta"
+display_name = "Sumber Tinta"
+ink_cost = 2
+type = 2
+rarity = 2
+description = "Pasif: +1 Ink\ntiap turn"
+detail = "Fundalized. Mulai turn berikutnya dapat +1 Ink point di atas ink dasar, sampai battle selesai."
+fundalized = true
+fx = {
+"passive": "ink_each_turn",
+"passive_amount": 1
+}

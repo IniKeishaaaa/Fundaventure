@@ -7,8 +7,8 @@ script = ExtResource("1_56kt6")
 id = "tinta_kering"
 display_name = "Tinta Kering"
 type = 3
-description = "Musuh +1 Dried Ink"
-detail = "Give 1 enemy 1 stack of Dried ink"
+description = "Musuh +2 Dried"
+detail = "Beri 2 stack Dried Ink ke 1 musuh (tiap dapat shield, -2 per stack)."
 fx = {
-"dried": 1
+"dried": 2
 }

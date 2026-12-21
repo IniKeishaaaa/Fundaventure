@@ -5,12 +5,11 @@
 [ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_tdww7"]
 [ext_resource type="Texture2D" path="res://assets/textures/enemies/mercenary.png" id="4_tbcpu"]
 
+[ext_resource type="SpriteFrames" path="res://assets/animations/mercenary/mercenary_idle.tres" id="99_idle"]
 [sub_resource type="Resource" id="Resource_cgtu4"]
 script = ExtResource("1_j3itt")
 display_name = "Tebasan"
 atk_mult = 5.0
-bonus_status = "piercing"
-bonus_per_stack = 1
 
 [sub_resource type="Resource" id="Resource_a0g7m"]
 script = ExtResource("1_j3itt")
@@ -23,15 +22,17 @@ script = ExtResource("1_j3itt")
 display_name = "Asah Pedang"
 kind = 2
 status = "piercing"
-stacks = 2
+stacks = 1
 target = 1
+cooldown = 2
 
 [resource]
 script = ExtResource("3_tdww7")
 id = "mercenary"
 display_name = "Mercenary"
-description = "Segitiga bayaran. Mengasah Piercing untuk menembus perisai."
+description = "Segitiga bayaran. Mengasah Piercing: tiap stack menambah damage dan menembus perisai."
 sprite = ExtResource("4_tbcpu")
+idle_frames = ExtResource("99_idle")
 visual_size = Vector2(190, 190)
 max_hp = 415
 attack = 4

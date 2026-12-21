@@ -7,8 +7,8 @@ script = ExtResource("1_6sjep")
 id = "asah_tembus"
 display_name = "Asah Tembus"
 type = 2
-description = "+1 Piercing"
-detail = "Gain 1 stack of Piercing"
+description = "+2 Piercing"
+detail = "Dapat 2 stack Piercing (+1 damage per pukulan per stack, 10% tembus shield per stack)."
 fx = {
-"piercing": 1
+"piercing": 2
 }

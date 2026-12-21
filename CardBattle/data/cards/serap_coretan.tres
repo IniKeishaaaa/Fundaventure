@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "serap_coretan"
+display_name = "Serap Coretan"
+ink_cost = 2
+type = 0
+rarity = 2
+description = "Serang semua 6\nPulih 40%"
+detail = "Serang semua musuh 6 damage. Pulih HP 40% dari total damage yang masuk."
+fx = {
+"all_enemies": true,
+"dmg": 6,
+"lifesteal": 0.4
+}

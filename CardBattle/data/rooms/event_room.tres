@@ -1,65 +1,297 @@
-[gd_resource type="Resource" script_class="OptionRoomConfig" format=3]
+[gd_resource type="Resource" script_class="EventConfig" format=3]
 
-[ext_resource type="Script" path="res://scripts/features/rooms/room_option.gd" id="1_08bjt"]
-[ext_resource type="Script" path="res://scripts/features/rooms/option_room_config.gd" id="2_lkbix"]
+[ext_resource type="Script" path="res://scripts/features/rooms/event_scenario.gd" id="1_lkbix"]
+[ext_resource type="Script" path="res://scripts/features/rooms/room_option.gd" id="2_haben"]
+[ext_resource type="Script" path="res://scripts/features/rooms/event_config.gd" id="3_ixp0y"]
 
-[sub_resource type="Resource" id="Resource_haben"]
-script = ExtResource("1_08bjt")
-effect = 1
+[sub_resource type="Resource" id="Card_evt_0"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Di dalam botol ada gulungan kertas berisi coretan jurus. Kamu menyalin salah satunya."
+choices = 3
+picks = 1
 
-[sub_resource type="Resource" id="Resource_ixp0y"]
-script = ExtResource("1_08bjt")
+[sub_resource type="Resource" id="Card_evt_1"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Di laci meja ada sketsa-sketsa lama. Satu di antaranya bisa kamu pakai."
+choices = 3
+picks = 1
+
+[sub_resource type="Resource" id="Card_evt_2"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Sebuah buku terbuka sendiri dan menunjukkan beberapa teknik langka. Pilih satu untuk dipelajari."
+choices = 3
+picks = 1
+high_rarity = true
+
+[sub_resource type="Resource" id="Card_evt_3"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Pedagang itu tersenyum dan menyodorkan beberapa kartu gratis. Ambil satu."
+choices = 3
+picks = 1
+
+[sub_resource type="Resource" id="Card_evt_4"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Peti terbuka. Di dalamnya tersimpan kartu-kartu tua yang masih bagus."
+choices = 3
+picks = 1
+high_rarity = true
 
 [sub_resource type="Resource" id="Resource_ieyvy"]
-script = ExtResource("1_08bjt")
-effect = 5
-amount = 2
+script = ExtResource("2_haben")
+effect = 11
+text = "Tinta segar! Kamu memerasnya jadi Ink Droplet."
+amount = 100
 
 [sub_resource type="Resource" id="Resource_vf5k2"]
-script = ExtResource("1_08bjt")
-effect = 2
+script = ExtResource("2_haben")
+effect = 13
+text = "Tintanya meresap ke kulit dan terasa hangat."
+amount = 20
 
 [sub_resource type="Resource" id="Resource_xldyn"]
-script = ExtResource("1_08bjt")
-effect = 6
+script = ExtResource("2_haben")
+text = "Di dasar botol ada gulungan kartu."
 
 [sub_resource type="Resource" id="Resource_pgtic"]
-script = ExtResource("1_08bjt")
-effect = 4
+script = ExtResource("2_haben")
+effect = 12
+text = "Botolnya meledak! Sebagian Ink Droplet-mu ikut tumpah."
+amount = 75
+harmful = true
 
 [sub_resource type="Resource" id="Resource_8uux6"]
-script = ExtResource("1_08bjt")
-effect = 7
+script = ExtResource("2_haben")
+effect = 9
+text = "Tinta hitam merembes ke salah satu kartumu."
 harmful = true
 
 [sub_resource type="Resource" id="Resource_gmc7d"]
-script = ExtResource("1_08bjt")
-effect = 8
-harmful = true
-weight = 5
+script = ExtResource("1_lkbix")
+title = "Botol Misterius"
+description = "Sebuah botol berisi tinta berkilau tergeletak di lantai. Cairannya bergerak sendiri, seperti memanggil Nira."
+accept_text = "Buka botolnya"
+leave_text = "Biarkan saja"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_ieyvy"), SubResource("Resource_vf5k2"), SubResource("Resource_xldyn"), SubResource("Resource_pgtic"), SubResource("Resource_8uux6"), SubResource("Card_evt_0")])
 
 [sub_resource type="Resource" id="Resource_whjw0"]
-script = ExtResource("1_08bjt")
-effect = 9
-harmful = true
+script = ExtResource("2_haben")
+effect = 1
+text = "Ada alat gambar yang masih bagus!"
 
 [sub_resource type="Resource" id="Resource_uhvqa"]
-script = ExtResource("1_08bjt")
-effect = 10
+script = ExtResource("2_haben")
+effect = 3
+text = "Lacinya penuh alat gambar. Pilih satu."
+choices = 2
 
 [sub_resource type="Resource" id="Resource_5v5cw"]
-script = ExtResource("1_08bjt")
-effect = 11
-amount = 100
+script = ExtResource("2_haben")
+effect = 6
+text = "Ada alat yang lebih bagus, tapi kamu harus meninggalkan satu milikmu."
+weight = 8
 
 [sub_resource type="Resource" id="Resource_ea0hr"]
-script = ExtResource("1_08bjt")
+script = ExtResource("2_haben")
+effect = 7
+text = "Lacinya menjepit tanganmu! Salah satu alatmu jatuh ke celah."
+harmful = true
+
+[sub_resource type="Resource" id="Resource_8rl64"]
+script = ExtResource("1_lkbix")
+title = "Meja Gambar Tua"
+description = "Sebuah meja gambar penuh debu. Lacinya sedikit terbuka."
+accept_text = "Periksa lacinya"
+leave_text = "Lanjut berjalan"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_whjw0"), SubResource("Resource_uhvqa"), SubResource("Resource_5v5cw"), SubResource("Resource_ea0hr"), SubResource("Card_evt_1")])
+
+[sub_resource type="Resource" id="Resource_htvtw"]
+script = ExtResource("2_haben")
+effect = 10
+text = "Sentuhannya membuat salah satu kartumu bertahan di tangan."
+
+[sub_resource type="Resource" id="Resource_em0gv"]
+script = ExtResource("2_haben")
+effect = 5
+text = "Ia menyobek satu kartu dan menggantinya dengan dua yang baru."
+amount = 2
+
+[sub_resource type="Resource" id="Resource_kefwp"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Ia menunjukkan tiga lukisan terbaiknya. Ambil satu."
+high_rarity = true
+
+[sub_resource type="Resource" id="Resource_q4y7d"]
+script = ExtResource("2_haben")
+effect = 8
+text = "Ia melukis ulang SEMUA kartumu dengan gayanya sendiri!"
+harmful = true
+weight = 4
+
+[sub_resource type="Resource" id="Resource_vpfqo"]
+script = ExtResource("2_haben")
+effect = 9
+text = "Goresannya membuat salah satu kartumu rapuh."
+harmful = true
+
+[sub_resource type="Resource" id="Resource_xm2ex"]
+script = ExtResource("1_lkbix")
+title = "Pelukis Tanpa Wajah"
+description = "Seorang pelukis tanpa wajah menawarkan diri untuk \"memperbaiki\" kartumu."
+accept_text = "Serahkan kartumu"
+leave_text = "Tolak dengan sopan"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_htvtw"), SubResource("Resource_em0gv"), SubResource("Resource_kefwp"), SubResource("Resource_q4y7d"), SubResource("Resource_vpfqo")])
+
+[sub_resource type="Resource" id="Resource_0thkh"]
+script = ExtResource("2_haben")
+effect = 13
+text = "Tinta yang sejuk memulihkan tenagamu."
+amount = 30
+
+[sub_resource type="Resource" id="Resource_q8f0o"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Dari dasar kolam muncul tiga kartu. Ambil satu."
+
+[sub_resource type="Resource" id="Resource_o3v14"]
+script = ExtResource("2_haben")
+effect = 15
+text = "Tintanya mendidih! Tanganmu terbakar."
+amount = 10
+harmful = true
+
+[sub_resource type="Resource" id="Resource_1jt1k"]
+script = ExtResource("2_haben")
 effect = 12
+text = "Kolam menyedot sebagian Ink Droplet-mu."
+amount = 50
+harmful = true
+
+[sub_resource type="Resource" id="Resource_xveeo"]
+script = ExtResource("1_lkbix")
+title = "Kolam Tinta"
+description = "Kolam tinta yang tenang memantulkan wajah Nira."
+accept_text = "Celupkan tangan"
+leave_text = "Menjauh"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_0thkh"), SubResource("Resource_q8f0o"), SubResource("Resource_o3v14"), SubResource("Resource_1jt1k")])
+
+[sub_resource type="Resource" id="Resource_c6imb"]
+script = ExtResource("2_haben")
+effect = 4
+text = "Kamu menemukan teknik yang lebih rapi. Buang 1 kartu dari deck."
+
+[sub_resource type="Resource" id="Resource_jdcow"]
+script = ExtResource("2_haben")
+text = "Dua halaman terlepas dan berubah jadi kartu."
+amount = 2
+
+[sub_resource type="Resource" id="Resource_n5c0s"]
+script = ExtResource("2_haben")
+effect = 9
+text = "Halaman itu terkutuk. Salah satu kartumu jadi rapuh."
+harmful = true
+
+[sub_resource type="Resource" id="Resource_v0g6t"]
+script = ExtResource("1_lkbix")
+title = "Rak Buku Berdebu"
+description = "Rak buku tua berisi sketsa-sketsa lama yang menguning."
+accept_text = "Ambil satu buku"
+leave_text = "Abaikan"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_c6imb"), SubResource("Resource_jdcow"), SubResource("Resource_n5c0s"), SubResource("Card_evt_2")])
+
+[sub_resource type="Resource" id="Resource_ktyy4"]
+script = ExtResource("2_haben")
+effect = 1
+text = "Ternyata benar-benar gratis!"
+
+[sub_resource type="Resource" id="Resource_va0gk"]
+script = ExtResource("2_haben")
+effect = 11
+text = "Ia menjatuhkan kantong Ink Droplet lalu menghilang."
+amount = 150
+
+[sub_resource type="Resource" id="Resource_q8gcf"]
+script = ExtResource("2_haben")
+effect = 12
+text = "Penipu! Ink Droplet-mu dicuri."
 amount = 100
 harmful = true
 
+[sub_resource type="Resource" id="Resource_vooeb"]
+script = ExtResource("2_haben")
+effect = 7
+text = "Ia \"meminjam\" salah satu alatmu dan tidak kembali."
+harmful = true
+
+[sub_resource type="Resource" id="Resource_d2u4v"]
+script = ExtResource("1_lkbix")
+title = "Pedagang Bayangan"
+description = "Sosok bayangan menawarkan barang \"gratis\". Senyumnya mencurigakan."
+accept_text = "Terima tawarannya"
+leave_text = "Tolak"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_ktyy4"), SubResource("Resource_va0gk"), SubResource("Resource_q8gcf"), SubResource("Resource_vooeb"), SubResource("Card_evt_3")])
+
+[sub_resource type="Resource" id="Resource_6r3ss"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Kertas itu berubah jadi tiga kartu. Pilih satu."
+
+[sub_resource type="Resource" id="Resource_wb064"]
+script = ExtResource("2_haben")
+effect = 10
+text = "Kertasnya menempel pada salah satu kartumu dan membuatnya bertahan."
+
+[sub_resource type="Resource" id="Resource_45bp6"]
+script = ExtResource("2_haben")
+effect = 15
+text = "Kertasnya tajam! Tanganmu tergores."
+amount = 8
+harmful = true
+
+[sub_resource type="Resource" id="Resource_n7df1"]
+script = ExtResource("1_lkbix")
+title = "Kertas Melayang"
+description = "Selembar kertas melayang-layang, seperti ingin ditangkap."
+accept_text = "Tangkap kertasnya"
+leave_text = "Biarkan terbang"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_6r3ss"), SubResource("Resource_wb064"), SubResource("Resource_45bp6")])
+
+[sub_resource type="Resource" id="Resource_k4geo"]
+script = ExtResource("2_haben")
+effect = 11
+text = "Isinya Ink Droplet!"
+amount = 120
+
+[sub_resource type="Resource" id="Resource_u84bb"]
+script = ExtResource("2_haben")
+effect = 1
+text = "Di dalamnya ada alat gambar."
+
+[sub_resource type="Resource" id="Resource_n14xf"]
+script = ExtResource("2_haben")
+effect = 14
+text = "Di dalamnya ada alat legendaris!"
+weight = 3
+
+[sub_resource type="Resource" id="Resource_koift"]
+script = ExtResource("2_haben")
+effect = 15
+text = "Jebakan! Duri keluar dari gembok."
+amount = 12
+harmful = true
+
+[sub_resource type="Resource" id="Resource_2o3na"]
+script = ExtResource("1_lkbix")
+title = "Peti Terkunci"
+description = "Peti kecil dengan gembok berkarat. Ada suara gemerincing di dalamnya."
+accept_text = "Paksa buka"
+outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_k4geo"), SubResource("Resource_u84bb"), SubResource("Resource_n14xf"), SubResource("Resource_koift"), SubResource("Card_evt_4")])
+
 [resource]
-script = ExtResource("2_lkbix")
-descriptions = PackedStringArray("Sebuah halaman sketsa melayang di udara. Tintanya masih basah dan berbisik pelan...", "Nira menemukan meja gambar tua yang ditinggalkan seseorang. Beberapa alat masih tergeletak di sana.", "Bayangan bentuk-bentuk dasar menari di dinding Abyss, menawarkan sesuatu sebagai ganti sesuatu.", "Seorang pelukis tanpa wajah menyodorkan kuasnya. \"Pilih dengan bijak,\" katanya.")
-options = Array[ExtResource("1_08bjt")]([SubResource("Resource_haben"), SubResource("Resource_ixp0y"), SubResource("Resource_ieyvy"), SubResource("Resource_vf5k2"), SubResource("Resource_xldyn"), SubResource("Resource_pgtic"), SubResource("Resource_8uux6"), SubResource("Resource_gmc7d"), SubResource("Resource_whjw0"), SubResource("Resource_uhvqa"), SubResource("Resource_5v5cw"), SubResource("Resource_ea0hr")])
-heal_tiers = PackedInt32Array(20, 35, 50, 70)
+script = ExtResource("3_ixp0y")
+scenarios = Array[ExtResource("1_lkbix")]([SubResource("Resource_gmc7d"), SubResource("Resource_8rl64"), SubResource("Resource_xm2ex"), SubResource("Resource_xveeo"), SubResource("Resource_v0g6t"), SubResource("Resource_d2u4v"), SubResource("Resource_n7df1"), SubResource("Resource_2o3na")])

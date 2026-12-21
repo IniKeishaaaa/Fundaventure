@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "tusukan_penyerap"
+display_name = "Tusukan Penyerap"
+ink_cost = 1
+type = 0
+rarity = 1
+description = "Serang 8\nPulih 50%"
+detail = "Damage 8. Pulih HP 50% dari damage yang masuk ke HP musuh."
+fx = {
+"dmg": 8,
+"lifesteal": 0.5
+}

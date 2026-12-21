@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_n5fib"]
 [ext_resource type="Texture2D" path="res://assets/textures/enemies/empowered_brawler.png" id="4_p0eat"]
 
+[ext_resource type="SpriteFrames" path="res://assets/animations/empowered_brawler/empowered_brawler_idle.tres" id="99_idle"]
 [sub_resource type="Resource" id="Resource_ot6xq"]
 script = ExtResource("1_bpnkk")
 display_name = "Pukulan Ringan"
@@ -33,8 +34,9 @@ script = ExtResource("1_bpnkk")
 display_name = "Kokohkan"
 kind = 2
 status = "fortified"
-stacks = 1
+stacks = 3
 target = 1
+cooldown = 2
 
 [sub_resource type="Resource" id="Resource_hg33i"]
 script = ExtResource("1_bpnkk")
@@ -51,7 +53,9 @@ display_name = "Empowered Brawler"
 description = "Brawler yang diperkuat Voura. Perisainya tebal dan membalas setiap pukulan."
 category = 1
 sprite = ExtResource("4_p0eat")
-visual_size = Vector2(220, 220)
+idle_frames = ExtResource("99_idle")
+float_height = 50.0
+visual_size = Vector2(250, 250)
 max_hp = 1200
 attack = 8
 actions = Array[ExtResource("1_bpnkk")]([SubResource("Resource_ot6xq"), SubResource("Resource_sdiut"), SubResource("Resource_tbkc6"), SubResource("Resource_vrqe0"), SubResource("Resource_iysw1"), SubResource("Resource_hg33i")])

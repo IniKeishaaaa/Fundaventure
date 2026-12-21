@@ -70,15 +70,22 @@ static func make_button(text: String, min_size := Vector2(200, 46), font_size :=
 
 
 ## Kartu yang diperbesar (untuk pilihan reward / inventory).
+const BIG_CARD_LIFT := 0.4   # kartu besar di popup naik 40% dari kartu di tangan
+
+
 static func make_big_card(card: CardData, scale_k := 1.4) -> Dictionary:
 	var holder := VBoxContainer.new()
 	holder.add_theme_constant_override("separation", 4)
 	var box := Control.new()
-	box.custom_minimum_size = CardUI.CARD_SIZE * scale_k
+	# ruang di atas kartu untuk efek naik saat disorot (supaya tidak menimpa judul popup)
+	var room := (CardUI.HOVER_LIFT * BIG_CARD_LIFT + CardUI.CARD_SIZE.y * (CardUI.HOVER_SCALE - 1.0) / 2.0) * scale_k
+	box.custom_minimum_size = CardUI.CARD_SIZE * scale_k + Vector2(0, room)
 	var ui := CardUI.new()
 	ui.setup(card, true)
+	ui.hover_lift_mult = BIG_CARD_LIFT
 	ui.size = CardUI.CARD_SIZE
 	ui.pivot_offset = Vector2.ZERO
+	ui.position = Vector2(0, room)
 	ui.scale = Vector2.ONE * scale_k
 	box.add_child(ui)
 	holder.add_child(box)

@@ -9,8 +9,8 @@ display_name = "Letupan Kering"
 ink_cost = 2
 type = 3
 rarity = 1
-description = "2 dmg per Dried Ink di musuh"
-detail = "Dealt 2 dmg for every stack of Dried ink on enemy"
+description = "Serang 3 per\nDried musuh"
+detail = "Beri 3 damage per stack Dried Ink di musuh itu."
 fx = {
-"dmg_per_dried": 2
+"dmg_per_dried": 3
 }

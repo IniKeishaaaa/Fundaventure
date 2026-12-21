@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DrawingToolData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/compass.png" id="ic_1"]
 [ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_gvwev"]
 
 [resource]
 script = ExtResource("1_gvwev")
+icon = ExtResource("ic_1")
 id = "drawing_compass"
 display_name = "Drawing Compass"
 description = "Efek kartu x2 saat menggambar lingkaran. Peluang 5% per stack."
@@ -11,4 +13,6 @@ price = 100
 effect = 0
 max_stack = 5
 shapes = PackedStringArray("circle")
+max_selected_shapes = 2
+status_keys = PackedStringArray()
 evolves_to = "reinforced_compass"

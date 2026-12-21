@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_action.gd" id="1_a"]
+[ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="2_d"]
+[ext_resource type="Resource" path="res://data/enemies/ai/ai_voura_attack.tres" id="3_ai"]
+[ext_resource type="Texture2D" path="res://assets/textures/enemies/voura/voura_scythe.png" id="4_t"]
+
+[sub_resource type="Resource" id="Act_0"]
+script = ExtResource("1_a")
+display_name = "Tebasan Sabit"
+atk_mult = 3.5
+
+[sub_resource type="Resource" id="Act_1"]
+script = ExtResource("1_a")
+display_name = "Sabetan Beruntun"
+tier = 1
+atk_mult = 2.0
+hits = 3
+
+[sub_resource type="Resource" id="Act_2"]
+script = ExtResource("1_a")
+display_name = "Panen Bentuk"
+tier = 2
+atk_mult = 7.5
+cooldown = 3
+
+[resource]
+script = ExtResource("2_d")
+id = "voura_scythe"
+display_name = "Sabit Voura"
+description = "Alat Voura. Serangan besar dan beruntun."
+category = 2
+sprite = ExtResource("4_t")
+part_role = "attack"
+revive_weight = 50
+part_info_side = -1
+visual_size = Vector2(520, 580)
+spawn_in_rooms = false
+max_hp = 1000
+attack = 10
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2")])
+ai = ExtResource("3_ai")

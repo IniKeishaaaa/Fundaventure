@@ -10,8 +10,8 @@ ink_cost = 2
 type = 3
 rarity = 2
 value = 5
-description = "5 dmg ke semua musuh, +1 Inked"
-detail = "Dealt 5 dmg to all enemies and give them 1 stack of Inked"
+description = "Serang 5 semua\n+1 Inked"
+detail = "Beri 5 damage dan 1 Inked ke semua musuh."
 fx = {
 "all_enemies": true,
 "dmg": 5,

@@ -21,6 +21,9 @@ config/features=PackedStringArray("4.7")
 [autoload]
 
 RunStateMap="*uid://v2wfd42p2dsh"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
+SceneTransition="*res://scripts/autoload/scene_transition.gd"
+GameMenu="*res://scripts/autoload/game_menu.gd"
 
 [display]
 

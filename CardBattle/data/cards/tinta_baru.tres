@@ -9,7 +9,7 @@ display_name = "Tinta Baru"
 ink_cost = 0
 type = 2
 description = "+1 New Ink"
-detail = "Gain 1 stack of New ink"
+detail = "Dapat 1 stack New Ink (heal 5 di awal turn berikutnya)."
 fx = {
 "new_ink": 1
 }

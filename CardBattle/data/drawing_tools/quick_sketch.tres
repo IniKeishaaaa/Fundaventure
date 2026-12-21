@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DrawingToolData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/drawing_tools/quick_sketch.png" id="ic_1"]
+[ext_resource type="Script" path="res://scripts/features/drawing_tools/drawing_tool_data.gd" id="1_mcy8h"]
+
+[resource]
+script = ExtResource("1_mcy8h")
+icon = ExtResource("ic_1")
+id = "quick_sketch"
+display_name = "Quick Sketch"
+description = "Setiap memainkan 3 kartu dalam satu turn: +1 ink per stack."
+rarity = 2
+price = 200
+effect = 10
+max_stack = 2
+value = 1
+shapes = PackedStringArray()
+status_keys = PackedStringArray()
+combo_count = 3

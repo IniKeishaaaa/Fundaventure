@@ -19,8 +19,10 @@ static var shapes: Array[String] = []
 static var inventory := RunInventory.new()
 static var hp := 0
 static var max_hp := 0
+static var deck_packs: Array[String] = []   # id paket deck yang dipakai run ini
 static var current_room: RoomConfig.Type = RoomConfig.Type.NORMAL
 static var battles_won := 0
+static var elite_defeated := false   # Elite sudah dikalahkan -> battle normal berikutnya lebih ramai
 static var rooms_entered := 0
 ## Pure Ink yang didapat di run ini (sudah langsung masuk ke MetaProgress) + rinciannya untuk layar akhir.
 static var pure_ink_earned := 0
@@ -55,7 +57,7 @@ static func room_config(type: RoomConfig.Type = current_room) -> RoomConfig:
 
 
 ## Mulai run baru: inventory, HP, dan deck kembali ke awal.
-static func start_new_run(selected_shapes: Array) -> void:
+static func start_new_run(selected_shapes: Array, pack_ids: Array = []) -> void:
 	var cfg := config()
 	shapes.assign(selected_shapes if not selected_shapes.is_empty() else ALL_SHAPES)
 	inventory = RunInventory.new()
@@ -64,10 +66,19 @@ static func start_new_run(selected_shapes: Array) -> void:
 	for card in cfg.starter_deck:
 		if card != null:
 			inventory.deck.append(card.make_instance())
+	# Paket deck yang dicentang di menu (data/decks/*.tres)
+	deck_packs.clear()
+	for pack in cfg.deck_packs:
+		if pack != null and pack_ids.has(pack.id) and MetaProgress.is_pack_unlocked(pack):
+			deck_packs.append(pack.id)
+			for card in pack.cards:
+				if card != null:
+					inventory.deck.append(card.make_instance())
 	max_hp = cfg.player_max_hp + MetaProgress.bonus_max_hp()   # + upgrade permanen
 	hp = max_hp
 	current_room = RoomConfig.Type.NORMAL
 	battles_won = 0
+	elite_defeated = false
 	rooms_entered = 0
 	pure_ink_earned = 0
 	pure_ink_breakdown.clear()
@@ -84,6 +95,7 @@ static func end_run(won := false) -> void:
 		MetaProgress.record_run(won)
 	last_run_won = won
 	active = false
+	RunSave.delete_save()   # run yang sudah selesai tidak bisa dilanjutkan
 	inventory = RunInventory.new()
 	var map := map_state()
 	if map != null:
@@ -113,6 +125,7 @@ static func on_battle_won(room_type: RoomConfig.Type) -> void:
 		RoomConfig.Type.NORMAL:
 			earn_pure_ink(mc.normal_battle_win, "Battle normal")
 		RoomConfig.Type.ELITE:
+			elite_defeated = true
 			earn_pure_ink(mc.elite_battle_win, "Battle elite")
 		RoomConfig.Type.BOSS:
 			earn_pure_ink(mc.boss_battle_win, "Boss dikalahkan")

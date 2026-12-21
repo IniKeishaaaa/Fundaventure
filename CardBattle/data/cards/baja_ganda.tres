@@ -9,9 +9,9 @@ display_name = "Baja Ganda"
 ink_cost = 2
 type = 2
 rarity = 2
-description = "+3 Fortified, punya shield +1 lagi"
-detail = "Gain 3 stacks of Fortified shield, if you have shield, gain 1 more"
+description = "+4 Fortified\n+2 kalau ada Shield"
+detail = "Dapat 4 Fortified, +2 lagi kalau kamu punya shield."
 fx = {
-"fortified": 3,
-"fortified_if_shield": 1
+"fortified": 4,
+"fortified_if_shield": 2
 }

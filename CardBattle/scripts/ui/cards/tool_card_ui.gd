@@ -3,10 +3,11 @@ extends Button
 ## Kotak satu drawing tool: nama (warna rarity), rarity, stack, dan deskripsi efek.
 ## Dipakai di popup reward dan inventory.
 
-const BOX_SIZE := Vector2(230, 170)
+const BOX_SIZE := Vector2(240, 230)
 
 
-func setup(t: DrawingToolData, status_text := "", stacks := 0) -> void:
+## show_desc = false: versi ringkas tanpa deskripsi (toko: deskripsi tampil di panel detail).
+func setup(t: DrawingToolData, status_text := "", stacks := 0, show_desc := true) -> void:
 	custom_minimum_size = BOX_SIZE
 	focus_mode = Control.FOCUS_NONE
 	text = ""
@@ -34,6 +35,13 @@ func setup(t: DrawingToolData, status_text := "", stacks := 0) -> void:
 	box.offset_bottom = -8
 	add_child(box)
 	var ink := Color(0.1, 0.1, 0.18)
+	if t.icon != null:
+		var icon := TextureRect.new()
+		icon.texture = t.icon
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(0, 62)
+		box.add_child(icon)
 	var title := ModalPanel.make_label(t.display_name, 20, Rarity.color(t.rarity).darkened(0.35), true)
 	box.add_child(title)
 	var sub := Rarity.label(t.rarity)
@@ -47,7 +55,10 @@ func setup(t: DrawingToolData, status_text := "", stacks := 0) -> void:
 	var desc := ModalPanel.make_label(t.description, 15, ink, true)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(desc)
+	if show_desc:
+		box.add_child(desc)
+	else:
+		desc.free()
 	if status_text != "":
 		box.add_child(ModalPanel.make_label(status_text, 16, Color(0.75, 0.35, 0.1), true))
 	for l in box.get_children():

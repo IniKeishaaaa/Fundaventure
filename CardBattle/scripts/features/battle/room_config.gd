@@ -17,6 +17,11 @@ enum Type { NORMAL, ELITE, BOSS }
 @export var normal_max: int = 2
 ## Peluang +1 musuh normal tambahan (GDD elite room: kadang 1 elite + 2 normal)
 @export_range(0.0, 1.0) var extra_normal_chance: float = 0.0
+## Setelah Elite dikalahkan: jumlah musuh normal diganti angka ini (-1 = tidak berubah)
+@export var post_elite_normal_min: int = -1
+@export var post_elite_normal_max: int = -1
+## Setelah Elite: peluang +1 musuh normal tambahan
+@export_range(0.0, 1.0) var post_elite_extra_chance: float = 0.0
 
 @export_group("Gambar")
 ## Toleransi jarak goresan dari garis panduan (persen ukuran bentuk). Makin kecil = makin sulit
@@ -36,3 +41,5 @@ enum Type { NORMAL, ELITE, BOSS }
 @export var tool_picks: int = 1
 ## Peluang salah satu pilihan tool diganti tool evolve acak (GDD elite: chance sangat kecil)
 @export_range(0.0, 1.0) var evolved_tool_chance: float = 0.0
+## Heal setelah menang (persen max HP, 0 = tidak)
+@export_range(0.0, 1.0, 0.01) var heal_percent_reward: float = 0.0

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_jgjwv"]
+
+[resource]
+script = ExtResource("1_jgjwv")
+id = "mata_tajam"
+display_name = "Mata Tajam"
+type = 2
+rarity = 1
+description = "+3 Piercing"
+detail = "Dapat 3 stack Piercing."
+ink_cost = 2
+fx = {
+"piercing": 3
+}

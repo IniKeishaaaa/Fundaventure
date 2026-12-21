@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/features/enemies/enemy_data.gd" id="3_tq6n6"]
 [ext_resource type="Texture2D" path="res://assets/textures/enemies/brawler.png" id="4_dt6oq"]
 
+[ext_resource type="SpriteFrames" path="res://assets/animations/brawler/brawler_idle.tres" id="99_idle"]
 [sub_resource type="Resource" id="Resource_tc1la"]
 script = ExtResource("1_h7wor")
 display_name = "Pukulan Ringan"
@@ -28,6 +29,8 @@ id = "brawler"
 display_name = "Brawler"
 description = "Kotak penjaga Abyss. Pukulannya berat, berlindung di balik perisai saat terdesak."
 sprite = ExtResource("4_dt6oq")
+idle_frames = ExtResource("99_idle")
+float_height = 45.0
 visual_size = Vector2(190, 190)
 max_hp = 520
 actions = Array[ExtResource("1_h7wor")]([SubResource("Resource_tc1la"), SubResource("Resource_adtts"), SubResource("Resource_10pj0")])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_cac55"]
+
+[resource]
+script = ExtResource("1_cac55")
+id = "tusukan_pamungkas"
+display_name = "Tusukan Pamungkas"
+ink_cost = 2
+rarity = 2
+value = 6
+description = "Serang 6\n+4/Piercing\nTembus shield"
+detail = "Damage 6 + 4 per stack Piercing, menembus shield penuh. Lalu semua Piercing hilang."
+fx = {
+"consume_all_piercing": true,
+"dmg": 6,
+"dmg_per_piercing": 4,
+"full_pierce": true
+}

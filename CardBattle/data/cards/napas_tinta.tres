@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "napas_tinta"
+display_name = "Napas Tinta"
+ink_cost = 1
+type = 2
+rarity = 1
+description = "Pulih 5 HP\n+3 New Ink"
+detail = "Pulih 5 HP sekarang dan dapat 3 New Ink."
+fx = {
+"heal": 5,
+"new_ink": 3
+}

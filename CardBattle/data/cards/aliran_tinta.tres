@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_opv31"]
+
+[resource]
+script = ExtResource("1_opv31")
+id = "aliran_tinta"
+display_name = "Aliran Tinta"
+type = 2
+rarity = 2
+description = "Kartu di tangan\ncost -1"
+detail = "Semua kartu di tanganmu cost -1 sampai akhir turn."
+fx = {
+"hand_cost_minus": 1
+}

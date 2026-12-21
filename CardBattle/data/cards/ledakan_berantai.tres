@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/cards/card_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = "ledakan_berantai"
+display_name = "Ledakan Berantai"
+ink_cost = 2
+type = 0
+rarity = 2
+description = "Ledakkan semua\n3 / stack"
+detail = "Ledakkan debuff di SEMUA musuh. Tiap stack = 3 damage (tembus shield)."
+fx = {
+"all_enemies": true,
+"detonate": 3
+}

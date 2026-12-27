@@ -37,13 +37,7 @@ func setup(title_text: String, cards: Array, count: int) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.13, 0.11, 0.18, 0.97)
-	style.border_color = Color(0.85, 0.75, 0.5)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", PaperUI.paper_box())
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -54,11 +48,12 @@ func setup(title_text: String, cards: Array, count: int) -> void:
 	title.text = title_text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", PaperUI.INK)
 	root.add_child(title)
 
 	_info = Label.new()
 	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_info.modulate = Color(1, 1, 1, 0.7)
+	_info.add_theme_color_override("font_color", PaperUI.MUTED_INK)
 	root.add_child(_info)
 
 	# Margin atas supaya kartu yang naik saat disorot tidak terpotong scroll
@@ -88,7 +83,8 @@ func setup(title_text: String, cards: Array, count: int) -> void:
 
 	_confirm = Button.new()
 	_confirm.text = "Konfirmasi"
-	_confirm.custom_minimum_size = Vector2(180, 42)
+	_confirm.custom_minimum_size = Vector2(180, 46)
+	PaperUI.style_button(_confirm, 22, true)
 	_confirm.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_confirm.pressed.connect(_on_confirm)
 	root.add_child(_confirm)

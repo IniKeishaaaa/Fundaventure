@@ -11,7 +11,7 @@ const STATUS_NAMES := {
 const STATUS_DESC := {
 	"piercing": "Tiap pukulan +1 damage per stack, dan 10% damage per stack menembus shield (maks 50%). Bertahan sampai battle selesai.",
 	"fortified": "Tiap pukulan yang diterima -1 damage per stack. Berkurang 1 tiap awal giliran.",
-	"counter": "Setelah giliran lawan, balas damage yang diterima + 2 per stack. Semua stack terpakai.",
+	"counter": "Tiap kena serangan (meski diblok), balas 3 damage per stack. Lalu stack berkurang 25% (min 1).",
 	"new_ink": "Heal 5 HP per stack di awal giliran berikutnya.",
 	"inked": "Tiap pukulan yang diberikan -1 damage per stack. Berkurang 1 tiap akhir giliran.",
 	"dried": "Tiap dapat shield, shield -2 per stack. Berkurang 1 tiap akhir giliran.",

@@ -31,11 +31,85 @@ static func roll_battle_reward(room: RoomConfig, inventory: RunInventory, shapes
 	return reward
 
 
-## `count` kartu berbeda, diundi berdasarkan rarity.
+## Kartu bertema paket yang dicentang di awal run punya bobot x (1 + PACK_THEME_BIAS).
+## 1.5 = 2.5x lebih sering. Paket "ofensif" juga menarik semua kartu serangan.
+const PACK_THEME_BIAS := 1.5
+const THEME_KEYS := {
+	"benteng": ["shield", "held_shield", "fortified", "counter", "shield_per_fortified", "shield_per_offensive_card",
+		"shield_per_enemy", "dmg_from_shield", "dmg_per_fortified", "dmg_per_shield_card", "counter_release",
+		"double_counter", "consume_counter", "dmg_per_counter", "fortified_if_shield", "shield_tax",
+		"shield_each_turn", "fortified_each_turn", "counter_each_turn", "counter_on_hit"],
+	"ofensif": ["piercing", "dmg_per_piercing", "full_pierce", "consume_all_piercing", "shield_per_piercing",
+		"piercing_each_turn", "hits", "held_dmg", "dmg_mult_below_half"],
+	"defensif": ["new_ink", "heal", "lifesteal", "ink", "hp_cost", "new_ink_to_ink", "ink_per_discard",
+		"new_ink_low_hp", "new_ink_each_turn", "ink_each_turn", "draw"],
+	"debuff": ["inked", "dried", "vulnerable", "detonate", "double_debuffs", "dmg_per_debuff", "dmg_per_inked",
+		"dmg_per_dried", "vulnerable_all_each_turn"],
+}
+
+
+## Tema kartu (benteng / ofensif / defensif / debuff) dari efeknya.
+static func card_themes(card: CardData) -> Array:
+	var out: Array = []
+	var keys: Array = card.fx.keys()
+	if card.fx.has("passive"):
+		keys.append(str(card.fx["passive"]))
+	for theme in THEME_KEYS:
+		for k in THEME_KEYS[theme]:
+			if keys.has(k):
+				out.append(theme)
+				break
+	if card.type == CardData.Type.OFFENSIVE and not out.has("ofensif"):
+		out.append("ofensif")
+	if card.type == CardData.Type.DEBUFF and not out.has("debuff"):
+		out.append("debuff")
+	return out
+
+
+## Tema dari paket yang dipakai run ini ("ofensif_advance" -> "ofensif").
+static func run_themes() -> Array:
+	var out: Array = []
+	for id in RunState.deck_packs:
+		var t := str(id).trim_suffix("_advance")
+		if not out.has(t):
+			out.append(t)
+	return out
+
+
+## `count` kartu berbeda, diundi berdasarkan rarity x tema paket pilihan.
 static func roll_cards(count: int, weights: PackedInt32Array = PackedInt32Array()) -> Array:
 	if weights.is_empty():
 		weights = RunState.config().rarity_weights
-	return Rarity.pick_many(CardDatabase.all_templates(), count, weights)
+	var themes := run_themes()
+	if themes.is_empty():
+		return Rarity.pick_many(CardDatabase.all_templates(), count, weights)
+	var pool: Array = CardDatabase.all_templates().duplicate()
+	var out: Array = []
+	while out.size() < count and not pool.is_empty():
+		var total := 0.0
+		var w: Array = []
+		for c in pool:
+			var base := float(weights[clampi(c.rarity, 0, weights.size() - 1)])
+			var fits := false
+			for t in card_themes(c):
+				if themes.has(t):
+					fits = true
+					break
+			var x := base * (1.0 + PACK_THEME_BIAS if fits else 1.0)
+			w.append(x)
+			total += x
+		if total <= 0.0:
+			break
+		var roll := randf() * total
+		var idx := pool.size() - 1
+		for i in pool.size():
+			roll -= w[i]
+			if roll <= 0.0:
+				idx = i
+				break
+		out.append(pool[idx])
+		pool.remove_at(idx)
+	return out
 
 
 ## `count` kartu acak (boleh sama), diundi berdasarkan rarity. Untuk hadiah "dapat kartu random".

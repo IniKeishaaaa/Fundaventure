@@ -31,13 +31,7 @@ func setup(title_text: String, cards: Array, note: String = "", sort_cards: bool
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.13, 0.11, 0.18, 0.97)
-	style.border_color = Color(0.85, 0.75, 0.5)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", PaperUI.paper_box())
 	center.add_child(panel)
 
 	var root := VBoxContainer.new()
@@ -48,13 +42,14 @@ func setup(title_text: String, cards: Array, note: String = "", sort_cards: bool
 	title.text = "%s (%d)" % [title_text, cards.size()]
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", PaperUI.INK)
 	root.add_child(title)
 
 	if note != "":
 		var note_label := Label.new()
 		note_label.text = note
 		note_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		note_label.modulate = Color(1, 1, 1, 0.65)
+		note_label.add_theme_color_override("font_color", PaperUI.MUTED_INK)
 		root.add_child(note_label)
 
 	var list: Array = cards.duplicate()
@@ -83,6 +78,7 @@ func setup(title_text: String, cards: Array, note: String = "", sort_cards: bool
 		empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		empty.custom_minimum_size = Vector2(width, 120)
 		empty.add_theme_font_size_override("font_size", 22)
+		empty.add_theme_color_override("font_color", PaperUI.MUTED_INK)
 		scroll.add_child(empty)
 	else:
 		var grid := GridContainer.new()
@@ -98,7 +94,8 @@ func setup(title_text: String, cards: Array, note: String = "", sort_cards: bool
 
 	var close := Button.new()
 	close.text = "Tutup"
-	close.custom_minimum_size = Vector2(160, 40)
+	close.custom_minimum_size = Vector2(160, 44)
+	PaperUI.style_button(close, 22)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(_close)
 	root.add_child(close)

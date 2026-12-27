@@ -32,9 +32,18 @@ display_name = "Kanvas Kosong"
 kind = 2
 status = "painted"
 stacks = 1
-weight = 3
-cooldown = 5
-min_turn = 3
+weight = 1
+cooldown = 6
+min_turn = 4
+
+[sub_resource type="Resource" id="Act_4"]
+script = ExtResource("1_a")
+display_name = "Kutukan Halaman"
+tier = 1
+atk_mult = 2.2
+status = "inked"
+stacks = 1
+cooldown = 2
 
 [resource]
 script = ExtResource("2_d")
@@ -48,7 +57,7 @@ revive_weight = 10
 part_info_side = 1
 visual_size = Vector2(520, 580)
 spawn_in_rooms = false
-max_hp = 800
+max_hp = 1000
 attack = 9
-actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3")])
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3"), SubResource("Act_4")])
 ai = ExtResource("3_ai")

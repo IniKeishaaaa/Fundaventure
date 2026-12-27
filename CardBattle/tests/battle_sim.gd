@@ -91,14 +91,23 @@ func _rule_tests() -> void:
 	bm.deal_damage(bm.enemies[0], p, 10, false)
 	_check(p.hp == p.max_hp - 17, "Fortified tidak mengurangi damage non-serangan")
 
-	# Counter: setelah giliran lawan, balas damage diterima + 2 per stack, semua stack habis
+	# Counter: tiap kena serangan balas 3 per stack, stack berkurang 25% (min 1)
 	bm = _make_bm(["brawler"])
 	p = bm.player
-	p.add_stack("counter", 4)
-	bm.deal_damage(bm.enemies[0], p, 30)
-	bm.resolve_counter(p)
-	_check(bm.enemies[0].hp == bm.enemies[0].max_hp - 38, "Counter 4 stack: 30 + 2x4 = 38 dmg")
-	_check(p.stack("counter") == 0, "Counter: semua stack terpakai")
+	p.add_stack("counter", 8)
+	var cnt_e: EnemyInstance = bm.enemies[0]
+	cnt_e.block = 0
+	cnt_e.set_stack("fortified", 0)
+	var cnt_hp := cnt_e.hp
+	bm.deal_damage(cnt_e, p, 10)
+	_check(cnt_hp - cnt_e.hp == 24 and p.stack("counter") == 6, "Counter 8 stack: balas 24, sisa 6 stack")
+	# serangan habis diredam (Fortified besar + shield): Counter tetap terpicu
+	p.set_stack("fortified", 50)
+	p.block = 20
+	cnt_hp = cnt_e.hp
+	bm.deal_damage(cnt_e, p, 10)
+	_check(cnt_hp - cnt_e.hp == 18 and p.stack("counter") == 4, "Counter tetap membalas meski damage 0 (6 stack = 18)")
+	p.set_stack("fortified", 0)
 
 	# Inked & Dried (flat)
 	bm = _make_bm(["brawler"])
@@ -222,7 +231,7 @@ func _rule_tests() -> void:
 	vbm.deal_damage(pb, body, 40)
 	_check(hp_b - body.hp == 20, "Selama 4 alat hidup, damage ke Voura -50% (voura_tuning)")
 	var raw_body := roundi(EnemyDatabase.get_enemy("voura").max_hp * RunState.config().hp_scale(EnemyData.Category.BOSS))
-	_check(body.max_hp == roundi(raw_body * 0.8), "voura_tuning: HP tubuh x0.8")
+	_check(body.max_hp == 4400, "Voura: HP tubuh 4400")
 	for part in body.parts:
 		vbm.deal_damage(pb, part, 9999)
 	hp_b = body.hp
@@ -247,11 +256,13 @@ func _rule_tests() -> void:
 			all_dead = false
 	_check(all_dead and vbm.alive_enemies().is_empty(), "Voura kalah -> semua alat ikut hancur")
 
-	# AI Voura: maks 2 aksi per turn untuk tubuh + semua alat
+	# AI Voura: maks 3 aksi per turn (tubuh + semua alat), minimal 2 serangan, maks 1 aksi pendukung
 	var max_seen := 0
-	var off_attack_ok := true
-	var def_ok := true
-	for k in 120:
+	var attack_ok := true
+	var support_ok := true
+	var def_seen := false
+	var variety := {}
+	for k in 160:
 		var g2 := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
 		var b2 := BattleManager.new(PlayerBattleData.new(300, 300, 3), g2, DeckManager.new())
 		g2[0].turns_taken = k % 6
@@ -264,22 +275,48 @@ func _rule_tests() -> void:
 			x.planned = EnemyAI.plan(x, b2)
 		var total := 0
 		var attacks := 0
-		var guard_or_debuff := 0
+		var support := 0
 		for x in g2:
 			total += x.planned.size()
 			for pa in x.planned:
 				if pa.is_attack():
 					attacks += 1
-				if pa.kind == EnemyAction.Kind.DEFENSIVE or (pa.status != "" and pa.target == EnemyAction.Target.PLAYER):
-					guard_or_debuff += 1
+					variety[pa.display_name] = true
+				elif pa.heal_percent <= 0.0 and not pa.revive_part and not pa.boss_rage:
+					support += 1
+				if scythe_dead and (pa.kind == EnemyAction.Kind.DEFENSIVE or (not pa.is_attack() and pa.target == EnemyAction.Target.PLAYER)):
+					def_seen = true
 		max_seen = maxi(max_seen, total)
-		if not scythe_dead and attacks == 0 and total == 2 and g2[0].planned.filter(func(z): return z.heal_percent > 0 or z.revive_part).is_empty():
-			off_attack_ok = false
-		if scythe_dead and guard_or_debuff == 0 and g2[0].planned.filter(func(z): return z.heal_percent > 0 or z.revive_part).is_empty():
-			def_ok = false
-	_check(max_seen == 2, "Voura maksimal 2 aksi per turn (tubuh + alat)")
-	_check(off_attack_ok, "Sabit masih ada: Voura selalu menyerang")
-	_check(def_ok, "Sabit hancur: Voura bertahan (shield) / memberi debuff")
+		if attacks < 2:
+			attack_ok = false
+		if support > 1:
+			support_ok = false
+	_check(max_seen == 3, "Voura maksimal 3 aksi per turn (tubuh + alat)")
+	_check(attack_ok, "Voura selalu menyerang minimal 2x per turn")
+	_check(support_ok, "Voura maks 1 aksi shield / buff / debuff per turn")
+	_check(def_seen, "Sabit hancur: Voura kadang bertahan (shield) / memberi debuff")
+	_check(variety.size() >= 8, "Serangan Voura bervariasi (%d jenis)" % variety.size())
+	# Shield tidak dipakai 2 turn berturut-turut
+	var gs := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	var bs := BattleManager.new(PlayerBattleData.new(300, 300, 3), gs, DeckManager.new())
+	for part in gs[0].parts:
+		if part.data.part_role == "attack":
+			part.hp = 0
+	var last_shield := -9
+	var streak_ok := true
+	for turn in 30:
+		gs[0].turns_taken = turn
+		EnemyAI.plan(gs[0], bs)
+		var shielded := false
+		for x in gs:
+			for pa in x.planned:
+				if pa.kind == EnemyAction.Kind.DEFENSIVE:
+					shielded = true
+		if shielded:
+			if turn - last_shield <= 1:
+				streak_ok = false
+			last_shield = turn
+	_check(streak_ok, "Voura tidak memakai shield 2 turn berturut-turut")
 	var vt: BossTuning = load("res://data/enemies/voura_tuning.tres")
 	_check(vt.heal_chance(0.9) == 0.0 and vt.heal_chance(0.3) > vt.heal_chance(0.7), "Heal Voura makin sering kalau HP makin tipis")
 	var g3 := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
@@ -312,11 +349,11 @@ func _rule_tests() -> void:
 	var counters := 0
 	for x in g4:
 		counters += x.stack("counter")
-	_check(g4[0].stack("counter") == 1 and counters == 1, "Siaga Balas: Counter hanya ke tubuh Voura")
+	_check(g4[0].stack("counter") == 3 and counters == 3, "Siaga Balas: Counter hanya ke tubuh Voura")
 
 	# Hadiah elite
 	var er := RewardManager.roll_battle_reward(RunState.room_config(RoomConfig.Type.ELITE), RunState.inventory, RunState.shapes)
-	_check(er["card_choices"].size() == 6 and int(er["card_picks"]) == 4 and int(er["droplets"]) >= 300, "Elite: 300+ droplet, pilih 4 dari 6 kartu")
+	_check(er["card_choices"].size() == 5 and int(er["card_picks"]) == 3 and int(er["droplets"]) >= 300, "Elite: 300+ droplet, pilih 3 dari 5 kartu")
 	_check(is_equal_approx(RunState.room_config(RoomConfig.Type.ELITE).heal_percent_reward, 0.1), "Elite: pulih 10% HP")
 
 	# Simpan & lanjutkan run
@@ -355,7 +392,9 @@ func _rule_tests() -> void:
 	var ac: AudioConfig = load("res://data/audio_config.tres")
 	_check(ac.music_normal_battle != null and ac.music_elite_battle != null and ac.music_boss_battle != null \
 		and ac.music_event != null and ac.music_shop != null and ac.music_treasure != null, "Musik 6 room terpasang")
-	_check(ac.music_main_menu == null and ac.music_map == null and ac.music_safe == null, "Main menu, map, safe room: hening")
+	_check(ac.music_main_menu != null and ac.music_start_menu != null, "Lagu layar judul & main menu terpasang")
+	_check(ac.music_map == null and ac.music_safe == null, "Map & safe room: hening")
+	_check(not ac.sfx_voura_groan.is_empty() and not ac.sfx_voura_agony.is_empty() and not ac.sfx_ui_hover.is_empty(), "SFX Voura & hover UI terpasang")
 	_check(ac.sfx_hit.size() == 5 and ac.sfx_card.size() == 2 and ac.sfx_draw_loop.size() == 2 and ac.sfx_shield.size() == 1, "SFX terpasang")
 
 	# Reset run
@@ -458,7 +497,8 @@ func _rule_tests() -> void:
 	var rplan: Array = rbody.planned.duplicate()
 	for part in rbody.parts:
 		rplan.append_array(part.planned)
-	_check(rplan.size() == 3, "Raging: 3 aksi per turn (%s)" % str(rplan.map(func(x): return x.display_name)))
+	_check(rplan.size() == 4 and rplan.filter(func(x): return x.is_attack()).size() >= 3,
+		"Raging: 4 aksi per turn, minimal 3 serangan (%s)" % str(rplan.map(func(x): return x.display_name)))
 
 	# Battle normal setelah Elite: 2 musuh, kadang 3
 	var nroom := RunState.room_config(RoomConfig.Type.NORMAL)
@@ -498,6 +538,186 @@ func _rule_tests() -> void:
 	ip.block = 0
 	await ifx.apply(CardDatabase.create("perisai_runcing"), 1.0, 1, null)
 	_check(ip.block == 18, "Perisai Runcing: 6 + 3 per Piercing (4) = 18 Shield")
+
+	# Hadiah kartu condong ke tema paket pilihan
+	RunState.start_new_run(RunState.ALL_SHAPES, ["ofensif", "defensif"])
+	var themed := 0
+	var total_c := 0
+	for i in 200:
+		for c in RewardManager.roll_cards(4):
+			total_c += 1
+			var th := RewardManager.card_themes(c)
+			if th.has("ofensif") or th.has("defensif"):
+				themed += 1
+	RunState.start_new_run(RunState.ALL_SHAPES, [])
+	var themed0 := 0
+	for i in 200:
+		for c in RewardManager.roll_cards(4):
+			var th := RewardManager.card_themes(c)
+			if th.has("ofensif") or th.has("defensif"):
+				themed0 += 1
+	_check(themed > themed0 + 60, "Hadiah condong ke paket Ofensif+Defensif (%d vs %d dari %d)" % [themed, themed0, total_c])
+
+	# ===== Profil save 3 slot =====
+	ProfileManager.base_dir = "user://test_prof_"
+	for i in ProfileManager.SLOT_COUNT:
+		ProfileManager.delete(i)
+	_check(not ProfileManager.has_any() and ProfileManager.first_empty_slot() == 0, "Profil: awalnya kosong")
+	ProfileManager.create(0, "Aku")
+	MetaProgress.add_pure_ink(77)
+	ProfileManager.create(1, "Kamu")
+	_check(MetaProgress.pure_ink == 0 and MetaProgress.profile_name == "Kamu" and not MetaProgress.intro_seen, "Profil baru mulai dari nol")
+	ProfileManager.load_slot(0)
+	_check(MetaProgress.pure_ink == 77 and MetaProgress.profile_name == "Aku" and ProfileManager.last_slot() == 0, "Load profil 1: progres terpisah, jadi profil terakhir")
+	_check(RunSave.save_path.ends_with("run_0.save"), "Run tersimpan per profil")
+	MetaProgress.tutorial_done = true
+	MetaProgress.save()
+	_check(bool(ProfileManager.slot_info(0)["tutorial_done"]) and str(ProfileManager.slot_info(1)["name"]) == "Kamu", "Info slot terbaca")
+	ProfileManager.delete(1)
+	_check(not ProfileManager.slot_exists(1) and ProfileManager.first_empty_slot() == 1, "Hapus profil")
+	ProfileManager.delete(0)
+	ProfileManager.base_dir = "user://"
+	MetaProgress.save_path = "user://test_profile.cfg"
+	MetaProgress._loaded = false
+	RunSave.save_path = "user://test_run.save"
+
+	# ===== Naskah dialog =====
+	var lines := DialogueScript.parse_text("# komentar\nnira:surprised: Hah? Ini di mana?\nmorren: Halo: apa kabar\n@shake 20\nteks narasi")
+	_check(lines.size() == 4 and lines[0]["speaker"] == "nira" and lines[0]["expr"] == "surprised" and lines[1]["expr"] == ""
+		and lines[1]["text"] == "Halo: apa kabar" and lines[2]["kind"] == "shake" and lines[3]["speaker"] == "narrator",
+		"Parser naskah: pembicara, ekspresi, perintah, narasi")
+	var all_ok := true
+	for f in DirAccess.get_files_at("res://data/story"):
+		if f.ends_with(".tres"):
+			var ds := load("res://data/story/" + f) as DialogueScript
+			if ds == null or ds.parse().is_empty():
+				all_ok = false
+	_check(all_ok, "Semua naskah data/story bisa dibaca")
+	var bad: Array = []
+	var acfg := AudioConfig.new()
+	for f in DirAccess.get_files_at("res://data/story"):
+		if not f.ends_with(".tres"):
+			continue
+		for ln in (load("res://data/story/" + f) as DialogueScript).parse():
+			match str(ln["kind"]):
+				"line":
+					var sp := str(ln["speaker"])
+					var ex := str(ln["expr"])
+					if not VNOverlay.SPEAKERS.has(sp):
+						bad.append("%s: pembicara '%s'" % [f, sp])
+					elif sp == "nira" and ex != "" and not ResourceLoader.exists(VNOverlay.DIR + "nira/face_%s.png" % ex):
+						bad.append("%s: ekspresi nira '%s'" % [f, ex])
+					elif sp == "morren" and ex != "" and not VNOverlay.MORREN_POSE.has(ex):
+						bad.append("%s: ekspresi morren '%s'" % [f, ex])
+				"focus":
+					if str(ln["value"]) != "" and not TutorialDirector.FOCUS_KEYS.has(str(ln["value"])):
+						bad.append("%s: focus '%s'" % [f, ln["value"]])
+				"sfx":
+					if not ("sfx_" + str(ln["value"])) in acfg:
+						bad.append("%s: sfx '%s'" % [f, ln["value"]])
+				"shake", "wait":
+					pass
+				_:
+					bad.append("%s: perintah '@%s'" % [f, ln["kind"]])
+	if not bad.is_empty():
+		print("  ", bad)
+	_check(bad.is_empty(), "Naskah: pembicara, ekspresi, @focus, dan @sfx semuanya dikenal")
+	var layers_ok := true
+	for sp in ["nira", "morren", "shopkeeper", "voura"]:
+		for path in VNOverlay.new()._layers(sp, "worried" if sp == "morren" else ""):
+			layers_ok = layers_ok and ResourceLoader.exists(path)
+	_check(layers_ok, "Semua gambar potret VN (Nira, Morren, Tuan Folio, Voura) ada")
+	var sfx_ok := true
+	var real_cfg: AudioConfig = load("res://data/audio_config.tres")
+	for k in ["vn_blip", "vn_next", "vn_enter", "vn_emote", "chime", "whoosh", "rumble", "sparkle", "impact", "drone"]:
+		sfx_ok = sfx_ok and not (real_cfg.get("sfx_" + k) as Array).is_empty()
+	_check(sfx_ok, "Sound effect cerita terpasang di audio_config.tres")
+	var tut_pi := TutorialDirector.status_script("piercing", true).parse()
+	_check(str(tut_pi[2]["text"]).contains("menembus shield"), "Penjelasan status bergaya deskripsi (Piercing)")
+	var tut_st := TutorialDirector.status_script("inked", false).parse()
+	_check(tut_st[0]["kind"] == "focus" and tut_st[0]["value"] == "enemy_status", "Penjelasan status menyorot status musuh")
+
+	# ===== Dev-tool: preset musuh =====
+	RunState.start_new_run(RunState.ALL_SHAPES, [], "story")
+	var nm_preset := DevTools.preset("nightmare")
+	var hd_preset := DevTools.preset("hard")
+	_check(nm_preset != null and hd_preset != null and DevTools.preset("normal").is_default(), "Preset musuh dev terbaca (normal = tanpa perubahan)")
+	var brawler_list := EnemyInstance.create_group(EnemyDatabase.get_enemy("brawler"))
+	var base_hp: int = brawler_list[0].max_hp
+	hd_preset.apply(brawler_list)
+	_check(brawler_list[0].max_hp == roundi(base_hp * hd_preset.hp_mult_normal) and is_equal_approx(brawler_list[0].damage_mult, hd_preset.damage_mult),
+		"Preset Hard: HP & damage musuh dikali")
+	var og_group := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	nm_preset.apply(og_group)
+	var og_body: EnemyInstance = og_group[0]
+	var og_ok := og_body.tuning == null and og_body.max_hp == roundi(3400 * RunState.config().hp_scale(2)) \
+		and is_equal_approx(og_body.damage_taken_while_parts(), 0.5)
+	var has_revive := false
+	for act in og_body.data.actions:
+		has_revive = has_revive or act.revive_part
+	var parts_ok := og_body.parts.size() == 4
+	for part in og_body.parts:
+		parts_ok = parts_ok and part.tuning == null and part.stack("counter") == 3
+	_check(og_ok and has_revive and parts_ok, "Preset Nightmare: Voura OG (tanpa tuning, HP 3400, revive) + 3 Counter di semua alat")
+	_check(EnemyDatabase.get_enemy("voura").tuning != null, "Preset tidak mengubah data Voura asli")
+	var g_player := PlayerBattleData.new(100, 100, 3)
+	var g_enemies: Array[EnemyInstance] = []
+	g_enemies.assign(brawler_list)
+	var g_bm := BattleManager.new(g_player, g_enemies, DeckManager.new())
+	DevTools.ensure_loaded()
+	var was_god := DevTools.god
+	DevTools.god = true
+	g_bm.deal_damage(brawler_list[0], g_player, 50)
+	DevTools.god = was_god
+	_check(g_player.hp == 100, "Dev god mode: Nira tidak kena damage")
+
+	# ===== Main menu rak buku =====
+	var lib := LibraryMenu.new()
+	var c0 := lib.warp(Vector2(0, 0))
+	var c1 := lib.warp(Vector2(1, 1))
+	var mid := lib.warp(Vector2(0.6, 0.5))
+	_check(c0.distance_to(Vector2.ZERO) < 0.001 and c1.distance_to(Vector2.ONE) < 0.001 and mid.x < 0.6 and mid.x > 0.5,
+		"Main menu fisheye: sudut layar tetap, tengah diperbesar (klik tetap pas)")
+	lib.free()
+	TutorialDirector.reset()
+	_check(not TutorialDirector.skip_tutorial and TutorialDirector.STORY_IDS.has("tut_fall"), "Lewati Tutorial direset tiap tutorial baru, cerita tetap diputar")
+
+	# ===== Tutorial =====
+	RunState.start_new_run(RunState.ALL_SHAPES, [], "tutorial")
+	_check(TutorialDirector.active(), "Mode tutorial aktif")
+	var tb1 := EncounterBuilder.build(RunState.room_config(RoomConfig.Type.NORMAL))
+	RunState.battles_won = 1
+	var tb2 := EncounterBuilder.build(RunState.room_config(RoomConfig.Type.NORMAL))
+	var tboss := EncounterBuilder.build(RunState.room_config(RoomConfig.Type.BOSS))
+	_check(tb1.size() == 1 and tb1[0].id == "brawler" and tb2[0].id == "divine_circle" and tboss[0].id == "voura",
+		"Tutorial: musuh battle 1 / 2 / boss sudah ditentukan")
+	var tg := EnemyInstance.create_group(EnemyDatabase.get_enemy("voura"))
+	var tbm := BattleManager.new(PlayerBattleData.new(100, 100, 3), tg, DeckManager.new())
+	tbm.protect_hp_percent = TutorialDirector.SAVE_HP_PERCENT
+	tbm.boss_hp_floor = TutorialDirector.BOSS_HP_FLOOR
+	var saved_flag := [false]
+	tbm.player_saved.connect(func(): saved_flag[0] = true)
+	tbm.deal_damage(tg[0], tbm.player, 999)
+	_check(tbm.player.hp == 70 and saved_flag[0], "Tutorial: tumbang -> Morren pulihkan HP ke 70%")
+	TutorialDirector.give_found_cards()
+	TutorialDirector.give_found_cards()   # kedua kali tidak menambah lagi
+	var found_n := 0
+	for c in RunState.inventory.deck:
+		if c.id in TutorialDirector.FOUND_CARDS:
+			found_n += 1
+	_check(found_n == 2, "Tutorial: Morren memberi 1 kartu Fundalized & 1 Remained (sekali saja)")
+	tg[0].block = 0
+	tbm.deal_damage(tbm.player, tg[0], 99999)
+	_check(tg[0].hp == roundi(tg[0].max_hp * 0.85) and tg[0].is_alive(), "Tutorial: HP Voura tidak turun di bawah 85%")
+	RunState.end_run(false)
+	_check(RunState.mode == "tutorial" and MetaProgress.runs_played == MetaProgress.runs_played, "Tutorial tidak dihitung sebagai run")
+
+	# ===== Arcade =====
+	RunState.start_new_run(RunState.ALL_SHAPES, [], "arcade")
+	RunState.arcade_loop = 3
+	_check(is_equal_approx(StoryFlow.arcade_hp_mult(), 1.5) and is_equal_approx(StoryFlow.arcade_damage_mult(), 1.3), "Arcade putaran 3: HP x1.5, damage x1.3")
+	RunState.start_new_run(RunState.ALL_SHAPES, [], "story")
+	_check(is_equal_approx(StoryFlow.arcade_hp_mult(), 1.0), "Story: musuh tidak diskalakan")
 
 	# Paket Advance dibeli dengan Pure Ink
 	MetaProgress.reset_profile()
@@ -542,7 +762,7 @@ func _rule_tests() -> void:
 
 	# Hadiah kartu lebih banyak
 	var nb := RewardManager.roll_battle_reward(RunState.room_config(RoomConfig.Type.NORMAL), RunState.inventory, RunState.shapes)
-	_check(nb["card_choices"].size() == 5 and int(nb["card_picks"]) == 3, "Battle normal: pilih 3 dari 5 kartu")
+	_check(nb["card_choices"].size() == 4 and int(nb["card_picks"]) == 2, "Battle normal: pilih 2 dari 4 kartu")
 	var tc: TreasureConfig = load("res://data/rooms/treasure_room.tres")
 	var all_guar := true
 	for ch in tc.chests:

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "# Story mode: semua alat Voura hancur -> Voura akan Mengamuk
+@shake 18
+@sfx voura_groan
+voura: Alat-alatku... KAU BERANI MERUSAKNYA?!
+nira:surprised: Tanahnya bergetar... dia marah besar!
+voura: Cukup bermain-main. Akan kubuat ulang semuanya, lalu kuhapus kau sampai tak tersisa satu garis pun!
+morren:worried: Dia mau memulihkan alatnya! Nira, hati-hati, dia mulai mengamuk!
+morren:point: Tapi lihat, pelindung tubuhnya sudah retak! Mulai sekarang seranganmu tembus penuh. Serang terus!
+nira:speaking: Oke. Ini kesempatan kita!"

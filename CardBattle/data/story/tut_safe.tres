@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "morren:happy: Akhirnya tempat aman. Kita bisa istirahat sebentar di sini.
+morren:neutral: Pilih mau memulihkan HP atau memperkuat diri. Hanya bisa satu, jadi pilih yang paling kamu butuhkan.
+morren:worried: ...Entah kenapa, perasaanku tidak enak soal ruangan berikutnya."

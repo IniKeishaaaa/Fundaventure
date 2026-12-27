@@ -86,8 +86,8 @@ func _draw() -> void:
 		var fs := 18
 		var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(font, Vector2(c.x - w / 2.0, c.y + fs * 0.35), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
-	# angka stack kecil di pojok kanan bawah
-	if key != "painted":
+	# angka stack kecil di pojok kanan bawah (tidak ada stack = tidak ada angka, mis. di buku koleksi)
+	if key != "painted" and stacks > 0:
 		var font2 := get_theme_default_font()
 		var s := str(stacks)
 		var fs2 := 15
@@ -100,24 +100,19 @@ func _draw() -> void:
 
 func _make_custom_tooltip(_for_text: String) -> Object:
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.13, 0.11, 0.18, 0.96)
-	sb.border_color = COLORS.get(key, Color.GRAY)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(8)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())   # kertas dari tema tooltip global
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	var title := Label.new()
 	title.text = "%s%s" % [StatusManager.STATUS_NAMES.get(key, key), "" if key == "painted" else "  x%d" % stacks]
-	title.add_theme_color_override("font_color", COLORS.get(key, Color.WHITE).lightened(0.35))
-	title.add_theme_font_size_override("font_size", 21)
+	title.add_theme_color_override("font_color", PaperUI.ink(COLORS.get(key, Color.WHITE)).darkened(0.1))
+	title.add_theme_font_size_override("font_size", 26)
 	box.add_child(title)
 	var desc := Label.new()
 	desc.text = StatusManager.STATUS_DESC.get(key, "")
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(300, 0)
-	desc.add_theme_font_size_override("font_size", 17)
+	desc.custom_minimum_size = Vector2(420, 0)
+	desc.add_theme_font_size_override("font_size", 22)
+	desc.add_theme_color_override("font_color", PaperUI.INK)
 	box.add_child(desc)
 	return panel

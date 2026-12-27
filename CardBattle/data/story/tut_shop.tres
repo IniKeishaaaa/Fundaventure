@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "# Morren pun tidak tahu ada toko. Penjualnya: Tuan Folio (baik hati, misterius, tiba-tiba buka di mana saja)
+morren:surprised: Eh? Sejak kapan ada toko di sini? Aku sudah lewat sini berkali-kali, dan dulu ini cuma dinding kosong!
+nira:surprised: Ada... orang di atas tumpukan buku?
+@sfx vn_emote
+shopkeeper:unknown: Ohoho! Selamat datang, selamat datang, para pejalan yang tersesat!
+morren:worried: K-kamu siapa? Kamu juga berubah jadi garis?
+shopkeeper:unknown: Garis, titik, lengkung... apalah arti bentuk, Nak, selama dagangannya tetap bagus.
+shopkeeper: Panggil saja aku Tuan Folio. Penjual keliling, kolektor barang langka, dan pecinta topi tinggi.
+nira:speaking: Tokonya... baru buka?
+shopkeeper: Tokoku buka di mana pun ada pembeli yang membutuhkan. Hari ini di sini. Besok? Siapa yang tahu.
+morren:worried: (Nira, dia mencurigakan...)
+shopkeeper: Aku dengar itu, Nak Oranye. Tapi tenang, Tuan Folio selalu berdagang dengan jujur. Hampir selalu.
+shopkeeper: Kartu dan alat gambar, semuanya bisa ditukar dengan Ink Droplet. Tetesan tinta yang kalian kumpulkan dari monster dan peti.
+shopkeeper: Alat gambar memberi kekuatan pasif selama perjalanan. Kartu memperkuat deck kalian.
+nira:neutral: Kalau Droplet-ku kurang?
+shopkeeper: Melihat-lihat itu gratis, Nona. Dan siapa tahu... kita akan bertemu lagi, di tempat yang tak terduga.
+morren:neutral: ...Oke. Nira, tekan SHOP untuk lihat dagangannya. Aku awasi dia dari sini."

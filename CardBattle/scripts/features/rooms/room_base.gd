@@ -25,6 +25,14 @@ func _ready() -> void:
 	refresh_top_bar()
 	GameAudio.music(_music_key())
 	_room_ready()
+	if TutorialDirector.active() and _tutorial_script() != "":
+		await get_tree().create_timer(0.4).timeout
+		TutorialDirector.once(self, _tutorial_script(), {"dim": 0.3})
+
+
+## Naskah penjelasan Morren untuk room ini di tutorial (data/story/<id>.tres). Kosong = tidak ada.
+func _tutorial_script() -> String:
+	return ""
 
 
 ## Kunci musik room ini (lihat data/audio_config.tres, field music_<kunci>). Kosong = hening.

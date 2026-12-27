@@ -20,6 +20,29 @@
 [ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/draw_loop_2.mp3" id="a17"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/coin.wav" id="a18"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/reward.wav" id="a19"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/vn_blip_1.wav" id="s_vn_blip_1"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/vn_blip_2.wav" id="s_vn_blip_2"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/vn_next.wav" id="s_vn_next"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/vn_enter.wav" id="s_vn_enter"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/vn_emote.wav" id="s_vn_emote"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/chime.wav" id="s_chime"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/whoosh.wav" id="s_whoosh"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/rumble.wav" id="s_rumble"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/sparkle.wav" id="s_sparkle"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/impact.wav" id="s_impact"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/story/drone.wav" id="s_drone"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/start_menu.mp3" id="m_start"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/main_menu.mp3" id="m_main"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/extra/menu_alt_1.mp3" id="x1"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/extra/menu_alt_2.mp3" id="x2"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/music/extra/menu_alt_3.mp3" id="x3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/voura/voura_groan_1.wav" id="vg1"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/voura/voura_groan_2.wav" id="vg2"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/voura/voura_groan_3.wav" id="vg3"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/voura/voura_groan_4.mp3" id="vg4"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/voura/voura_agony.mp3" id="va"]
+[ext_resource type="AudioStreamMP3" path="res://assets/audio/sfx/voura/voura_ambience.mp3" id="vam"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/ui/ui_hover.wav" id="uih"]
 
 [resource]
 script = ExtResource("1_cfg")
@@ -39,3 +62,20 @@ sfx_page = Array[AudioStream]([ExtResource("a15")])
 sfx_draw_loop = Array[AudioStream]([ExtResource("a16"), ExtResource("a17")])
 sfx_coin = Array[AudioStream]([ExtResource("a18")])
 sfx_reward = Array[AudioStream]([ExtResource("a19")])
+sfx_vn_blip = Array[AudioStream]([ExtResource("s_vn_blip_1"), ExtResource("s_vn_blip_2")])
+sfx_vn_next = Array[AudioStream]([ExtResource("s_vn_next")])
+sfx_vn_enter = Array[AudioStream]([ExtResource("s_vn_enter")])
+sfx_vn_emote = Array[AudioStream]([ExtResource("s_vn_emote")])
+sfx_chime = Array[AudioStream]([ExtResource("s_chime")])
+sfx_whoosh = Array[AudioStream]([ExtResource("s_whoosh")])
+sfx_rumble = Array[AudioStream]([ExtResource("s_rumble")])
+sfx_sparkle = Array[AudioStream]([ExtResource("s_sparkle")])
+sfx_impact = Array[AudioStream]([ExtResource("s_impact")])
+sfx_drone = Array[AudioStream]([ExtResource("s_drone")])
+music_start_menu = ExtResource("m_start")
+music_main_menu = ExtResource("m_main")
+sfx_voura_groan = Array[AudioStream]([ExtResource("vg1"), ExtResource("vg2"), ExtResource("vg3"), ExtResource("vg4")])
+sfx_voura_agony = Array[AudioStream]([ExtResource("va")])
+sfx_voura_ambience = Array[AudioStream]([ExtResource("vam")])
+sfx_ui_hover = Array[AudioStream]([ExtResource("uih")])
+music_extra = Array[AudioStream]([ExtResource("x1"), ExtResource("x2"), ExtResource("x3")])

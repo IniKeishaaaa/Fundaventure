@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "morren:neutral: Oh iya, ini. Aku menemukan peta ini waktu berkeliling.
+nira:speaking: Peta? Kok jalurnya bercabang-cabang begini?
+morren:worried: Nah, itu anehnya. Peta ini suka berubah sendiri setiap beberapa jam. Jalurnya bergeser, ruangannya berganti.
+morren:point: Jadi kita harus cepat. Sebelum petanya berubah lagi, kita cari jalan keluar dari sini.
+morren:neutral: Tiap simbol itu jenis ruangan: segitiga merah tempat monster, tanda seru kejadian aneh, peti harta, toko, tanda plus tempat istirahat.
+morren:neutral: Monster bertanduk besar itu musuh kuat, dan yang paling ujung... sesuatu yang lebih berbahaya lagi.
+morren:point: Klik ruangan yang tersambung dengan posisimu untuk maju. Ayo!"

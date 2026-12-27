@@ -22,7 +22,8 @@ Tidak perlu menyentuh kode.
 | rage_revive_hp_percent | HP semua alat yang pulih saat Mengamuk | 0.75 |
 | rage_actions_per_turn | Aksi per turn selama Raging (tanpa resisten) | 3 |
 | revive_enabled / revive_chance / revive_chance_per_dead | Voura memulihkan alat / peluang dasar / tambahan per alat hancur | on / 0.1 / 0.08 |
-| revive_hp_percent / revive_cooldown / revive_min_turn | HP alat yang pulih / jeda / mulai turn | 0.5 / 2 / 3 |
+| revive_hp_percent / revive_cooldown / revive_min_turn | HP alat yang pulih / jeda / mulai turn | 0.5 / 1 / 3 |
+| rage_revive_count | Selama Raging, 1 aksi revive memulihkan sekian alat | 2 |
 | revive_guaranteed_when_all_dead | Semua alat hancur -> revive pasti terjadi (begitu cooldown selesai) | on |
 | part_spread | Jarak alat dari tubuh (px), biar gampang ditarget | 45 |
 | float_amplitude / float_period | Tinggi & kecepatan melayang | 16 / 1.4 |
@@ -82,10 +83,21 @@ Boss room juga menimpa kotak `Layout/EnemyArea` (lebih besar, Voura melayang di 
 `data/run_config.tres`: normal/elite/boss **hp_scale** & **damage_scale** (pengali semua musuh per kategori).
 Per musuh: `data/enemies/<nama>.tres` (max_hp, attack, Actions, AI).
 
+## Counter (data/status_config.tres)
+| Field | Arti | Sekarang |
+|---|---|---|
+| counter_damage_per_stack | Tiap kena serangan (meski diblok / diredam Fortified) balas stack x ini | 3 |
+| counter_consume_percent / counter_min_consume | Stack yang terpakai setelah membalas (dibulatkan ke atas) | 0.25 / 1 |
+
+## Hadiah
+- Kartu: `card_picks` / `card_choices` di `data/rooms/*.tres` (Battle 2 dari 4, Elite 3 dari 5).
+- Condong ke paket pilihan: `reward_manager.gd` PACK_THEME_BIAS (1.5 = 2.5x lebih sering), tema per efek di THEME_KEYS.
+- Event: `data/rooms/event_room.tres` good_bonus (bonus tiap hasil positif: +60 Ink Droplet, pilih 1 dari 3 kartu).
+
 ## Map & spawn musuh
 | Apa | Tempat | Sekarang |
 |---|---|---|
-| Jumlah tahap / posisi Elite / jumlah ruangan | `scenes/dungeon/map/dungeon_map.tscn`: total_steps, elite_step_number, total_rooms | 16 / 8 / 30 (6 tahap sebelum Elite, 7 sesudah, lalu Boss) |
+| Jumlah tahap / posisi Elite / jumlah ruangan | `scenes/dungeon/map/dungeon_map.tscn`: total_steps, elite_step_number, total_rooms | 13 / 7 / 24 (5 ruangan sebelum Elite, 5 sesudah, lalu Boss) |
 | Ukuran node & jarak | node_size, min_node_distance, jitter_x | 80 / 115 / 12 |
 | Musuh battle normal setelah Elite | `data/rooms/normal_battle.tres`: post_elite_normal_min / max / extra_chance | 2 / 2 / 0.35 (35% jadi 3 musuh) |
 
@@ -121,7 +133,6 @@ Efek hover tombol gambar: `room_base.gd` HOVER_SCALE / HOVER_TINT.
 | piercing_damage_per_stack | +damage tiap pukulan per stack Piercing (permanen sampai battle selesai) | 1 |
 | piercing_pierce_per_stack / piercing_pierce_max | Bagian damage yang menembus shield per stack / batas | 0.1 / 0.5 |
 | fortified_reduce_per_stack / fortified_decay_per_turn | Pukulan diterima -N per stack / berkurang tiap awal giliran | 1 / 1 |
-| counter_percent / counter_flat_per_stack | Balasan = damage diterima x persen + flat x stack (semua stack habis) | 1.0 / 2 |
 | inked_per_stack | Tiap pukulan yang diberikan -N per stack | 1 |
 | dried_per_stack | Tiap dapat shield -N per stack | 2 |
 | vulnerable_per_stack | Rentan: tiap pukulan yang diterima +N per stack | 1 |

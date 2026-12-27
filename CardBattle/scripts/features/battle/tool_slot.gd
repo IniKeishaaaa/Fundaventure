@@ -6,6 +6,8 @@ const BG := Color(0.96, 0.96, 0.97)
 const EMPTY_BG := Color(1, 1, 1, 0.18)
 
 var tool: DrawingToolData
+## true = kotak sudah digambar di frame HUD, slot ini hanya ikon + angka (tanpa latar)
+var framed := false
 var stacks := 0
 var _icon: TextureRect
 var _count: Label
@@ -41,6 +43,10 @@ func set_tool(t: DrawingToolData, n: int) -> void:
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(4)
 	sb.set_content_margin_all(2)
+	if framed:
+		sb.bg_color = Color(0, 0, 0, 0)
+		sb.border_color = Color(0, 0, 0, 0)
+		sb.set_content_margin_all(maxf(3.0, custom_minimum_size.y * 0.1))
 	add_theme_stylebox_override("panel", sb)
 	_icon.texture = t.icon if t != null else null
 	_count.text = ("x%d" % n) if t != null and t.is_stackable() and n > 1 else ""
@@ -51,24 +57,19 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	if tool == null:
 		return null
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.09, 0.14, 0.97)
-	sb.border_color = Color(0.85, 0.8, 0.65)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", sb)
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())   # kertas dari tema tooltip global
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	var title := Label.new()
 	title.text = tool.display_name + (" x%d" % stacks if tool.is_stackable() else "")
-	title.add_theme_font_size_override("font_size", 21)
-	title.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", PaperUI.ink(Color(1.0, 0.9, 0.6)))
 	box.add_child(title)
 	var desc := Label.new()
 	desc.text = tool.description
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.custom_minimum_size = Vector2(300, 0)
-	desc.add_theme_font_size_override("font_size", 17)
+	desc.custom_minimum_size = Vector2(420, 0)
+	desc.add_theme_font_size_override("font_size", 22)
+	desc.add_theme_color_override("font_color", PaperUI.INK)
 	box.add_child(desc)
 	return panel

@@ -5,6 +5,8 @@ extends RefCounted
 
 
 static func build(room: RoomConfig) -> Array[EnemyData]:
+	if TutorialDirector.active():
+		return TutorialDirector.encounter(room)   # musuh tutorial sudah ditentukan
 	var list: Array[EnemyData] = []
 	_add_random(list, EnemyData.Category.BOSS, room.boss_count)
 	_add_random(list, EnemyData.Category.ELITE, room.elite_count)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "morren:happy: Kamu berhasil! Lihat, monsternya hancur jadi coretan!
+nira:speaking: Aku... benar-benar menggambar untuk bertarung?
+morren:surprised: Tunggu. Itu apa yang tertinggal di tempat monster tadi?
+morren:think: Kartu... tetesan tinta... Aku tidak tahu monster bisa meninggalkan barang. Selama ini aku cuma bisa kabur dari mereka.
+nira:surprised: Jadi kamu belum pernah mengalahkan satu pun?
+morren:worried: ...Kita tidak perlu membahas itu.
+morren:happy: Yang penting, kartu-kartu ini kelihatannya bisa kamu pakai! Makin banyak kartu bagus, makin kuat kamu.
+morren:think: Tetesan tintanya juga simpan baik-baik. Siapa tahu nanti berguna.
+morren:neutral: Dan kalau suatu saat ada alat gambar yang jatuh, ambil saja. Firasatku, alat itu juga bisa memperkuatmu."

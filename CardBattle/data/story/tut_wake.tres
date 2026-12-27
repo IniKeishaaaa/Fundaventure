@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "# Nira baru bangun setelah intro (latar: battle room normal)
+nira:scared: ...Ugh. Kepalaku...
+nira:neutral: Aku ketiduran lagi waktu lembur? Deadline-nya kan besok...
+nira:surprised: ...Hah? Ini di mana? Kok semuanya... kotak-kotak?
+nira:surprised: Pohonnya segitiga. Batunya lingkaran. Langitnya kayak coretan pensil...
+nira:scared: Tunggu. Tanganku... badanku juga ikut berubah?! Kok jadi sesederhana ini?!
+nira:neutral: Tapi... setidaknya aku masih kelihatan seperti aku. Kurang lebih.
+morren:happy: OH! Akhirnya ada yang bangun!
+nira:surprised: WAAA—! Kamu siapa?! Kenapa badanmu cuma garis?!
+morren:neutral: Namaku Morren. Dan ya, badanku memang cuma garis. Dulu juga tidak begini, kok.
+nira:speaking: Aku Nira... Morren, sebenarnya apa yang terjadi?
+morren:worried: Jujur, aku juga tidak tahu banyak. Suatu hari langit menggelap, lalu semua orang... jadi seperti aku.
+morren:neutral: Sejak itu aku berkeliling cukup lama. Mencari siapa saja yang masih bisa diajak bicara.
+morren:worried: Tapi aku tidak berani pergi terlalu jauh. Di depan sana banyak monster berbentuk kubus, lingkaran bersayap, dan entah apa lagi...
+nira:scared: Monster...?
+morren:happy: Tapi tenang! Aku menemukan beberapa barang yang mungkin berguna. Buku gambar, kartu-kartu aneh, dan alat gambar.
+morren:point: Kamu kelihatannya masih bisa menggambar. Kalau kita pakai buku gambar ini, mungkin kita bisa—
+@shake 20
+@sfx hit
+nira:surprised: Morren! Di belakangmu!
+morren:surprised: Ah! Mereka datang!
+morren:point: Nira, ambil buku gambar dan pulpen ini! Tidak ada waktu, aku ajari sambil jalan!
+nira:scared: Menggambar? Sekarang?? Aku lagi artblock!
+morren:point: Gambar apa saja! Garis, lingkaran, apa pun! Ikuti aku!"

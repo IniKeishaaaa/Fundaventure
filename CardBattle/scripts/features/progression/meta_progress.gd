@@ -1,8 +1,9 @@
 class_name MetaProgress
 extends RefCounted
-## Progression PERMANEN (tersimpan di file, tetap ada setelah game ditutup):
-## Pure Ink dan level upgrade Max HP. Run yang sedang berjalan TIDAK disimpan.
-## File: user://fundaventure_profile.cfg  (Windows: %APPDATA%/Godot/app_userdata/<nama proyek>/)
+## Progression PERMANEN satu profil (tersimpan di file, tetap ada setelah game ditutup):
+## Pure Ink, upgrade Max HP, paket yang dibeli, dan progres cerita.
+## File per slot: user://profile_<n>.cfg (dipilih ProfileManager.load_slot).
+## Windows: %APPDATA%/Godot/app_userdata/Fundaventure/
 
 const DEFAULT_SAVE_PATH := "user://fundaventure_profile.cfg"
 ## Bisa diganti (dipakai test supaya tidak mengubah save asli)
@@ -14,6 +15,13 @@ static var max_hp_level := 0
 static var runs_played := 0
 static var runs_won := 0
 static var unlocked_packs: Array = []   # id paket deck Advance yang sudah dibeli
+# --- profil & cerita (per slot, lihat ProfileManager) ---
+static var profile_name := ""
+static var last_played := 0
+static var intro_seen := false        # cutscene intro sudah diputar
+static var tutorial_done := false     # stage tutorial sudah selesai (jatuh ke Abyss)
+static var story_cleared := false     # Voura sudah dikalahkan di story mode -> Arcade terbuka
+static var arcade_best_loop := 0      # putaran Arcade tertinggi
 
 static var _loaded := false
 static var _config: MetaConfig
@@ -39,6 +47,12 @@ static func ensure_loaded() -> void:
 	runs_played = int(cf.get_value("stats", "runs_played", 0))
 	runs_won = int(cf.get_value("stats", "runs_won", 0))
 	unlocked_packs = cf.get_value("profile", "unlocked_packs", [])
+	profile_name = str(cf.get_value("profile", "name", ""))
+	last_played = int(cf.get_value("profile", "last_played", 0))
+	intro_seen = bool(cf.get_value("story", "intro_seen", false))
+	tutorial_done = bool(cf.get_value("story", "tutorial_done", false))
+	story_cleared = bool(cf.get_value("story", "story_cleared", false))
+	arcade_best_loop = int(cf.get_value("story", "arcade_best_loop", 0))
 
 
 static func save() -> void:
@@ -48,6 +62,12 @@ static func save() -> void:
 	cf.set_value("stats", "runs_played", runs_played)
 	cf.set_value("stats", "runs_won", runs_won)
 	cf.set_value("profile", "unlocked_packs", unlocked_packs)
+	cf.set_value("profile", "name", profile_name)
+	cf.set_value("profile", "last_played", last_played)
+	cf.set_value("story", "intro_seen", intro_seen)
+	cf.set_value("story", "tutorial_done", tutorial_done)
+	cf.set_value("story", "story_cleared", story_cleared)
+	cf.set_value("story", "arcade_best_loop", arcade_best_loop)
 	var err := cf.save(save_path)
 	if err != OK:
 		push_warning("MetaProgress: gagal menyimpan profile (%d)" % err)
@@ -122,5 +142,11 @@ static func reset_profile() -> void:
 	runs_played = 0
 	runs_won = 0
 	unlocked_packs = []
+	profile_name = ""
+	last_played = 0
+	intro_seen = false
+	tutorial_done = false
+	story_cleared = false
+	arcade_best_loop = 0
 	_loaded = true
 	save()

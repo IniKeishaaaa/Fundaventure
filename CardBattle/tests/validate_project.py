@@ -23,7 +23,7 @@ for script in (ROOT / "scripts").rglob("*.gd"):
     if meaningful and len(meaningful) <= 4 and all((line.startswith("extends ") or line == "pass" or line.endswith(": pass")) for line in meaningful):
         errors.append(f"placeholder-only script: {script.relative_to(ROOT)}")
 
-# Literal res:// paths in scripts/scenes must resolve. Dynamic %d paths are checked using 1.
+# Literal res:// paths in scripts/scenes must resolve. Dynamic %d paths are checked using 1, %s paths by glob.
 for source in list((ROOT / "scripts").rglob("*.gd")) + list((ROOT / "scenes").rglob("*.tscn")):
     text = source.read_text(encoding="utf-8-sig", errors="replace")
     quoted = re.findall(r'"(res://[^"]+)"', text)
@@ -34,6 +34,11 @@ for source in list((ROOT / "scripts").rglob("*.gd")) + list((ROOT / "scenes").rg
             continue  # pola glob / placeholder di komentar, bukan path asli
         rel = raw[6:]
         rel = rel.replace("%d", "1")
+        # Dynamic %s paths: at least one matching file must exist.
+        if "%s" in rel:
+            if not list(ROOT.glob(rel.replace("%s", "*"))):
+                errors.append(f"missing resource path in {source.relative_to(ROOT)}: {raw}")
+            continue
         # Ignore a trailing slash only if the folder itself exists.
         target = ROOT / rel
         if raw.endswith("/"):

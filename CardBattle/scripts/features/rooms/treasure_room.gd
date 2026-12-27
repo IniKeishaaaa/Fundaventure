@@ -115,3 +115,7 @@ func open_chest() -> void:
 	if cont != null:
 		cont.visible = true
 	refresh_top_bar()
+
+
+func _tutorial_script() -> String:
+	return "tut_treasure"

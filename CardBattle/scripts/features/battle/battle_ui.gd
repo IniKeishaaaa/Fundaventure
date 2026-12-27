@@ -12,7 +12,7 @@ var on_card_drag_started: Callable    # (CardUI)
 var on_card_drag_moved: Callable      # (CardUI, global_pos)
 var on_card_drag_released: Callable   # (CardUI, global_pos)
 var layout: BattleLayout          # node Layout di scene (boleh null -> posisi bawaan)
-const PLAYER_BAR_WIDTH := 320.0
+const PLAYER_BAR_WIDTH := 260.0
 # Vignette merah saat HP rendah (shader: assets/shaders/low_hp_vignette.gdshader)
 const LOW_HP_START := 0.35   # mulai muncul saat HP di bawah 35%
 const LOW_HP_MAX := 0.85     # kekuatan maksimal (saat HP hampir habis)
@@ -23,11 +23,8 @@ var bg_overlay_override: Texture2D
 var no_overlay := false
 var ground_offset_y := 0.0   # lebar bar HP di atas Nira
 
-var hp_bar: ProgressBar           # bar cadangan (dipakai kalau gambar health tidak ada)
 var health_rect: TextureRect
 var shield_rect: TextureRect
-var health_width := 0.0
-var shield_width := 0.0
 var player_label: Label
 var player_bar: HpBar
 var player_status: StatusIconRow
@@ -45,6 +42,8 @@ var target_marker: TargetMarker # panah memantul di atas musuh yang diincar
 var low_hp_vignette: ColorRect
 var book: BookUI
 var droplet_label: Label
+## Lapisan langit (background_1). Beacon outro disisipkan tepat di atasnya, di belakang tanah.
+var bg_top_node: Control
 var inventory_button: Button
 var tool_label: Label
 var tool_slots: Array = []   # ToolSlot di HUD
@@ -346,24 +345,24 @@ func _r(path: String) -> Rect2:
 	return layout.rect(path) if layout != null and is_instance_valid(layout) else BattleLayout.default_rect(path)
 
 
-# Ganti gambar bar health & shield sesuai persentase.
+# Bar health & shield: isi dipotong sesuai persen (bergerak halus saat berubah).
 func _update_hud_bars(p: PlayerBattleData) -> void:
-	var hp_percent := float(p.hp) / float(maxi(1, p.max_hp))
-	if health_rect != null:
-		_set_bar_image(health_rect, GameAssets.get_health_texture(hp_percent), health_width)
-	else:
-		hp_bar.max_value = p.max_hp
-		hp_bar.value = p.hp
-	if shield_rect != null:
-		var shield_percent := float(p.block) / float(GameAssets.SHIELD_MAX_DISPLAY)
-		_set_bar_image(shield_rect, GameAssets.get_shield_texture(shield_percent), shield_width)
+	var hp_percent := clampf(float(p.hp) / float(maxi(1, p.max_hp)), 0.0, 1.0)
+	var shield_percent := clampf(float(p.block) / float(GameAssets.SHIELD_MAX_DISPLAY), 0.0, 1.0)
+	if _health_clip != null and not is_equal_approx(hp_percent, _hp_shown):
+		_set_bar_fill(_health_clip, HUD_HEALTH_FILL, hp_percent, _hp_shown < 0.0)
+		_hp_shown = hp_percent
+	if _shield_clip != null and not is_equal_approx(shield_percent, _shield_shown):
+		_set_bar_fill(_shield_clip, HUD_SHIELD_FILL, shield_percent, _shield_shown < 0.0)
+		_shield_shown = shield_percent
 
 
-func _set_bar_image(rect: TextureRect, tex: Texture2D, width: float) -> void:
-	if tex == null:
+func _set_bar_fill(clip: Control, fill_x: Vector2, percent: float, instant: bool) -> void:
+	var w := 0.0 if percent <= 0.0 else (fill_x.x + (fill_x.y - fill_x.x) * percent) * _hud_k
+	if instant or not clip.is_inside_tree():
+		clip.size.x = w
 		return
-	rect.texture = tex
-	rect.custom_minimum_size = Vector2(width, width * tex.get_height() / tex.get_width())
+	clip.create_tween().tween_property(clip, "size:x", w, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 # Label Ink Droplet + tombol Inventory di pojok kanan atas. Dibuat lewat script supaya ikut jalan walau UI sudah di-bake.
@@ -378,29 +377,49 @@ func update_droplets() -> void:
 		box.z_index = 2
 		host.add_child(box)
 		box.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		box.offset_left = -530
-		box.offset_right = -125   # sisakan tempat untuk tombol Menu (autoload GameMenu)
-		box.offset_top = 12
-		box.offset_bottom = 52
+		box.offset_left = -500
+		box.offset_right = -130   # sisakan tempat untuk tombol Menu (autoload GameMenu)
+		box.offset_top = 10
+		box.offset_bottom = 56
+		# tag kertas: ikon tetes tinta + jumlah Ink Droplet
+		var tag := PanelContainer.new()
+		tag.name = "InkDropletTag"
+		tag.add_theme_stylebox_override("panel", PaperUI.button_box())
+		tag.tooltip_text = "Ink Droplet: dipakai untuk belanja di toko"
+		tag.custom_minimum_size = Vector2(150, 46)
+		box.add_child(tag)
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 6)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.add_child(row)
+		var icon := TextureRect.new()
+		icon.texture = GameAssets.get_texture(GameAssets.ICON_INK)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(28, 28)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
 		droplet_label = Label.new()
 		droplet_label.name = "InkDropletLabel"
-		droplet_label.add_theme_font_size_override("font_size", 25)
-		droplet_label.add_theme_color_override("font_color", Color(0.55, 0.75, 1.0))
-		droplet_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08))
-		droplet_label.add_theme_constant_override("outline_size", 4)
+		droplet_label.add_theme_font_size_override("font_size", 24)
+		droplet_label.add_theme_color_override("font_color", PaperUI.INK)
 		droplet_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		droplet_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(droplet_label)
+		var font: Font = load(BattleConfig.GAME_FONT)
+		if font != null:
+			droplet_label.add_theme_font_override("font", font)
+		row.add_child(droplet_label)
 		inventory_button = Button.new()
 		inventory_button.name = "InventoryButton"
 		inventory_button.text = "Inventory"
 		inventory_button.focus_mode = Control.FOCUS_NONE
-		inventory_button.custom_minimum_size = Vector2(130, 40)
-		inventory_button.add_theme_font_size_override("font_size", 20)
+		inventory_button.custom_minimum_size = Vector2(150, 46)
+		PaperUI.style_button(inventory_button, 22)
 		if on_inventory_pressed.is_valid():
 			inventory_button.pressed.connect(on_inventory_pressed)
 		box.add_child(inventory_button)
-	droplet_label.text = "Ink Droplet: %d" % RunState.inventory.droplets
+	droplet_label.text = str(RunState.inventory.droplets)
 
 
 # Daftar drawing tool di kiri atas (di bawah HUD). Hanya dibuat saat game berjalan.
@@ -547,6 +566,7 @@ func _build_background() -> void:
 		bg_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		host.add_child(bg_top)
 		bg_top.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg_top_node = bg_top
 
 	# Lapisan 2: background_3, menempel di bawah layar
 	var bottom_tex := bg_bottom_override if bg_bottom_override != null else GameAssets.get_texture(GameAssets.BG_BOTTOM)
@@ -624,91 +644,98 @@ func _build_stage() -> void:
 	host.add_child(enemy_row)
 
 
+## HUD Nira (kiri atas): assets/textures/ui/hud/. Semua angka posisi dalam px gambar asli (frame 1388x532,
+## gambar disimpan setengah ukuran). Bar HP & shield = gambar isi yang dipotong sesuai persen (mulus),
+## garis bar digambar di atasnya. Drawing tool masuk ke 5 kotak di frame.
+const HUD_DIR := "res://assets/textures/ui/hud/"
+const HUD_SRC := Vector2(1388, 532)
+const HUD_HEALTH := Rect2(409, 238, 917, 67)      # posisi gambar bar health di frame
+const HUD_HEALTH_FILL := Vector2(18, 907)         # x awal & akhir isi merah di gambar bar
+const HUD_SHIELD := Rect2(424, 317, 774, 83)
+const HUD_SHIELD_FILL := Vector2(7, 765)
+const HUD_TOOL_ORIGIN := Vector2(497, 390)        # kiri atas baris kotak drawing tool
+const HUD_TOOL_BOXES := [Vector2(10, 97), Vector2(145, 227), Vector2(277, 363), Vector2(411, 501), Vector2(536, 634)]
+const HUD_TOOL_Y := Vector2(4, 72)
+## Ukuran HUD di layar (lebar px). Posisi kiri atasnya: HUD_POS
+const HUD_WIDTH := 370.0
+const HUD_POS := Vector2(-34, 2)
+
+var _hud_k := 1.0
+var _health_clip: Control
+var _shield_clip: Control
+var _hp_shown := -1.0
+var _shield_shown := -1.0
+
+
 func _build_player_hud() -> void:
-	# ===== UKURAN & POSISI HUD =====
-	var hud_width := 420.0            # memperbesar/memperkecil HUD (dulu 370)
-	var hud_pos := Vector2(-40, 2)    # geser HUD. y lebih kecil = lebih ke atas, x negatif = lebih ke kiri
-	var s := hud_width / 420.0        # skala otomatis untuk bar & slot di bawah
-
+	var k := HUD_WIDTH / HUD_SRC.x
+	_hud_k = k
 	var hud := Control.new()
+	hud.name = "PlayerHUD"
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.position = hud_pos
+	hud.position = HUD_POS
+	hud.size = HUD_SRC * k
 	host.add_child(hud)
+	var frame := _hud_tex("frame.png", Vector2.ZERO, HUD_SRC * k)
+	if frame.texture == null:
+		hud.add_child(GameAssets.make_visual("", Color(0.3, 0.6, 1.0), Vector2(110, 110)))   # placeholder
+	hud.add_child(frame)
+	var hb := _make_bar(hud, "health", HUD_HEALTH, k)
+	_health_clip = hb[0]
+	health_rect = hb[1]
+	var sb := _make_bar(hud, "shield", HUD_SHIELD, k)
+	_shield_clip = sb[0]
+	shield_rect = sb[1]
 
-	# Gambar HUD (potret + bingkai bar), paling belakang
-	var frame_tex := GameAssets.get_texture(GameAssets.PLAYER_HUD)
-	if frame_tex != null:
-		var frame := TextureRect.new()
-		frame.texture = frame_tex
-		frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-		frame.custom_minimum_size = Vector2(hud_width, hud_width * frame_tex.get_height() / frame_tex.get_width())
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hud.add_child(frame)
-	else:
-		hud.add_child(GameAssets.make_visual("", Color(0.3, 0.6, 1.0), Vector2(110, 110) * s))   # placeholder
-
-	# ===== BAR: health (atas), shield (bawah health), lalu 5 slot status =====
-	var bar_pos := Vector2(150, 68) * s
-	health_width = 237.0 * s
-	shield_width = health_width * 0.7   # 0.5 = setengah health, 1.0 = sama lebar
-
-	var bars := VBoxContainer.new()
-	bars.position = bar_pos
-	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bars.add_theme_constant_override("separation", int(4 * s))
-	hud.add_child(bars)
-
-	# --- Health ---
-	var health_tex := GameAssets.get_health_texture(1.0)
-	if health_tex != null:
-		health_rect = TextureRect.new()
-		health_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		health_rect.stretch_mode = TextureRect.STRETCH_SCALE
-		health_rect.modulate = GameAssets.HEALTH_TINT
-		health_rect.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		health_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bars.add_child(health_rect)
-		_set_bar_image(health_rect, health_tex, health_width)
-	else:
-		# Cadangan: bar biasa berwarna merah kalau gambar health tidak ditemukan
-		hp_bar = ProgressBar.new()
-		hp_bar.show_percentage = false
-		hp_bar.custom_minimum_size = Vector2(health_width, 27.0 * s)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color(0.85, 0.1, 0.1)
-		hp_bar.add_theme_stylebox_override("fill", fill)
-		bars.add_child(hp_bar)
-	# hp_bar tetap dibuat (tersembunyi) supaya tidak error kalau health_rect dipakai
-	if hp_bar == null:
-		hp_bar = ProgressBar.new()
-		hp_bar.visible = false
-
-	# --- Shield (kecil, di bawah health) ---
-	var shield_tex := GameAssets.get_shield_texture(0.0)
-	if shield_tex != null:
-		shield_rect = TextureRect.new()
-		shield_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		shield_rect.stretch_mode = TextureRect.STRETCH_SCALE
-		shield_rect.modulate = GameAssets.SHIELD_TINT
-		shield_rect.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		shield_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		bars.add_child(shield_rect)
-		_set_bar_image(shield_rect, shield_tex, shield_width)
-
-	# --- Slot drawing tool (di bawah shield): ikon tool + jumlah stack, hover = efek ---
-	var slot_size := Vector2(38, 38) * s
-	var slot_gap := int(6 * s)
-	var slots := HBoxContainer.new()
-	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slots.add_theme_constant_override("separation", slot_gap)
-	bars.add_child(slots)
 	tool_slots.clear()
-	for i in maxi(5, RunState.inventory.max_slots if RunState.inventory != null else 5):
+	var n := maxi(5, RunState.inventory.max_slots if RunState.inventory != null else 5)
+	for i in n:
 		var slot := ToolSlot.new()
-		slot.setup(slot_size)
-		slots.add_child(slot)
+		var r: Rect2
+		if i < HUD_TOOL_BOXES.size():
+			var bx: Vector2 = HUD_TOOL_BOXES[i]
+			r = Rect2(HUD_TOOL_ORIGIN + Vector2(bx.x, HUD_TOOL_Y.x), Vector2(bx.y - bx.x, HUD_TOOL_Y.y - HUD_TOOL_Y.x))
+			slot.framed = true          # kotaknya sudah digambar di frame
+		else:
+			# slot tambahan (upgrade) di luar frame: kotak digambar sendiri
+			var last: Vector2 = HUD_TOOL_BOXES[-1]
+			var w := last.y - last.x
+			r = Rect2(HUD_TOOL_ORIGIN + Vector2(last.x + (w + 40.0) * (i - HUD_TOOL_BOXES.size() + 1), HUD_TOOL_Y.x), Vector2(w, HUD_TOOL_Y.y - HUD_TOOL_Y.x))
+		slot.setup(r.size * k)
+		slot.position = r.position * k
+		slot.size = r.size * k
+		hud.add_child(slot)
 		tool_slots.append(slot)
+
+
+func _hud_tex(file: String, pos: Vector2, sz: Vector2) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = GameAssets.get_texture(HUD_DIR + file)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.position = pos
+	t.size = sz
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+## Bar = [Control pemotong isi, TextureRect garis bar]. Isi dipotong dari kiri sesuai persen.
+func _make_bar(hud: Control, key: String, r: Rect2, k: float) -> Array:
+	var holder := Control.new()
+	holder.name = key.capitalize() + "Bar"
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.position = r.position * k
+	holder.size = r.size * k
+	hud.add_child(holder)
+	var clip := Control.new()
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.size = Vector2(0, r.size.y * k)
+	holder.add_child(clip)
+	clip.add_child(_hud_tex(key + "_fill.png", Vector2.ZERO, r.size * k))
+	var outline := _hud_tex(key + "_empty.png", Vector2.ZERO, r.size * k)
+	holder.add_child(outline)
+	return [clip, outline]
 
 
 # ============================================================
@@ -724,10 +751,6 @@ func _name_nodes() -> void:
 	book.name = "Book"
 	restart_button.name = "RestartButton"
 	if health_rect != null:
-		health_rect.name = "HealthBar"
-		health_rect.get_parent().name = "Bars"
-		health_rect.get_parent().get_parent().name = "PlayerHUD"
+		health_rect.name = "HealthOutline"
 	if shield_rect != null:
-		shield_rect.name = "ShieldBar"
-	if hp_bar != null and hp_bar.is_inside_tree():
-		hp_bar.name = "HpBar"
+		shield_rect.name = "ShieldOutline"

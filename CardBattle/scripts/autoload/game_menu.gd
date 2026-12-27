@@ -6,7 +6,9 @@ extends CanvasLayer
 const PAPER_BIG := "res://assets/textures/ui/menu/paper_big.png"
 const PAPER_SMALL := "res://assets/textures/ui/menu/paper_small.png"
 const INK := Color(0.12, 0.11, 0.16)
-const BUTTON_SIZE := Vector2(96, 46)
+const BUTTON_SIZE := Vector2(110, 46)
+## paper_big.png: kertas terlihat di x 38..699 dari lebar 871 -> pusatnya bergeser 7.7% ke kiri
+const PAPER_SHIFT := 0.077
 
 var _button: Button
 var _root: Control
@@ -25,7 +27,7 @@ func _ready() -> void:
 	_button = Button.new()
 	_button.text = "Menu"
 	_button.focus_mode = Control.FOCUS_NONE
-	_button.add_theme_font_size_override("font_size", 22)
+	PaperUI.style_button(_button, 22)
 	if _font != null:
 		_button.add_theme_font_override("font", _font)
 	_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -36,12 +38,39 @@ func _ready() -> void:
 	_button.pressed.connect(open)
 	add_child(_button)
 	_build()
+	_apply_tooltip_theme()
+	if DevTools.ENABLED and OS.is_debug_build():
+		add_child(DevTools.new())   # kode cheat & preset musuh untuk testing (lihat scripts/dev/dev_tools.gd)
+
+
+## Tooltip semua layar (hover kartu, pita buku, dll): kertas terang, teks gelap, huruf lebih besar.
+## Dipasang di tema default Godot (ThemeDB), jadi berlaku untuk semua tooltip yang tidak membuat panelnya sendiri.
+func _apply_tooltip_theme() -> void:
+	var th := ThemeDB.get_default_theme()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.98, 0.96, 0.91, 0.98)
+	sb.border_color = Color(0.12, 0.11, 0.16)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 12
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 8
+	th.set_stylebox("panel", "TooltipPanel", sb)
+	th.set_font_size("font_size", "TooltipLabel", 24)
+	th.set_color("font_color", "TooltipLabel", INK)
+	th.set_color("font_shadow_color", "TooltipLabel", Color(0, 0, 0, 0))
+	if _font != null:
+		th.set_font("font", "TooltipLabel", _font)
 
 
 func _process(_delta: float) -> void:
 	var scene := get_tree().current_scene
 	var path := scene.scene_file_path if scene != null else ""
-	var should_hide := path == "" or path == BattleConfig.MENU_SCENE or path == BattleConfig.RUN_END_SCENE
+	var should_hide := path == "" or path == BattleConfig.MENU_SCENE or path == BattleConfig.RUN_END_SCENE \
+		or path == StoryFlow.INTRO_SCENE or path == StoryFlow.ENDING_SCENE or path == StoryFlow.STORY_SCENE
 	_button.visible = not should_hide and not _root.visible
 	if should_hide and _root.visible:
 		close()
@@ -69,9 +98,7 @@ func _btn(text: String, cb: Callable) -> Button:
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(380, 58)
-	b.add_theme_font_size_override("font_size", 26)
-	if _font != null:
-		b.add_theme_font_override("font", _font)
+	PaperUI.style_button(b, 26)
 	b.pressed.connect(cb)
 	return b
 
@@ -101,8 +128,11 @@ func _build() -> void:
 	var paper_size := Vector2(800, 830)
 	var paper := _paper(PAPER_BIG, paper_size)
 	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	paper.offset_left = -paper_size.x / 2.0
-	paper.offset_right = paper_size.x / 2.0
+	# bagian kertas di gambar condong ke kiri (sisi kanan gambar transparan): geser gambarnya ke kanan
+	# supaya kertasnya tepat di tengah layar, isi menu tetap di tengah kertas
+	var shift := PAPER_SHIFT * paper_size.x
+	paper.offset_left = -paper_size.x / 2.0 + shift
+	paper.offset_right = paper_size.x / 2.0 + shift
 	paper.offset_top = -paper_size.y / 2.0
 	paper.offset_bottom = paper_size.y / 2.0
 	_root.add_child(paper)
@@ -111,8 +141,8 @@ func _build() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 14)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 110
-	box.offset_right = -110
+	box.offset_left = 110 - shift
+	box.offset_right = -110 - shift
 	box.offset_top = 80
 	box.offset_bottom = -80
 	paper.add_child(box)
@@ -175,8 +205,9 @@ func _build_confirm() -> void:
 	var sz := Vector2(620, 460)
 	var paper := _paper(PAPER_SMALL, sz)
 	paper.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	paper.offset_left = -sz.x / 2.0
-	paper.offset_right = sz.x / 2.0
+	var shift := -0.045 * sz.x   # paper_small: kertasnya sedikit condong ke kanan di gambar
+	paper.offset_left = -sz.x / 2.0 + shift
+	paper.offset_right = sz.x / 2.0 + shift
 	paper.offset_top = -sz.y / 2.0
 	paper.offset_bottom = sz.y / 2.0
 	_confirm.add_child(paper)
@@ -184,8 +215,8 @@ func _build_confirm() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 16)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 70
-	box.offset_right = -70
+	box.offset_left = 70 - shift
+	box.offset_right = -70 - shift
 	box.offset_top = 60
 	box.offset_bottom = -60
 	paper.add_child(box)

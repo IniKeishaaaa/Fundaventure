@@ -23,6 +23,8 @@ var _k := 1.0
 var _ky := 1.0
 var _hover := false
 var _down := false
+## true = pita "terpilih" (selalu tampil ditarik), dipakai buku menu di main menu
+var pinned := false
 
 ## tab_size = ukuran pita (dari kotak Tab* di node Layout scene battle).
 func setup(id: int, tab_size: Vector2, tab_side: int, is_clickable: bool, tip: String) -> void:
@@ -85,6 +87,7 @@ func setup(id: int, tab_size: Vector2, tab_side: int, is_clickable: bool, tip: S
 # Tampilkan bentuk default atau bentuk "ditarik" (holder).
 # Sisi yang menempel ke buku tetap di tempat, bagian luar yang memanjang.
 func _show_texture(hold: bool) -> void:
+	hold = hold or pinned
 	var tex := tex_default
 	if hold and tex_hold != null:
 		tex = tex_hold
@@ -103,6 +106,11 @@ func _set_hover(value: bool) -> void:
 	_hover = value and enabled
 	if not _down:
 		_show_texture(_hover)
+
+func set_pinned(value: bool) -> void:
+	pinned = value
+	_show_texture(_hover)
+
 
 func set_enabled(value: bool) -> void:
 	enabled = value

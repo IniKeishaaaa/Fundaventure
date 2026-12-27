@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "morren:happy: Peti harta! Ayo kita buka, siapa tahu isinya berguna.
+morren:think: Kalau isinya tetesan tinta lagi... aku masih belum tahu gunanya. Tapi kelihatannya berharga, jadi simpan saja.
+nira:speaking: Bisa juga kartu atau alat gambar, kan? Seperti yang dijatuhkan monster tadi.
+morren:point: Benar! Tekan OPEN untuk membuka, atau NAH kalau mau lewat saja."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "@shake 22
+nira:surprised: Voura... jatuh!
+morren:surprised: Kita berhasil?! Kita BERHASIL!
+@shake 30
+@sfx hit
+nira:scared: Tunggu, tanahnya bergetar... tempat ini mau runtuh!
+morren:worried: Tanpa Voura, Abyss ini tidak bisa bertahan. Kita harus keluar sekarang!
+nira:surprised: Morren, lihat! Di kejauhan... ada cahaya!
+morren:point: Itu jalan keluarnya! Lari, Nira!"

@@ -1,11 +1,9 @@
 class_name ModalPanel
 extends Control
-## Dasar popup modal (latar gelap + panel bergaya buku). Popup lain cukup memanggil open_frame()
-## lalu mengisi VBoxContainer yang dikembalikan.
+## Dasar popup modal (latar gelap + kertas seperti pause menu, lihat PaperUI). Popup lain cukup
+## memanggil open_frame() lalu mengisi VBoxContainer yang dikembalikan.
 
-const PANEL_BG := Color(0.13, 0.11, 0.18, 0.97)
-const PANEL_BORDER := Color(0.85, 0.75, 0.5)
-const MUTED := Color(1, 1, 1, 0.65)
+const MUTED := Color(1, 1, 1, 0.65)   # otomatis jadi tinta pudar di atas kertas (PaperUI.ink)
 
 var panel: PanelContainer
 var content: VBoxContainer
@@ -28,13 +26,7 @@ func open_frame(title_text: String, z := 40) -> VBoxContainer:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_BG
-	style.border_color = PANEL_BORDER
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", PaperUI.paper_box())
 	center.add_child(panel)
 
 	content = VBoxContainer.new()
@@ -54,7 +46,7 @@ static func make_label(text: String, font_size := 18, color := Color.WHITE, cent
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_color", PaperUI.ink(color))
 	if centered:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
@@ -65,7 +57,7 @@ static func make_button(text: String, min_size := Vector2(200, 46), font_size :=
 	b.text = text
 	b.custom_minimum_size = min_size
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", font_size)
+	PaperUI.style_button(b, font_size)
 	return b
 
 

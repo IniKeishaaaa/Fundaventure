@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "voura: Cukup. Kembalilah ke tempat yang lebih dalam...
+voura: ...tempat di mana garis pun terlupakan.
+morren:surprised: NIRA!
+@shake 26
+@sfx hit"

@@ -23,8 +23,8 @@ func setup(inventory: RunInventory) -> void:
 			var empty := PanelContainer.new()
 			empty.custom_minimum_size = ToolCardUI.BOX_SIZE
 			var sb := StyleBoxFlat.new()
-			sb.bg_color = Color(1, 1, 1, 0.05)
-			sb.border_color = Color(1, 1, 1, 0.2)
+			sb.bg_color = Color(0.12, 0.11, 0.16, 0.04)
+			sb.border_color = Color(0.12, 0.11, 0.16, 0.3)
 			sb.set_border_width_all(2)
 			sb.set_corner_radius_all(10)
 			empty.add_theme_stylebox_override("panel", sb)
@@ -51,10 +51,9 @@ func setup(inventory: RunInventory) -> void:
 
 
 func _shape_names() -> Array[String]:
-	const NAMES := {"line": "Garis", "square": "Kotak", "triangle": "Segitiga", "circle": "Lingkaran"}
 	var list: Array[String] = []
 	for s in RunState.shapes:
-		list.append(NAMES.get(s, s))
+		list.append(RunState.shape_label(s))
 	return list
 
 

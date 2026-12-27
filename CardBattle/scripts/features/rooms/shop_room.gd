@@ -207,3 +207,7 @@ func _on_buy() -> void:
 		pl.text = "TERJUAL"
 	refresh_top_bar()
 	_show_detail(_selected)
+
+
+func _tutorial_script() -> String:
+	return "tut_shop"

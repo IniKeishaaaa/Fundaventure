@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "@focus enemy
+morren:worried: Nira... yang ini beda. Lihat ukurannya. Ini monster elite.
+@focus enemy_hp
+morren:neutral: HP-nya jauh lebih banyak dan serangannya lebih sakit. Tapi hadiahnya juga jauh lebih besar.
+@focus tools
+morren:point: Alat gambar yang kamu kumpulkan ada di sini. Efeknya bekerja sendiri. Arahkan kursor untuk lihat detailnya.
+@focus
+morren:happy: Pakai semua yang sudah kamu pelajari. Aku percaya padamu!"

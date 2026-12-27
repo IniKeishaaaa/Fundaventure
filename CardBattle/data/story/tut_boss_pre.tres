@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "@sfx voura_groan
+voura: ...Masih ada yang punya warna. Menarik.
+nira:surprised: Kamu... makhluk yang ada di langit waktu itu!
+morren:worried: I-itu dia... yang membuat semua orang jadi garis...
+nira:speaking: Kamu yang membuat dunia jadi begini?! Kembalikan semuanya!
+voura: Aku hanya mengembalikan segalanya ke bentuk paling jujur. Tanpa hiasan. Tanpa beban.
+voura: Tapi kamu... kamu masih menggambar. Masih menciptakan bentuk baru.
+voura: Itu tidak boleh dibiarkan.
+morren:point: Nira, hati-hati!"

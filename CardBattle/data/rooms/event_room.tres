@@ -45,13 +45,13 @@ high_rarity = true
 script = ExtResource("2_haben")
 effect = 11
 text = "Tinta segar! Kamu memerasnya jadi Ink Droplet."
-amount = 100
+amount = 150
 
 [sub_resource type="Resource" id="Resource_vf5k2"]
 script = ExtResource("2_haben")
 effect = 13
 text = "Tintanya meresap ke kulit dan terasa hangat."
-amount = 20
+amount = 30
 
 [sub_resource type="Resource" id="Resource_xldyn"]
 script = ExtResource("2_haben")
@@ -61,7 +61,7 @@ text = "Di dasar botol ada gulungan kartu."
 script = ExtResource("2_haben")
 effect = 12
 text = "Botolnya meledak! Sebagian Ink Droplet-mu ikut tumpah."
-amount = 75
+amount = 100
 harmful = true
 
 [sub_resource type="Resource" id="Resource_8uux6"]
@@ -151,7 +151,7 @@ outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_htvtw"), SubReso
 script = ExtResource("2_haben")
 effect = 13
 text = "Tinta yang sejuk memulihkan tenagamu."
-amount = 30
+amount = 40
 
 [sub_resource type="Resource" id="Resource_q8f0o"]
 script = ExtResource("2_haben")
@@ -162,14 +162,14 @@ text = "Dari dasar kolam muncul tiga kartu. Ambil satu."
 script = ExtResource("2_haben")
 effect = 15
 text = "Tintanya mendidih! Tanganmu terbakar."
-amount = 10
+amount = 14
 harmful = true
 
 [sub_resource type="Resource" id="Resource_1jt1k"]
 script = ExtResource("2_haben")
 effect = 12
 text = "Kolam menyedot sebagian Ink Droplet-mu."
-amount = 50
+amount = 75
 harmful = true
 
 [sub_resource type="Resource" id="Resource_xveeo"]
@@ -213,13 +213,13 @@ text = "Ternyata benar-benar gratis!"
 script = ExtResource("2_haben")
 effect = 11
 text = "Ia menjatuhkan kantong Ink Droplet lalu menghilang."
-amount = 150
+amount = 200
 
 [sub_resource type="Resource" id="Resource_q8gcf"]
 script = ExtResource("2_haben")
 effect = 12
 text = "Penipu! Ink Droplet-mu dicuri."
-amount = 100
+amount = 130
 harmful = true
 
 [sub_resource type="Resource" id="Resource_vooeb"]
@@ -250,7 +250,7 @@ text = "Kertasnya menempel pada salah satu kartumu dan membuatnya bertahan."
 script = ExtResource("2_haben")
 effect = 15
 text = "Kertasnya tajam! Tanganmu tergores."
-amount = 8
+amount = 12
 harmful = true
 
 [sub_resource type="Resource" id="Resource_n7df1"]
@@ -265,7 +265,7 @@ outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_6r3ss"), SubReso
 script = ExtResource("2_haben")
 effect = 11
 text = "Isinya Ink Droplet!"
-amount = 120
+amount = 170
 
 [sub_resource type="Resource" id="Resource_u84bb"]
 script = ExtResource("2_haben")
@@ -282,7 +282,7 @@ weight = 3
 script = ExtResource("2_haben")
 effect = 15
 text = "Jebakan! Duri keluar dari gembok."
-amount = 12
+amount = 16
 harmful = true
 
 [sub_resource type="Resource" id="Resource_2o3na"]
@@ -292,6 +292,21 @@ description = "Peti kecil dengan gembok berkarat. Ada suara gemerincing di dalam
 accept_text = "Paksa buka"
 outcomes = Array[ExtResource("2_haben")]([SubResource("Resource_k4geo"), SubResource("Resource_u84bb"), SubResource("Resource_n14xf"), SubResource("Resource_koift"), SubResource("Card_evt_4")])
 
+
+[sub_resource type="Resource" id="Bonus_drop"]
+script = ExtResource("2_haben")
+effect = 11
+text = "Bonus: Ink Droplet"
+amount = 60
+
+[sub_resource type="Resource" id="Bonus_card"]
+script = ExtResource("2_haben")
+effect = 2
+text = "Bonus: pilih 1 kartu"
+choices = 3
+picks = 1
+
 [resource]
 script = ExtResource("3_ixp0y")
+good_bonus = Array[ExtResource("2_haben")]([SubResource("Bonus_drop"), SubResource("Bonus_card")])
 scenarios = Array[ExtResource("1_lkbix")]([SubResource("Resource_gmc7d"), SubResource("Resource_8rl64"), SubResource("Resource_xm2ex"), SubResource("Resource_xveeo"), SubResource("Resource_v0g6t"), SubResource("Resource_d2u4v"), SubResource("Resource_n7df1"), SubResource("Resource_2o3na")])

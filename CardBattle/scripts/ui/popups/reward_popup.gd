@@ -47,7 +47,7 @@ func setup_bundle(bundle: Dictionary, inventory: RunInventory) -> void:
 	var root := open_frame("")
 	_main = VBoxContainer.new()
 	_main.add_theme_constant_override("separation", 16)
-	_main.custom_minimum_size = Vector2(600, 0)
+	_main.custom_minimum_size = Vector2(700, 0)
 	root.add_child(_main)
 	_sub = VBoxContainer.new()
 	_sub.add_theme_constant_override("separation", 14)
@@ -64,13 +64,14 @@ func _ready_sfx() -> void:
 
 
 func _build_main() -> void:
-	_main.add_child(make_label(str(_bundle.get("title", "Hadiah")), 34, Color(1.0, 0.9, 0.6), true))
+	_main.add_child(make_label(str(_bundle.get("title", "Hadiah")), 42, Color(1.0, 0.9, 0.6), true))
+	_main.add_child(Divider.new())
 	var drops := int(_bundle.get("droplets", 0))
 	if drops != 0:
-		var txt := "+%d (otomatis masuk)" % drops if drops > 0 else "%d (berkurang)" % drops
-		_main.add_child(_row("Ink Droplet", txt, Color(0.45, 0.65, 1.0)))
+		var txt := "+%d  (otomatis masuk)" % drops if drops > 0 else "%d  (berkurang)" % drops
+		_add_row(_row("Ink Droplet", txt, Badge.make(GameAssets.ICON_INK, Color(0.2, 0.2, 0.28))))
 	for line in _bundle.get("granted", []):
-		_main.add_child(_row("Didapat", str(line), Color(0.95, 0.8, 0.45)))
+		_add_row(_row("Didapat", str(line), _granted_badge(str(line))))
 
 	var groups: Array = _bundle.get("groups", [])
 	for i in groups.size():
@@ -78,22 +79,28 @@ func _build_main() -> void:
 		var is_card: bool = g.get("kind", "card") == "card"
 		var detail := "Pilih %d dari %d" % [_group_left[i], (g["choices"] as Array).size()]
 		if not is_card:
-			detail += " (slot %d/%d)" % [_inv.used_slots(), _inv.max_slots]
-		var row := _row(str(g.get("label", "Kartu" if is_card else "Drawing Tool")), detail,
-			Color(0.95, 0.75, 0.35) if is_card else Color(0.5, 0.85, 0.5))
-		var btn := make_button("Pilih", Vector2(140, 40), 18)
+			detail += "  (slot %d/%d)" % [_inv.used_slots(), _inv.max_slots]
+		var badge := Badge.make(GameAssets.ICON_DECK, Color(0.85, 0.55, 0.15)) if is_card \
+			else Badge.make_tex(_tool_icon(g["choices"]), Color(0.3, 0.6, 0.35))
+		var row := _row(str(g.get("label", "Kartu" if is_card else "Drawing Tool")), detail, badge)
+		var status := make_label("", 18, MUTED)
+		status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(status)
+		var btn := make_button("Pilih", Vector2(150, 50), 22)
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(_show_group.bind(i))
 		row.add_child(btn)
-		var status := make_label("", 16, MUTED)
-		row.add_child(status)
-		_main.add_child(row)
+		var pad := Control.new()   # jarak dari tepi kanan kertas yang sobek
+		pad.custom_minimum_size = Vector2(16, 0)
+		row.add_child(pad)
+		_add_row(row)
 		_group_buttons.append(btn)
 		_group_status.append(status)
 
 	if (_bundle.get("granted", []) as Array).is_empty() and groups.is_empty() and drops == 0:
-		_main.add_child(make_label("Tidak ada hadiah.", 18, MUTED, true))
+		_main.add_child(make_label("Tidak ada hadiah.", 22, MUTED, true))
 
-	var done := make_button("Lanjut")
+	var done := make_button("Lanjut", Vector2(240, 54), 24)
 	done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	done.pressed.connect(func():
 		done.disabled = true
@@ -102,19 +109,98 @@ func _build_main() -> void:
 	_main.add_child(done)
 
 
-func _row(heading: String, detail: String, color: Color) -> HBoxContainer:
+## Baris hadiah + garis putus-putus di bawahnya.
+func _add_row(row: Control) -> void:
+	_main.add_child(row)
+	_main.add_child(Divider.new())
+
+
+func _row(heading: String, detail: String, badge: Control) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.add_child(GameAssets.make_visual("", color, Vector2(36, 36)))
+	row.add_theme_constant_override("separation", 16)
+	row.add_child(badge)
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texts.add_child(make_label(heading, 16, MUTED))
-	var d := make_label(detail, 20)
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	texts.add_theme_constant_override("separation", 0)
+	texts.add_child(make_label(heading, 19, MUTED))
+	var d := make_label(detail, 26)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	d.custom_minimum_size = Vector2(380, 0)
+	d.custom_minimum_size = Vector2(360, 0)
 	texts.add_child(d)
 	row.add_child(texts)
 	return row
+
+
+func _granted_badge(line: String) -> Control:
+	if line.begins_with("Kartu"):
+		return Badge.make(GameAssets.ICON_DECK, Color(0.85, 0.55, 0.15))
+	if line.begins_with("Pulih") or line.contains("HP"):
+		return Badge.make_glyph("+", Color(0.8, 0.2, 0.2))
+	return Badge.make_glyph("*", Color(0.55, 0.45, 0.25))
+
+
+func _tool_icon(choices: Array) -> Texture2D:
+	for t in choices:
+		if t is DrawingToolData and t.icon != null:
+			return t.icon
+	return null
+
+
+## Ikon bulat bergaya status: cincin warna + kertas + gambar (atau huruf).
+class Badge extends Control:
+	const SIDE := 58.0
+	var tex: Texture2D
+	var col := Color.GRAY
+	var glyph := ""
+
+	static func make(path: String, c: Color) -> Badge:
+		return make_tex(GameAssets.get_texture(path), c)
+
+	static func make_tex(t: Texture2D, c: Color) -> Badge:
+		var b := Badge.new()
+		b.tex = t
+		b.col = c
+		b.custom_minimum_size = Vector2(SIDE, SIDE)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return b
+
+	static func make_glyph(g: String, c: Color) -> Badge:
+		var b := make_tex(null, c)
+		b.glyph = g
+		return b
+
+	func _draw() -> void:
+		var r := SIDE / 2.0
+		var c := Vector2(r, r)
+		draw_circle(c, r, PaperUI.INK)
+		draw_circle(c, r - 2.0, col)
+		draw_circle(c, r - 6.0, PaperUI.PAPER)
+		if tex != null:
+			var box := (r - 9.0) * 1.5
+			var k := minf(box / tex.get_width(), box / tex.get_height())
+			var sz := tex.get_size() * k
+			draw_texture_rect(tex, Rect2(c - sz / 2.0, sz), false)
+		elif glyph != "":
+			var font := get_theme_default_font()
+			var fs := 38
+			var w := font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(font, Vector2(c.x - w / 2.0, c.y + fs * 0.36), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col.darkened(0.2))
+
+
+## Garis tinta putus-putus pemisah baris.
+class Divider extends Control:
+	func _init() -> void:
+		custom_minimum_size = Vector2(0, 6)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var y := size.y / 2.0
+		var x := 0.0
+		while x < size.x:
+			draw_line(Vector2(x, y), Vector2(minf(x + 14.0, size.x), y), Color(PaperUI.INK, 0.3), 2.0)
+			x += 22.0
 
 
 func _clear_sub() -> void:

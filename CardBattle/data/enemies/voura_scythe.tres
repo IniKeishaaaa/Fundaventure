@@ -24,6 +24,15 @@ tier = 2
 atk_mult = 7.5
 cooldown = 3
 
+[sub_resource type="Resource" id="Act_3"]
+script = ExtResource("1_a")
+display_name = "Sabit Pengering"
+tier = 1
+atk_mult = 3.0
+status = "dried"
+stacks = 1
+cooldown = 2
+
 [resource]
 script = ExtResource("2_d")
 id = "voura_scythe"
@@ -36,7 +45,7 @@ revive_weight = 50
 part_info_side = -1
 visual_size = Vector2(520, 580)
 spawn_in_rooms = false
-max_hp = 1000
+max_hp = 1150
 attack = 10
-actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2")])
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3")])
 ai = ExtResource("3_ai")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "# Story mode: awal battle melawan Voura (setelah perjalanan dari dasar Abyss)
+@sfx rumble
+@sfx voura_groan
+voura: ...Kau lagi. Gadis yang masih punya warna.
+nira:speaking: Kami memanjat jauh-jauh dari dasar Abyss. Kali ini aku tidak akan kalah.
+voura: Dari dasar? Seharusnya kau tetap di sana, terlupakan bersama bentuk-bentuk lain.
+morren:worried: N-Nira... dia lebih besar dari yang kuingat...
+nira:neutral: Tidak apa, Morren. Sekarang aku tahu caranya.
+voura: Semua coretanmu akan kutelan. Sama seperti kota itu. Sama seperti mereka semua.
+nira:speaking: Coba saja. Bukuku sudah penuh gambar, dan aku sudah tidak artblock lagi.
+morren:point: Itu baru Nira! Hancurkan alat-alatnya dulu! Selama alat itu masih ada, Voura susah dilukai!"

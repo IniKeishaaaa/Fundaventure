@@ -14,8 +14,9 @@ atk_mult = 2.5
 script = ExtResource("1_a")
 display_name = "Dinding Abyss"
 kind = 1
-shield = 220
+shield = 160
 shield_target = 2
+cooldown = 2
 
 [sub_resource type="Resource" id="Act_2"]
 script = ExtResource("1_a")
@@ -27,6 +28,13 @@ status = "fortified"
 stacks = 2
 target = 2
 cooldown = 2
+
+[sub_resource type="Resource" id="Act_3"]
+script = ExtResource("1_a")
+display_name = "Dorongan Perisai"
+tier = 1
+atk_mult = 3.0
+self_shield = 50
 
 [resource]
 script = ExtResource("2_d")
@@ -40,7 +48,7 @@ revive_weight = 30
 part_info_side = -1
 visual_size = Vector2(520, 580)
 spawn_in_rooms = false
-max_hp = 1100
+max_hp = 1250
 attack = 8
-actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2")])
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3")])
 ai = ExtResource("3_ai")

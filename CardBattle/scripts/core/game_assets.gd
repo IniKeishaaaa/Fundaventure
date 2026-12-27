@@ -18,9 +18,10 @@ const PLAYER := "res://assets/textures/characters/Nira.png"
 const PLAYER_IDLE := "res://assets/animations/nira/nira_idle.tres"   # idle animation Nira (SpriteFrames)
 const PLAYER_PORTRAIT := "res://assets/textures/ui/player_hud.png"
 const PLAYER_HUD := "res://assets/textures/ui/player_hud.png"   # <- pastikan sama persis dengan nama file
-const ICON_INK := "" # asset belum tersedia; UI harus memakai fallback
-const ICON_DECK := "" # asset belum tersedia; UI harus memakai fallback
-const ICON_DISCARD := "" # asset belum tersedia; UI harus memakai fallback
+const ICON_INK := "res://assets/textures/ui/book/icons/ink.png"          # tetes tinta hitam (Ink & Ink Droplet)
+const ICON_DECK := "res://assets/textures/ui/book/icons/deck.png"
+const ICON_DISCARD := "res://assets/textures/ui/book/icons/discard.png"
+const ICON_END_TURN := "res://assets/textures/ui/book/icons/end_turn.png"
 
 # Icon kartu otomatis diambil dari: CARD_FOLDER + id_kartu + ".png"
 # contoh: res://assets/textures/cards/iconcard/tebas.png

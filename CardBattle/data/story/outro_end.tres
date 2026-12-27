@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "narrator: Cahaya itu menelan Abyss, menelan bentuk-bentuk sederhana, menelan semua coretan yang tersisa.
+narrator: Ketika Nira membuka mata, kota itu kembali. Warna-warnanya. Orang-orangnya.
+narrator: Dan langit yang dulu gelap, kini cerah tanpa bayangan Voura.
+narrator: Dunia berhasil diselamatkan."

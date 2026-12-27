@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "# Story mode: Voura kalah (sebelum animasi jatuh ke dasar)
+@shake 22
+@sfx voura_agony
+voura: Ghh... GHAAAAH!
+voura: Tidak mungkin... bentuk sesederhana ini... mengalahkanku?!
+nira:speaking: Bukan bentuknya yang penting. Tapi siapa yang menggambarnya.
+voura: Warna-warna itu... MENYILAUKAN! Hentikan... HENTIKAN!"

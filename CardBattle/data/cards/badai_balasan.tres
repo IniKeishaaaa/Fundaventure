@@ -9,10 +9,10 @@ display_name = "Badai Balasan"
 ink_cost = 2
 type = 0
 rarity = 2
-description = "Serang semua 8\n+2 Counter"
-detail = "Serang semua musuh 8 damage dan dapat 2 stack Counter."
+description = "Serang semua 8\n+3 Counter"
+detail = "Serang semua musuh 8 damage dan dapat 3 stack Counter."
 fx = {
 "all_enemies": true,
-"counter": 2,
+"counter": 3,
 "dmg": 8
 }

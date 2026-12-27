@@ -9,9 +9,9 @@ display_name = "Duri Siaga"
 ink_cost = 1
 type = 1
 rarity = 1
-description = "+5 Shield\n+2 Counter"
-detail = "+5 Shield dan 2 stack Counter."
+description = "+5 Shield\n+3 Counter"
+detail = "+5 Shield dan 3 stack Counter."
 fx = {
-"counter": 2,
+"counter": 3,
 "shield": 5
 }

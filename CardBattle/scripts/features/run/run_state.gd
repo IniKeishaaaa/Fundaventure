@@ -13,6 +13,12 @@ const ROOM_PATHS := {
 	RoomConfig.Type.BOSS: "res://data/rooms/boss_battle.tres",
 }
 const ALL_SHAPES: Array[String] = ["line", "square", "triangle", "circle"]
+const SHAPE_NAMES := {"line": "Garis", "square": "Kotak", "triangle": "Segitiga", "circle": "Lingkaran"}
+
+
+## Nama pola gambar untuk ditampilkan ("circle" -> "Lingkaran").
+static func shape_label(id: String) -> String:
+	return str(SHAPE_NAMES.get(id, id))
 
 static var active := false
 static var shapes: Array[String] = []
@@ -22,7 +28,11 @@ static var max_hp := 0
 static var deck_packs: Array[String] = []   # id paket deck yang dipakai run ini
 static var current_room: RoomConfig.Type = RoomConfig.Type.NORMAL
 static var battles_won := 0
-static var elite_defeated := false   # Elite sudah dikalahkan -> battle normal berikutnya lebih ramai
+static var elite_defeated := false
+## Mode run: "story" (run utama, outro saat Voura kalah), "tutorial" (stage pendek terpandu Morren),
+## "arcade" (tanpa cerita, setelah Voura bisa lanjut ke putaran berikutnya yang lebih sulit).
+static var mode := "story"
+static var arcade_loop := 1           # putaran Arcade (1 = pertama)   # Elite sudah dikalahkan -> battle normal berikutnya lebih ramai
 static var rooms_entered := 0
 ## Pure Ink yang didapat di run ini (sudah langsung masuk ke MetaProgress) + rinciannya untuk layar akhir.
 static var pure_ink_earned := 0
@@ -57,8 +67,10 @@ static func room_config(type: RoomConfig.Type = current_room) -> RoomConfig:
 
 
 ## Mulai run baru: inventory, HP, dan deck kembali ke awal.
-static func start_new_run(selected_shapes: Array, pack_ids: Array = []) -> void:
+static func start_new_run(selected_shapes: Array, pack_ids: Array = [], run_mode := "story") -> void:
 	var cfg := config()
+	mode = run_mode
+	arcade_loop = 1
 	shapes.assign(selected_shapes if not selected_shapes.is_empty() else ALL_SHAPES)
 	inventory = RunInventory.new()
 	inventory.max_slots = cfg.tool_slots
@@ -91,7 +103,7 @@ static func start_new_run(selected_shapes: Array, pack_ids: Array = []) -> void:
 ## Run selesai (kalah / boss dikalahkan / menyerah). Semua isi run dibuang, Pure Ink tetap.
 ## Statistik untuk layar akhir (pure_ink_earned, battles_won, ...) tetap bisa dibaca sampai run berikutnya.
 static func end_run(won := false) -> void:
-	if active:
+	if active and mode != "tutorial":
 		MetaProgress.record_run(won)
 	last_run_won = won
 	active = false

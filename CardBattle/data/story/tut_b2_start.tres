@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "@focus enemy
+morren:point: Monster lagi! Kali ini coba lawan sendiri, ya. Ingat yang tadi aku ajarkan.
+morren:worried: Hati-hati, lingkaran bersayap itu bisa memberi efek buruk. Kalau ada ikon baru muncul, nanti aku jelaskan.
+@focus card_fundalized
+morren:happy: Oh iya! Aku menemukan dua kartu aneh ini di jalan. Sudah aku selipkan ke deck-mu.
+morren:point: Yang ini kartu Fundalized, lihat tanda di pojoknya. Efeknya kuat dan bertahan, tapi cuma bisa dipakai sekali di tiap ruangan.
+@focus fundalized
+morren:neutral: Setelah dipakai, kartu Fundalized tidak masuk ke tumpukan Buang, tapi ke sini. Di ruangan berikutnya baru bisa dipakai lagi.
+@focus card_remained
+morren:point: Kalau yang ini kartu Remained. Kartu ini tidak ikut terbuang di akhir giliran, jadi tetap menunggu di tanganmu sampai kamu pakai.
+morren:neutral: Cocok disimpan untuk saat yang pas. Ada juga yang makin kuat kalau ditahan lebih lama.
+@focus intent
+morren:point: Satu lagi: selalu lirik niat musuh. Kalau dia mau menyerang besar, mungkin saatnya pakai kartu bertahan.
+@focus hand
+morren:neutral: Bingung sama efek sebuah kartu? Tahan kursor di atas kartunya untuk lihat penjelasan lengkap."

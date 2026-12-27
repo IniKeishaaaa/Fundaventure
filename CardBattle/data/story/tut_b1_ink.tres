@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "@focus ink
+morren:neutral: Pita ini Ink point-mu. Tiap kartu butuh tinta sebanyak angka di pojok kartunya.
+@focus end_turn
+morren:point: Kalau tinta habis atau tidak ada kartu yang bisa dipakai, tekan pita \"Akhiri Giliran\" ini.
+@focus deck
+morren:neutral: Setelah monster menyerang, tintamu penuh lagi dan kamu menarik kartu baru dari tumpukan Deck ini.
+@focus discard
+morren:neutral: Kartu yang sudah dipakai masuk ke sini. Kalau Deck habis, semuanya dikocok kembali ke Deck."

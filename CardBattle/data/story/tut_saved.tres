@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "@focus hp
+morren:worried: Nira! Bertahanlah!
+morren:neutral: Ini, aku bagi sedikit tintaku. HP-mu aku pulihkan.
+morren:worried: Tapi ingat... aku tidak bisa terus-terusan membantumu seperti ini."

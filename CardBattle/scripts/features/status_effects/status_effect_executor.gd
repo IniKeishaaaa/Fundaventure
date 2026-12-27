@@ -71,9 +71,14 @@ static func shield_gain_penalty(c: Combatant) -> int:
 	return c.stack("dried") * cfg().dried_per_stack
 
 
-## Counter Atk: damage diterima x persen + flat x stack, dibalas sekali setelah giliran lawan.
-static func counter_damage(received: int, c: Combatant) -> int:
+## Counter: balasan langsung tiap kali terkena serangan = stack x counter_damage_per_stack.
+static func counter_damage(c: Combatant) -> int:
+	return maxi(0, c.stack("counter")) * cfg().counter_damage_per_stack
+
+
+## Stack Counter yang terpakai setelah membalas (25% dibulatkan ke atas, minimal 1).
+static func counter_consume(c: Combatant) -> int:
 	var n := c.stack("counter")
 	if n <= 0:
 		return 0
-	return roundi(received * cfg().counter_percent) + cfg().counter_flat_per_stack * n
+	return clampi(ceili(n * cfg().counter_consume_percent), cfg().counter_min_consume, n)

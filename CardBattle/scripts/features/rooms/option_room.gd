@@ -134,3 +134,7 @@ func _on_option(o: RoomOption) -> void:
 		cont.visible = true
 	else:
 		leave_room()
+
+
+func _tutorial_script() -> String:
+	return "tut_safe"

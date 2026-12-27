@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/enemy_preset.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+display_name = "Nightmare"
+description = "Semua musuh OP: HP x2, damage x1.9, +1 aksi, selalu menyerang paling berat, mulai dengan 2 Piercing, 2 Fortified, 30 shield. Voura kembali ke versi OG (alat beraksi sendiri-sendiri + revive) dan semua alatnya punya 3 Counter."
+hp_mult_normal = 2.0
+hp_mult_elite = 2.0
+hp_mult_boss = 1.5
+damage_mult = 1.9
+shield_mult = 1.6
+extra_actions = 1
+extra_action_chance = 0.4
+aggression = 1.0
+special_chance_bonus = 0.25
+defensive_chance_bonus = 0.1
+start_status = {
+"fortified": 2,
+"piercing": 2
+}
+start_shield = 30
+boss_actions_bonus = 2
+revive_chance_bonus = 0.15
+voura_og = true
+voura_part_status = {
+"counter": 3
+}

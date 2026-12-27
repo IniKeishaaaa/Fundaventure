@@ -7,6 +7,8 @@ extends Resource
 ## Peluang hasil positif saat pemain memilih aksi (0.65 = 65% positif, 35% negatif)
 @export_range(0.0, 1.0) var positive_chance: float = 0.65
 @export var scenarios: Array[EventScenario] = []
+## Bonus yang selalu ikut kalau hasilnya positif (supaya hadiah event setara Treasure room)
+@export var good_bonus: Array[RoomOption] = []
 
 
 func roll_scenario() -> EventScenario:

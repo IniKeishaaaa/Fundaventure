@@ -9,5 +9,5 @@ max_actions = 1
 defensive_chance = 0.0
 special_chance = 0.65
 max_special_per_turn = 1
-tier_weights_full_hp = PackedInt32Array(1, 0, 0)
-tier_weights_low_hp = PackedInt32Array(1, 0, 0)
+tier_weights_full_hp = PackedInt32Array(3, 2, 0)
+tier_weights_low_hp = PackedInt32Array(2, 2, 0)

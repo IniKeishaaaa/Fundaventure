@@ -33,10 +33,10 @@ const TAB_SAFE := {
 	4: Rect2(0.09, 0.14, 0.85, 0.6),
 }
 const TAB_ICONS := {
-	"end_turn": "res://assets/textures/ui/book/icons/end_turn.png",
-	"discard": "res://assets/textures/ui/book/icons/discard.png",
-	"ink": "res://assets/textures/ui/book/icons/ink.png",
-	"deck": "res://assets/textures/ui/book/icons/deck.png",
+	"end_turn": GameAssets.ICON_END_TURN,
+	"discard": GameAssets.ICON_DISCARD,
+	"ink": GameAssets.ICON_INK,
+	"deck": GameAssets.ICON_DECK,
 }
 const TAB_NODES := {1: "TabEndTurn", 2: "TabDiscard", 3: "TabInk", 4: "TabDeck"}
 const TAB_Z := 6               # di atas kartu di tangan (kartu = z 5)
@@ -68,6 +68,7 @@ const SUBMIT_DELAY := 0.6
 var cards: Array[CardData] = []
 var pad: DrawPad
 var is_open := false
+var _closing_book: Control      # halaman yang sedang animasi menutup (dihapus kalau buku dibuka lagi sebelum selesai)
 var current_shape := ""   # bentuk panduan kartu yang sedang / terakhir digambar: line, square, triangle, circle
 
 var _closed_book: Control
@@ -191,6 +192,11 @@ func open(card_list: Array[CardData]) -> void:
 	if is_open:
 		return
 	setup()   # jaga-jaga kalau belum dibuat
+	# Kartu berikutnya dimainkan saat buku masih menutup: hapus halaman lama sekarang juga,
+	# kalau tidak halaman itu (garis gambar + kartu sebelumnya) tertinggal melayang di layar.
+	if _closing_book != null and is_instance_valid(_closing_book):
+		_closing_book.queue_free()
+	_closing_book = null
 	is_open = true
 	_submit_token += 1
 	cards = card_list.duplicate()
@@ -315,6 +321,7 @@ func _close_book(accepted: bool) -> void:
 
 	is_open = false
 	var closing := _open_book
+	_closing_book = closing
 	_open_book = null
 	pad = null
 	_score_label = null
@@ -334,8 +341,10 @@ func _close_book(accepted: bool) -> void:
 	_book_tween.tween_property(_closed_book, "position", idle.position, ANIM_TIME).set_ease(Tween.EASE_OUT).set_delay(ANIM_TIME * 0.3)
 	_book_tween.tween_property(_closed_book, "modulate:a", 1.0, ANIM_TIME * 0.7).set_delay(ANIM_TIME * 0.3)
 	_book_tween.chain().tween_callback(func():
-		if closing != null:
+		if closing != null and is_instance_valid(closing):
 			closing.queue_free()
+		if _closing_book == closing:
+			_closing_book = null
 		z_index = CLOSED_Z)   # buku idle kembali di belakang kartu
 
 	if accepted:
@@ -425,6 +434,19 @@ func tab_center(id: int) -> Vector2:
 		return global_position
 	var tab: BookTab = _tabs[id]
 	return tab.global_position + tab.base_size / 2.0   # pivot di tengah, jadi pusat tidak bergeser saat di-scale
+
+
+## Kotak pita di layar (dipakai sorotan tutorial).
+func tab_rect(id: int) -> Rect2:
+	if not _tabs.has(id):
+		return Rect2()
+	var tab: BookTab = _tabs[id]
+	return Rect2(tab.global_position, tab.base_size)
+
+
+## Kotak area menggambar saat buku terbuka (dipakai sorotan tutorial).
+func pad_rect() -> Rect2:
+	return pad.get_global_rect() if is_open and pad != null and is_instance_valid(pad) else Rect2()
 
 
 func set_skip_enabled(value: bool) -> void:

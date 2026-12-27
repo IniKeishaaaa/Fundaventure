@@ -37,7 +37,23 @@ cooldown = 2
 script = ExtResource("1_a")
 display_name = "Selubung Hampa"
 kind = 1
-shield = 180
+shield = 150
+cooldown = 2
+
+[sub_resource type="Resource" id="Act_4"]
+script = ExtResource("1_a")
+display_name = "Hujan Coretan"
+atk_mult = 1.0
+hits = 5
+
+[sub_resource type="Resource" id="Act_5"]
+script = ExtResource("1_a")
+display_name = "Rahang Abyss"
+tier = 1
+atk_mult = 3.5
+status = "vulnerable"
+stacks = 1
+cooldown = 2
 
 [resource]
 script = ExtResource("2_d")
@@ -50,7 +66,7 @@ visual_size = Vector2(520, 580)
 parts = Array[ExtResource("2_d")]([ExtResource("6_s"), ExtResource("7_b"), ExtResource("8_k"), ExtResource("9_p")])
 damage_taken_while_parts = 0.6
 tuning = ExtResource("10_tu")
-max_hp = 3400
+max_hp = 4400
 attack = 10
-actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3"), SubResource("Act_def")])
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3"), SubResource("Act_def"), SubResource("Act_4"), SubResource("Act_5")])
 ai = ExtResource("3_ai")

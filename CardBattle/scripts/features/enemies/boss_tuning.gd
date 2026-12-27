@@ -29,8 +29,14 @@ extends Resource
 @export_group("Aksi per turn")
 ## Jumlah aksi boss per turn (tubuh + semua alat digabung). Alat tidak beraksi sendiri-sendiri.
 @export_range(1, 5) var actions_per_turn: int = 2
-## Mode ofensif (selama alat "attack" / Sabit masih ada): peluang serangan dilakukan Sabit (sisanya tubuh)
+## Peluang serangan dilakukan alat "attack" (Sabit) selama masih ada; sisanya dibagi tubuh & alat lain
 @export_range(0.0, 1.0, 0.05) var attack_part_share: float = 0.6
+## Minimal serangan tiap turn. Heal / revive / shield / buff / debuff tidak boleh memakan jatah ini.
+@export_range(0, 5) var min_attacks_per_turn: int = 2
+## Maks aksi pendukung (shield, buff, debuff) per turn. Heal & revive dihitung terpisah.
+@export_range(0, 5) var max_support_per_turn: int = 1
+## Setelah memakai aksi shield, tidak boleh shield lagi selama sekian turn (anti spam shield)
+@export_range(0, 5) var shield_rest_turns: int = 1
 
 @export_group("Heal HP tubuh")
 @export var heal_enabled: bool = true
@@ -70,6 +76,10 @@ extends Resource
 @export_range(0.1, 1.0, 0.05) var rage_revive_hp_percent: float = 0.75
 ## Aksi per turn selama Raging (menggantikan actions_per_turn)
 @export_range(1, 6) var rage_actions_per_turn: int = 3
+## Minimal serangan per turn selama Raging
+@export_range(0, 6) var rage_min_attacks: int = 3
+## Selama Raging, satu aksi revive memulihkan sebanyak ini alat sekaligus
+@export_range(1, 4) var rage_revive_count: int = 2
 
 @export_group("Tampilan")
 ## Jarak tambahan senjata/alat dari tubuh (px di layar) supaya lebih gampang ditarget

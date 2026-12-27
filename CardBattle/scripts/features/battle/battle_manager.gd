@@ -13,6 +13,11 @@ var enemies: Array[EnemyInstance] = []
 var deck: DeckManager
 var room: RoomConfig
 var game_over := false
+## Tutorial: HP pemain dipulihkan ke persen ini saat tumbang (0 = mati seperti biasa)
+var protect_hp_percent := 0.0
+## Tutorial: HP tubuh boss tidak bisa turun di bawah persen ini (0 = normal)
+var boss_hp_floor := 0.0
+signal player_saved
 var target_index := 0                    # musuh yang sedang ditarget kartu single-target
 ## Fungsi (title: String, count: int) -> Array untuk memilih kartu dari tangan (popup). Diisi controller.
 var pick_handler := Callable()
@@ -76,6 +81,8 @@ func deal_damage(attacker: Combatant, target: Combatant, amount: int, is_attack 
 	if game_over or target == null or not target.is_alive():
 		return 0
 	amount = maxi(0, amount)
+	if target == player and DevTools.is_god():
+		amount = 0   # dev-tool: god mode
 	if is_attack and amount > 0:
 		amount += StatusEffectExecutor.incoming_bonus(target)   # Rentan
 		amount = maxi(0, amount - StatusEffectExecutor.incoming_reduction(target))
@@ -89,20 +96,38 @@ func deal_damage(attacker: Combatant, target: Combatant, amount: int, is_attack 
 	var taken := amount - absorbed
 	var hp_before := target.hp
 	target.hp = maxi(0, target.hp - taken)
+	# Tutorial: pemain tidak bisa kalah (Morren memulihkan HP), Voura tidak bisa dikalahkan
+	if target == player and player.hp <= 0 and protect_hp_percent > 0.0:
+		player.hp = maxi(1, roundi(player.max_hp * protect_hp_percent))
+		player_saved.emit()
+	if boss_hp_floor > 0.0 and target is EnemyInstance and (target as EnemyInstance).tuning != null:
+		target.hp = maxi(target.hp, roundi(target.max_hp * boss_hp_floor))
 
 	if is_attack and attacker != null and amount > 0:
 		target.received_from[attacker] = int(target.received_from.get(attacker, 0)) + amount
-	if target.is_player() and is_attack and amount > 0 and player.passive_counter_hit > 0:
+	if target.is_player() and is_attack and player.passive_counter_hit > 0:
 		player.add_stack("counter", player.passive_counter_hit)
 
 	if taken > 0:
 		request_presentation("hit", target, mini(taken, hp_before))   # angka = HP yang benar-benar hilang
+	elif is_attack and absorbed == 0:
+		# Serangan habis diredam Fortified: tetap ada animasi pukulan + teks, bukan diam saja
+		request_presentation("blocked", target, null)
 	if absorbed > 0:
 		request_presentation("shield", target, -1)
 		if taken == 0:
 			request_presentation("text", target, "Blok")
 	if pierced > 0 and absorbed > 0:
 		request_presentation("text", target, "Tembus %d" % pierced)
+	# Counter: tiap serangan yang mengenai pemilik Counter langsung dibalas (meski damage-nya 0)
+	if is_attack and attacker != null and attacker != target and target.is_alive() and attacker.is_alive() \
+			and target.stack("counter") > 0:
+		var back := StatusEffectExecutor.counter_damage(target)
+		var used := StatusEffectExecutor.counter_consume(target)
+		target.add_stack("counter", -used)
+		request_presentation("text", target, "Counter!")
+		request_presentation("counter", target, attacker)
+		deal_damage(target, attacker, back, false)
 	if not target.is_alive() and target is EnemyInstance and (target as EnemyInstance).is_part():
 		_queue_rage((target as EnemyInstance).body)
 	if not target.is_alive():
@@ -197,21 +222,8 @@ func add_status(c: Combatant, key: String, n: int) -> void:
 	request_presentation("status", c, key)
 
 
-## Counter Atk milik `owner`: balas semua penyerang sesuai damage yang diterima, lalu semua stack habis.
+## Counter sekarang membalas langsung di deal_damage. Di sini hanya catatan serangan giliran ini yang dibersihkan.
 func resolve_counter(owner: Combatant) -> void:
-	if owner.received_from.is_empty():
-		return
-	if owner.stack("counter") > 0 and owner.is_alive():
-		for attacker in owner.received_from:
-			var c: Combatant = attacker
-			if c == null or not c.is_alive():
-				continue
-			var dmg := StatusEffectExecutor.counter_damage(int(owner.received_from[attacker]), owner)
-			if dmg > 0:
-				request_presentation("text", owner, "Counter!")
-				request_presentation("counter", owner, c)
-				deal_damage(owner, c, dmg, false)
-		owner.set_stack("counter", 0)
 	owner.received_from.clear()
 
 

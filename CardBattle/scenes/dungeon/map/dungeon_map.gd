@@ -90,6 +90,8 @@ func _ready() -> void:
 		_generate_map_data()
 	_build_view()
 	RunSave.capture_map_snapshot()   # keadaan ini yang disimpan kalau pemain memilih "Simpan Run"
+	if TutorialDirector.active():
+		TutorialDirector.once(self, "tut_map", {"dim": 0.25})   # Morren memberi peta
 
 # Debug: tekan R untuk membuat run baru + peta baru (hanya di debug build)
 func _unhandled_input(event: InputEvent) -> void:
@@ -610,6 +612,7 @@ func _get_polygon_y_bounds_at_x(poly: Polygon2D, target_x: float, fallback_top: 
 
 
 func _on_button_back_pressed() -> void:
+	RunSave.save_run()   # kembali ke menu: run tetap bisa dilanjutkan
 	GameTransition.go(BattleConfig.MENU_SCENE)
 
 	

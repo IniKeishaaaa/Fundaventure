@@ -164,3 +164,12 @@ target, bertahan lebih lama, dan pukulan beruntun dijumlah jadi label "Total".
 Kunci efek baru: `shield_per_piercing`, `hp_cost` (bayar HP, sisa minimal 1), `ink_per_discard`,
 `new_ink_to_ink` (N stack New Ink = 1 Ink), pasif `ink_each_turn`.
 
+## Update 7: bug fix & balancing
+- Bug: halaman buku tertinggal melayang kalau kartu dimainkan saat buku masih menutup (diperbaiki).
+- Bug: serangan yang habis diredam Fortified tidak punya animasi dan tidak memicu Counter (diperbaiki).
+- Counter: balas langsung 3 per stack tiap kena serangan, lalu stack -25% (min 1). Kartu Counter +1 stack.
+- Map: 5 ruangan, Elite, 5 ruangan, Boss.
+- Event: hasil positif + bonus (+60 Ink Droplet, pilih 1 dari 3 kartu); hasil negatif sedikit lebih berat.
+- Hadiah kartu: Battle 2 dari 4, Elite 3 dari 5; kartu bertema paket pilihan 2.5x lebih sering.
+- Voura: HP 4000 (pengali 1.0), alat 900-1150, revive 20% + 12%/alat hilang, cooldown 1, Raging revive 2 alat.
+

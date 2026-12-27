@@ -127,59 +127,6 @@ horizontal_alignment = 0
 vertical_alignment = 0
 autowrap_mode = 3
 
-[node name="StatusBar" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 1478.0
-offset_top = 0.0
-offset_right = 1900.0
-offset_bottom = 310.0
-mouse_filter = 1
-texture = ExtResource("10_r")
-expand_mode = 1
-tooltip_text = "HP  /  Ink Droplet  /  Pure Ink"
-
-[node name="HpLabel" type="Label" parent="StatusBar"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 128.0
-offset_top = 24.0
-offset_right = 246.0
-offset_bottom = 86.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
-theme_override_font_sizes/font_size = 28
-text = "160/160"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="DropletLabel" type="Label" parent="StatusBar"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 282.0
-offset_top = 64.0
-offset_right = 416.0
-offset_bottom = 120.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
-theme_override_font_sizes/font_size = 30
-text = "0"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="PureInkLabel" type="Label" parent="StatusBar"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 332.0
-offset_top = 133.0
-offset_right = 418.0
-offset_bottom = 189.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
-theme_override_font_sizes/font_size = 28
-text = "0"
-horizontal_alignment = 0
-vertical_alignment = 1
-
 [node name="InventoryButton" type="TextureButton" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
@@ -414,3 +361,56 @@ pivot_offset = Vector2(177.0, 103.0)
 texture_normal = ExtResource("18_r")
 ignore_texture_size = true
 stretch_mode = 0
+
+[node name="StatusBar" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 1478.0
+offset_top = 0.0
+offset_right = 1900.0
+offset_bottom = 310.0
+mouse_filter = 1
+texture = ExtResource("10_r")
+expand_mode = 1
+tooltip_text = "HP  /  Ink Droplet  /  Pure Ink"
+
+[node name="HpLabel" type="Label" parent="StatusBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 128.0
+offset_top = 24.0
+offset_right = 246.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 28
+text = "160/160"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="DropletLabel" type="Label" parent="StatusBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 282.0
+offset_top = 64.0
+offset_right = 416.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 30
+text = "0"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PureInkLabel" type="Label" parent="StatusBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 332.0
+offset_top = 133.0
+offset_right = 418.0
+offset_bottom = 189.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.18, 1)
+theme_override_font_sizes/font_size = 28
+text = "0"
+horizontal_alignment = 0
+vertical_alignment = 1

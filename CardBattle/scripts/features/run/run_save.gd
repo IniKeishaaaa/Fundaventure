@@ -28,6 +28,7 @@ static func snapshot() -> Dictionary:
 		"deck_packs": Array(RunState.deck_packs),
 		"battles_won": RunState.battles_won, "rooms_entered": RunState.rooms_entered,
 		"elite_defeated": RunState.elite_defeated,
+		"mode": RunState.mode, "arcade_loop": RunState.arcade_loop,
 		"pure_ink_earned": RunState.pure_ink_earned, "pure_ink_breakdown": RunState.pure_ink_breakdown.duplicate(),
 		"deck": deck, "tool_order": inv.tool_order.duplicate(), "tool_stacks": inv.tool_stacks.duplicate(),
 		"droplets": inv.droplets, "max_slots": inv.max_slots,
@@ -72,7 +73,8 @@ static func load_run() -> bool:
 	if not (data is Dictionary) or int(data.get("version", 0)) != 1:
 		return false
 	var shapes: Array = data.get("shapes", RunState.ALL_SHAPES)
-	RunState.start_new_run(shapes, data.get("deck_packs", []))
+	RunState.start_new_run(shapes, data.get("deck_packs", []), str(data.get("mode", "story")))
+	RunState.arcade_loop = int(data.get("arcade_loop", 1))
 	var inv := RunState.inventory
 	inv.deck.clear()
 	for c in data.get("deck", []):

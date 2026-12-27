@@ -19,10 +19,13 @@ extends Resource
 @export var fortified_decay_per_turn: int = 1
 
 @export_group("Counter (buff)")
-## Balasan setelah giliran lawan = damage diterima x persen ini + flat x stack. Semua stack habis.
-@export_range(0.0, 3.0, 0.05) var counter_percent: float = 1.0
-## Damage tambahan per stack Counter
-@export var counter_flat_per_stack: int = 2
+## Tiap kali pemilik Counter terkena serangan (meski damage-nya 0 karena shield / Fortified),
+## penyerang langsung dibalas damage = stack x angka ini.
+@export var counter_damage_per_stack: int = 3
+## Setelah membalas, stack berkurang persen ini (dibulatkan ke atas, minimal counter_min_consume).
+## Contoh 0.25: 8 stack -> balas 24, sisa 6. Counter tidak berkurang di akhir giliran.
+@export_range(0.0, 1.0, 0.05) var counter_consume_percent: float = 0.25
+@export var counter_min_consume: int = 1
 
 @export_group("New Ink (buff)")
 ## Heal per stack di awal turn berikutnya (stack habis)

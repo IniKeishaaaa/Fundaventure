@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "# di dasar Abyss setelah kalah dari Voura
+nira:scared: ...Ugh. Kita... masih hidup?
+morren:worried: Sepertinya begitu. Tapi kita jatuh jauh sekali. Ini Abyss yang lebih dalam.
+nira:neutral: Dia terlalu kuat, Morren. Seranganku sama sekali tidak mempan.
+morren:think: Tunggu... aku kenal tempat ini. Tempat persembunyianku dulu ada di dekat sini!
+nira:surprised: Tempat persembunyian?
+morren:happy: Tempatku bersembunyi dari monster selama ini. Di sana ada rak penuh buku yang kukumpulkan waktu berkeliling.
+morren:neutral: Kamu bisa istirahat dan bersiap di sana. Pilih kartu, rapikan alat gambar, baru kita berangkat lagi.
+morren:point: Dan lihat petanya. Masih ada jalan ke atas, kembali ke tempat Voura. Jalannya panjang, tapi bisa.
+nira:speaking: ...Oke. Kali ini aku tidak akan kalah. Aku bakal kembalikan semua orang.
+morren:happy: Itu baru semangat! Ayo ke persembunyianku dulu, Nira."

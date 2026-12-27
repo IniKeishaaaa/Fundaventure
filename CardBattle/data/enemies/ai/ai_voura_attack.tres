@@ -8,5 +8,5 @@ min_actions = 1
 max_actions = 1
 defensive_chance = 0.0
 special_chance = 0.0
-tier_weights_full_hp = PackedInt32Array(3, 2, 1)
-tier_weights_low_hp = PackedInt32Array(1, 2, 2)
+tier_weights_full_hp = PackedInt32Array(8, 7, 8)
+tier_weights_low_hp = PackedInt32Array(4, 7, 9)

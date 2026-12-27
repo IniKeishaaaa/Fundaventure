@@ -28,6 +28,8 @@ var status_row: StatusIconRow
 var bar: HpBar
 var part_views: Array = []        # EnemyPartView (hanya boss berbagian)
 var _intent_key := ""
+## true = tetap tampil walau sudah mati (animasi Voura kalah di outro)
+var force_visible := false
 
 
 func setup(p_enemy: EnemyInstance) -> void:
@@ -52,22 +54,9 @@ func setup(p_enemy: EnemyInstance) -> void:
 		add_child(status_row)
 		add_child(info_label)
 		add_child(bar)
+		_fit_header.call_deferred()
 	else:
-		# Header ringkas: [intent] [status / nama / bar]
-		var head := HBoxContainer.new()
-		head.alignment = BoxContainer.ALIGNMENT_CENTER
-		head.add_theme_constant_override("separation", 10)
-		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(head)
-		head.add_child(intent_row)
-		var col := VBoxContainer.new()
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_theme_constant_override("separation", 2)
-		head.add_child(col)
-		status_row.custom_minimum_size = Vector2.ZERO   # header boss: baris status hanya makan tempat kalau ada isinya
-		col.add_child(status_row)
-		col.add_child(info_label)
-		col.add_child(bar)
+		_build_compact_header()
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, BAR_GAP)
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -107,6 +96,42 @@ func setup(p_enemy: EnemyInstance) -> void:
 		# Boss melayang (angka di BossTuning)
 		_start_bob.call_deferred(enemy.data.tuning.float_amplitude, enemy.data.tuning.float_period)
 		_start_sway.call_deferred(enemy.data.tuning.sway_degrees, enemy.data.tuning.float_period * 1.7)
+
+
+## Header ringkas: [intent] [status / nama / bar]. Dipakai boss berbagian, dan musuh tinggi yang
+## ikon intent-nya akan terpotong di atas layar.
+func _build_compact_header() -> void:
+	var head := HBoxContainer.new()
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override("separation", 10)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(head)
+	move_child(head, 0)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 2)
+	status_row.custom_minimum_size = Vector2.ZERO   # baris status hanya makan tempat kalau ada isinya
+	for c in [intent_row, status_row, info_label, bar]:
+		if c.get_parent() != null:
+			c.get_parent().remove_child(c)
+	head.add_child(intent_row)
+	head.add_child(col)
+	col.add_child(status_row)
+	col.add_child(info_label)
+	col.add_child(bar)
+
+
+## Batas atas layar untuk header musuh (di bawahnya ada judul ruangan).
+const HEADER_MIN_Y := 96.0
+
+func _fit_header() -> void:
+	if not is_inside_tree():
+		return
+	for i in 3:   # tunggu container selesai mengatur posisi
+		await get_tree().process_frame
+	if is_instance_valid(self) and visual != null and visual.size.y > 0.0 \
+			and intent_row.get_global_rect().position.y < HEADER_MIN_Y:
+		_build_compact_header()
 
 
 ## Bagian tubuh boss (dipanggil BattleUI setelah view tubuh dibuat).
@@ -187,7 +212,7 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 func refresh(is_target: bool, show_intent: bool) -> void:
 	if enemy == null:
 		return
-	visible = enemy.is_alive()
+	visible = enemy.is_alive() or force_visible
 	info_label.add_theme_color_override("font_color", TARGET_COLOR if is_target else NAME_COLOR)
 	var shown := enemy.display_name + (" (Mengamuk)" if enemy.raging else "")
 	info_label.text = "> %s <" % shown if is_target else shown
@@ -236,45 +261,40 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 
 func build_detail_panel() -> Control:
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.09, 0.14, 0.97)
-	sb.border_color = Color(0.85, 0.8, 0.65)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(12)
-	panel.add_theme_stylebox_override("panel", sb)
+	# latar kertas berasal dari tema tooltip global (PaperUI), panel ini transparan
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
 	if enemy == null:
 		return panel
 
-	_line(box, "%s  (%s)" % [enemy.display_name, EnemyData.category_label(enemy.category())], 24, Color(1.0, 0.9, 0.6))
+	_line(box, "%s  (%s)" % [enemy.display_name, EnemyData.category_label(enemy.category())], 28, Color(1.0, 0.9, 0.6))
 	var hp_line := "HP %d / %d" % [enemy.hp, enemy.max_hp]
 	if enemy.block > 0:
 		hp_line += "    Shield %d" % enemy.block
-	_line(box, hp_line, 20, Color.WHITE)
+	_line(box, hp_line, 24, Color.WHITE)
 	if enemy.data.description != "":
-		_line(box, enemy.data.description, 18, Color(0.8, 0.8, 0.85), true)
+		_line(box, enemy.data.description, 22, Color(0.8, 0.8, 0.85), true)
 	if not enemy.parts.is_empty():
 		var alive := enemy.alive_parts().size()
 		var txt := "Alat tersisa: %d / %d" % [alive, enemy.parts.size()]
 		if alive > 0:
 			txt += "  (damage ke %s -%d%%)" % [enemy.display_name, roundi((1.0 - enemy.damage_taken_while_parts()) * 100.0)]
-		_line(box, txt, 18, Color(0.6, 0.9, 0.9))
+		_line(box, txt, 22, Color(0.6, 0.9, 0.9))
 
 	var st := StatusManager.tooltip(enemy.status)
 	if st != "":
-		_line(box, "Status:", 20, Color(1.0, 0.9, 0.6))
-		_line(box, st, 17, Color(0.9, 0.9, 0.9), true)
+		_line(box, "Status:", 24, Color(1.0, 0.9, 0.6))
+		_line(box, st, 21, Color(0.9, 0.9, 0.9), true)
 
-	_line(box, "Aksi berikutnya:", 20, Color(1.0, 0.9, 0.6))
+	_line(box, "Aksi berikutnya:", 24, Color(1.0, 0.9, 0.6))
 	if enemy.stack("painted") > 0:
-		_line(box, "- Painted: giliran dilewati", 19, Color.WHITE)
+		_line(box, "- Painted: giliran dilewati", 23, Color.WHITE)
 	elif enemy.planned.is_empty():
-		_line(box, "- (tidak ada)", 19, Color(0.75, 0.75, 0.75))
+		_line(box, "- (tidak ada)", 23, Color(0.75, 0.75, 0.75))
 	for a in enemy.planned:
-		_line(box, "- %s: %s" % [a.display_name, EnemyAI.intent_text(enemy, a)], 19, Color.WHITE)
+		_line(box, "- %s: %s" % [a.display_name, EnemyAI.intent_text(enemy, a)], 23, Color.WHITE)
 	return panel
 
 
@@ -282,10 +302,10 @@ func _line(box: VBoxContainer, text: String, font_size: int, color: Color, wrap 
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_color", PaperUI.ink(color))
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(340, 0)
+		l.custom_minimum_size = Vector2(440, 0)
 	box.add_child(l)
 
 

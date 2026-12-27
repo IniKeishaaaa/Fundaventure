@@ -43,7 +43,7 @@ script = ExtResource("1_bpnkk")
 display_name = "Siaga Balas"
 kind = 2
 status = "counter"
-stacks = 1
+stacks = 3
 target = 1
 
 [resource]

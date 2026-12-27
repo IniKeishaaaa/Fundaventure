@@ -62,10 +62,11 @@ static func plan(enemy: EnemyInstance, bm: BattleManager) -> Array[EnemyAction]:
 
 
 ## Boss berbagian (Voura): maks `actions_per_turn` aksi per turn untuk tubuh + semua alat.
-## - Heal HP: peluang kecil, makin sering kalau HP tipis, ada cooldown.
-## - Revive alat: peluang kecil, ada cooldown.
-## - Selama alat "attack" (Sabit) masih ada -> ofensif: serangan + buff (Kuas) / serangan.
-## - Sabit hancur -> defensif: shield (Perisai / tubuh) + debuff (Buku) / serangan lemah.
+## Urutan: Mengamuk (kalau semua alat hancur) -> heal / revive (hanya kalau masih ada sisa slot di atas
+## jatah serangan minimal) -> maks `max_support_per_turn` aksi pendukung -> sisanya SERANGAN.
+## - Selama Sabit ada: pendukung = buff Kuas (kadang). Sabit hancur: debuff Buku atau shield.
+## - Shield tidak boleh dipakai 2 turn berturut-turut (`shield_rest_turns`).
+## - Penyerang diundi: Sabit paling sering, lalu tubuh, lalu alat lain (semua alat punya serangan).
 ## Aksi disimpan di `planned` milik pelakunya (tubuh atau alat), jadi intent tampil di atas pelakunya.
 static func _plan_boss(body: EnemyInstance, bm: BattleManager) -> Array[EnemyAction]:
 	var t := body.tuning
@@ -79,53 +80,66 @@ static func _plan_boss(body: EnemyInstance, bm: BattleManager) -> Array[EnemyAct
 				m.cooldowns.erase(a)
 		m.planned.clear()
 	var slots := t.rage_actions_per_turn if body.raging else t.actions_per_turn
+	var min_attacks := mini(slots, t.rage_min_attacks if body.raging else t.min_attacks_per_turn)
 	# Semua alat hancur & belum pernah Mengamuk -> Mengamuk dulu (heal + shield + semua alat pulih)
 	if t.rage_enabled and not body.raging and body.alive_parts().is_empty() and not body.parts.is_empty():
 		_assign(body, t.rage_action())
 		slots -= 1
+		min_attacks = mini(min_attacks, slots)
 
 	var heal := t.heal_action()
-	if slots > 0 and not body.cooldowns.has(heal) and turn >= heal.min_turn and randf() < t.heal_chance(body.hp_ratio()):
+	if slots > min_attacks and not body.cooldowns.has(heal) and turn >= heal.min_turn and randf() < t.heal_chance(body.hp_ratio()):
 		_assign(body, heal)
 		slots -= 1
 	var rage_pending := t.rage_enabled and not body.raging
-	if slots > 0 and t.revive_enabled and not body.dead_parts().is_empty() and not (rage_pending and body.alive_parts().is_empty()):
+	if slots > min_attacks and t.revive_enabled and not body.dead_parts().is_empty() and not (rage_pending and body.alive_parts().is_empty()):
 		var rv := t.revive_action()
 		if not body.cooldowns.has(rv) and turn >= rv.min_turn and randf() < t.revive_chance_now(body.dead_parts().size(), body.parts.size()):
 			_assign(body, rv)
 			slots -= 1
 
-	var attacker := _part_with_role(body, "attack")
-	var offensive := attacker != null
-	var step := 0
-	while slots > 0 and step < 4 + slots * 2:
+	# Aksi pendukung (paling banyak max_support_per_turn, tidak memakan jatah serangan)
+	var offensive := _part_with_role(body, "attack") != null
+	var support := 0
+	while slots > min_attacks and support < t.max_support_per_turn:
 		var done := false
 		if offensive:
-			if step % 2 == 0:
-				done = _boss_attack(body, attacker if randf() < t.attack_part_share else body, bm, turn)
-			else:
-				done = _boss_special(_part_with_role(body, "buff"), bm, turn, false)
-				if not done:
-					done = _boss_attack(body, body if randf() < t.attack_part_share else attacker, bm, turn)
-		else:
-			# Defensif: 1 aksi bertahan / debuff + serangan dasar tubuh (tetap bisa melawan)
-			if step % 2 == 0:
-				var try_debuff_first := randf() < 0.5
-				if try_debuff_first:
-					done = _boss_special(_part_with_role(body, "debuff"), bm, turn, true)
-				if not done:
-					var guard := _part_with_role(body, "defense")
-					done = guard != null and _boss_pick(guard, _available(guard, bm, EnemyAction.Kind.DEFENSIVE, turn, guard.planned))
+			done = randf() < 0.5 and _boss_special(_part_with_role(body, "buff"), bm, turn, false)
+		elif randf() < 0.75:
+			var can_shield := turn - int(body.get_meta("last_shield_turn", -99)) > t.shield_rest_turns
+			if randf() < 0.55 or not can_shield:
+				done = _boss_special(_part_with_role(body, "debuff"), bm, turn, true)
+			if not done and can_shield:
+				var guard := _part_with_role(body, "defense")
+				done = guard != null and _boss_pick(guard, _available(guard, bm, EnemyAction.Kind.DEFENSIVE, turn, guard.planned))
 				if not done:
 					done = _boss_pick(body, _available(body, bm, EnemyAction.Kind.DEFENSIVE, turn, body.planned))
-				if not done and not try_debuff_first:
-					done = _boss_special(_part_with_role(body, "debuff"), bm, turn, true)
-			else:
-				done = _boss_attack(body, body, bm, turn)
-		if done:
+				if done:
+					body.set_meta("last_shield_turn", turn)
+		if not done:
+			break
+		support += 1
+		slots -= 1
+
+	# Sisanya serangan
+	var tries := 0
+	while slots > 0 and tries < slots * 4:
+		tries += 1
+		if _boss_attack(body, _pick_attacker(body), bm, turn):
 			slots -= 1
-		step += 1
 	return body.planned
+
+
+## Siapa yang menyerang: Sabit (attack_part_share), sisanya tubuh (2x) atau alat lain yang masih hidup.
+static func _pick_attacker(body: EnemyInstance) -> EnemyInstance:
+	var scythe := _part_with_role(body, "attack")
+	if scythe != null and randf() < body.tuning.attack_part_share:
+		return scythe
+	var pool: Array[EnemyInstance] = [body, body]
+	for p in body.alive_parts():
+		if p != scythe:
+			pool.append(p)
+	return pool[randi() % pool.size()]
 
 
 static func _part_with_role(body: EnemyInstance, role: String) -> EnemyInstance:
@@ -300,7 +314,12 @@ static func execute(enemy: EnemyInstance, a: EnemyAction, bm: BattleManager) -> 
 	if a.boss_rage:
 		bm.boss_rage(enemy)
 	if a.revive_part:
-		bm.revive_part(enemy, a.revive_hp_percent)
+		var n := 1
+		if enemy.raging and enemy.tuning != null:
+			n = enemy.tuning.rage_revive_count   # fase 2: pulihkan 2 alat sekaligus
+		for i in n:
+			if bm.revive_part(enemy, a.revive_hp_percent) == null:
+				break
 	if a.heal_percent > 0.0:
 		var healed := enemy.heal(roundi(enemy.max_hp * a.heal_percent))
 		if healed > 0:

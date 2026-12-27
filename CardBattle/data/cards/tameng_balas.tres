@@ -8,9 +8,9 @@ id = "tameng_balas"
 display_name = "Tameng Balas"
 type = 1
 value = 6
-description = "+6 Shield\n+1 Counter"
-detail = "Dapat 6 shield dan 1 stack Counter."
+description = "+6 Shield\n+2 Counter"
+detail = "Dapat 6 shield dan 2 stack Counter."
 fx = {
-"counter": 1,
+"counter": 2,
 "shield": 6
 }

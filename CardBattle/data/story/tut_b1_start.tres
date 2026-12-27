@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogueScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/features/story/dialogue_script.gd" id="1_ds"]
+
+[resource]
+script = ExtResource("1_ds")
+text = "morren:point: Oke, tarik napas. Aku tunjukkan dasarnya satu per satu.
+@focus hp
+morren:point: Ini HP-mu, bar merah ini. Kalau habis, kita tamat. Yang biru di bawahnya itu Shield, penahan serangan.
+@focus enemy
+morren:worried: Dan itu monsternya. Kubus berotot. Jangan tanya kenapa kubus bisa punya otot.
+@focus intent
+morren:point: Ikon di atas kepalanya itu niatnya. Pedang berarti dia akan menyerang, angkanya besar damage-nya.
+@focus hand
+morren:neutral: Di bawah ini kartu-kartumu. Tiap kartu punya efek sendiri: menyerang, bertahan, dan lain-lain.
+@focus drag
+morren:point: Kartu bisa kamu GESER. Tahan kartu serangan, tarik, lalu arahkan ke monster. Akan muncul panah penanda target.
+morren:happy: Lepaskan di atas monsternya, dan kartu itu langsung dipakai ke dia!
+@focus card
+morren:neutral: Cara lain: klik monster dulu untuk memilih target, lalu klik kartunya. Pilih yang paling enak buatmu.
+nira:speaking: Geser kartunya ke monster... oke. Kayaknya aku bisa."

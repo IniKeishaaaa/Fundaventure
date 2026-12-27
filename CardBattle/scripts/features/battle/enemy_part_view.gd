@@ -64,6 +64,8 @@ func setup_part(p_enemy: EnemyInstance, p_body_view: EnemyView) -> void:
 	body_view.visual.add_child(sprite)
 	sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var t: BossTuning = enemy.tuning
+	if t == null and enemy.body != null:
+		t = enemy.body.data.tuning   # boss tanpa tuning (preset Voura OG): gerak melayang tetap sama
 	if t != null:
 		sprite.start_float.call_deferred(t.part_spread, t.float_amplitude, t.float_period, body_view.visual)
 	visual = sprite

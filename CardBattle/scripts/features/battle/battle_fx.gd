@@ -111,6 +111,15 @@ func rage(c: Combatant) -> void:
 	BattleVFX.number(host, _center_of(v) + Vector2(0, 60), "MENGAMUK!", 64, Color(1.0, 0.3, 0.25), 1.4, 0.0)
 
 
+## Serangan yang habis diredam (Fortified): efek pukulan kecil + teks "Diredam".
+func blocked(c: Combatant) -> void:
+	var v := _view(c)
+	if v == null:
+		return
+	BattleVFX.attack(host, _center_of(v))
+	_float(v, "Diredam", STATUS_TEXT_COLORS["fortified"])
+
+
 ## Counter: ledakan duri di pemilik + tebasan kilat ke penyerang.
 func counter(owner: Combatant, attacker: Combatant) -> void:
 	var a := _view(owner)

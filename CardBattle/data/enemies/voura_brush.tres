@@ -24,7 +24,7 @@ script = ExtResource("1_a")
 display_name = "Siaga Balas"
 kind = 2
 status = "counter"
-stacks = 1
+stacks = 3
 target = 3
 cooldown = 3
 
@@ -46,6 +46,12 @@ stacks = 2
 target = 2
 cooldown = 3
 
+[sub_resource type="Resource" id="Act_5"]
+script = ExtResource("1_a")
+display_name = "Cipratan Kuas"
+atk_mult = 1.2
+hits = 3
+
 [resource]
 script = ExtResource("2_d")
 id = "voura_brush"
@@ -58,7 +64,7 @@ revive_weight = 10
 part_info_side = 1
 visual_size = Vector2(520, 580)
 spawn_in_rooms = false
-max_hp = 800
+max_hp = 1000
 attack = 9
-actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3"), SubResource("Act_4")])
+actions = Array[ExtResource("1_a")]([SubResource("Act_0"), SubResource("Act_1"), SubResource("Act_2"), SubResource("Act_3"), SubResource("Act_4"), SubResource("Act_5")])
 ai = ExtResource("3_ai")

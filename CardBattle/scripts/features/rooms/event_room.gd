@@ -82,6 +82,10 @@ func _on_accept() -> void:
 	else:
 		var bundle := RoomOptionRunner.new_bundle(scenario.title)
 		await RoomOptionRunner.apply(o, self, bundle)
+		if not o.harmful:
+			for extra in config.good_bonus:
+				if extra != null and RoomOptionRunner.is_available(extra):
+					await RoomOptionRunner.apply(extra, self, bundle)
 		await show_bundle(bundle)
 		lines.append(o.text if o.text != "" else o.effect_label())
 		lines.append("")
@@ -101,3 +105,7 @@ func _on_accept() -> void:
 		cont.visible = true
 	else:
 		leave_room()
+
+
+func _tutorial_script() -> String:
+	return "tut_event"

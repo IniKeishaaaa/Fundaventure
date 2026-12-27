@@ -92,14 +92,43 @@ func _setup_runtime() -> void:
 	var enemy_list: Array[EnemyInstance] = []
 	for d in EncounterBuilder.build(room):
 		enemy_list.append_array(EnemyInstance.create_group(d))
+	if RunState.mode == "arcade" and RunState.arcade_loop > 1:
+		# Arcade: tiap putaran musuh makin kuat
+		for e in enemy_list:
+			e.max_hp = roundi(e.max_hp * StoryFlow.arcade_hp_mult())
+			e.hp = e.max_hp
+			e.damage_mult *= StoryFlow.arcade_damage_mult()
+	DevTools.apply_enemy_preset(enemy_list)   # dev-tool: preset kesulitan musuh untuk testing
 	_setup_systems(enemy_list)
 	_create_ui()
 	ui.build_enemies(bm.enemies)
 	ui.book.drawing_tolerance = room.drawing_tolerance
 	ui.book.shape_pool = RunState.shapes
+	if TutorialDirector.active() and TutorialDirector.battle_tag(room) == "b2":
+		TutorialDirector.give_found_cards()   # Morren memberi kartu Fundalized & Remained temuannya
 	deck.build_for_battle(RunState.inventory.battle_deck())
+	if TutorialDirector.active() and TutorialDirector.battle_tag(room) == "b2":
+		# taruh kartu temuan Morren di atas deck supaya langsung terambil dan bisa dijelaskan
+		for c in deck.draw_pile.duplicate():
+			if c.id in TutorialDirector.FOUND_CARDS:
+				deck.draw_pile.erase(c)
+				deck.draw_pile.append(c)
 	await get_tree().process_frame   # tunggu layout supaya VFX tahu posisi karakter
-	_begin_player_turn(turns.start_turn())
+	if TutorialDirector.active():
+		_setup_tutorial()
+	var first_active := turns.start_turn()
+	if TutorialDirector.active():
+		busy = true
+		_refresh_all()
+		await get_tree().create_timer(1.1).timeout   # tunggu animasi kartu ditarik selesai (sorotan tutorial)
+		await TutorialDirector.once(self, {"b1": "tut_b1_start", "b2": "tut_b2_start", "elite": "tut_elite", "boss": "tut_boss_pre"}[_tut_tag])
+	elif _story_boss():
+		# Story mode: Nira berhadapan lagi dengan Voura
+		busy = true
+		_refresh_all()
+		await get_tree().create_timer(0.8).timeout
+		await VNOverlay.play(self, "story_boss_pre", {"dim": 0.3})
+	_begin_player_turn(first_active)
 
 
 func _setup_systems(enemy_list: Array[EnemyInstance]) -> void:
@@ -143,17 +172,44 @@ func _on_presentation_requested(event_name: String, target: Combatant, payload: 
 			fx.text(target, str(payload))
 		"status":
 			fx.status(target, str(payload))
+			if TutorialDirector.active() and not TutorialDirector.seen.has("status_" + str(payload)):
+				TutorialDirector.seen["status_" + str(payload)] = true   # Morren menjelaskan status ini
+				_story_queue.append(TutorialDirector.status_script(str(payload), target == null or target.is_player()))
+				if target != null and not target.is_player():
+					_tut_status_enemy = target as EnemyInstance
 		"counter":
 			fx.counter(target, payload as Combatant)
+		"blocked":
+			GameAudio.sfx("shield")
+			fx.blocked(target)
 		"detonate":
 			fx.detonate(target, int(payload))
 		"rage":
 			fx.rage(target)
+			if target is EnemyInstance and (target as EnemyInstance).data.id == "voura":
+				GameAudio.sfx("voura_groan")
 		"defeated", "revived":
+			if event_name == "defeated" and target is EnemyInstance:
+				var de := target as EnemyInstance
+				if de.is_part() and de.body.data.id == "voura":
+					GameAudio.sfx("voura_groan", -6.0)   # Voura mengerang saat alatnya hancur
+				elif not de.is_part() and de.data.id == "voura" and _story_boss():
+					# story: Voura tidak menghilang saat mati, tetap di tempat sampai animasi outro
+					var dv: EnemyView = ui.enemy_views.get(de)
+					if dv != null:
+						dv.force_visible = true
 			_refresh_all()
+			if event_name == "defeated" and _story_boss() and target is EnemyInstance:
+				var part := target as EnemyInstance
+				if part.is_part() and part.body.is_alive() and not part.body.raging \
+						and part.body.alive_parts().is_empty() and not _story_seen.has("rage"):
+					_story_seen["rage"] = true    # semua alat Voura hancur -> VN sebelum Mengamuk
+					_story_queue.append("story_voura_rage")
 
 
 func _on_enemy_added(e: EnemyInstance) -> void:
+	if not e.is_part():
+		DevTools.apply_enemy_preset([e])   # musuh panggilan juga ikut preset dev
 	ui.add_enemy_view(e)
 	_refresh_all()
 
@@ -218,6 +274,12 @@ func _begin_player_turn(active: bool) -> void:
 		_refresh_all()
 		await _wait(1.2)
 		active = await turns.end_turn()
+	if not bm.game_over and TutorialDirector.active():
+		busy = true
+		await _tutorial_turn_start()
+	elif not bm.game_over and _story_boss() and not _story_queue.is_empty():
+		busy = true
+		await _flush_story()
 	busy = false
 	if not bm.game_over:
 		ui.book.set_skip_enabled(true)
@@ -323,6 +385,8 @@ func _play_card(card: CardData, target: EnemyInstance) -> void:
 	ui.book.set_skip_enabled(false)
 	ui.book.open(pending_cards)
 	ui.set_hand_hidden(true)   # kartu di tangan turun selama menggambar
+	if TutorialDirector.active() and _tut_tag == "b1":
+		TutorialDirector.once(self, "tut_b1_draw", {"dim": 0.2})
 	var where := ""
 	if card.hits_all_enemies():
 		where = " (semua musuh)"
@@ -334,6 +398,8 @@ func _play_card(card: CardData, target: EnemyInstance) -> void:
 
 # score = akurasi gambar 0.0 - 1.0. Tier-nya (Perfect!, Keep it up!, ...) menentukan persen efek kartu (lihat DrawingRules)
 func _on_book_confirmed(score: float) -> void:
+	if DevTools.is_perfect():
+		score = 1.0
 	busy = true
 	ui.set_hand_hidden(false)
 	var tier: Dictionary = DrawingRules.tier_for(score)
@@ -343,6 +409,8 @@ func _on_book_confirmed(score: float) -> void:
 	var boost := tools.roll_shape_boost(ui.book.current_shape)   # tool compass / ruler: efek kartu x2 / x3
 	for card in cards:
 		player.ink -= card.ink_cost
+		if DevTools.is_infinite_ink():
+			player.ink = maxi(player.ink, tools.max_ink())
 		_refresh_all()
 		result = await effects.apply(card, score, boost, pending_target)   # bisa menunggu popup pilih kartu
 		tools.count_card(card)
@@ -356,6 +424,17 @@ func _on_book_confirmed(score: float) -> void:
 			ui.set_message("%s  Efek kartu %d%%%s" % [tier["label"], roundi(float(tier["mult"]) * 100.0), tools.boost_text])
 		ui.book.set_skip_enabled(true)
 	_refresh_all()
+	if _story_boss() and not bm.game_over and not _story_queue.is_empty():
+		busy = true
+		await _flush_story()
+		busy = false
+	if TutorialDirector.active() and not bm.game_over:
+		busy = true
+		if _tut_tag == "b1" and not TutorialDirector.seen.has("tut_b1_ink"):
+			await _wait(0.8)   # tunggu buku menutup & pita kembali ke tempatnya (supaya sorotan pas)
+			await TutorialDirector.once(self, "tut_b1_ink", {"dim": 0.25})
+		await _flush_story()
+		busy = false
 
 
 func _on_book_cancelled() -> void:
@@ -407,6 +486,8 @@ func _on_battle_ended(won: bool) -> void:
 	ui.book.set_skip_enabled(false)
 	_refresh_all()
 	await _wait(0.8)
+	if won and TutorialDirector.active():
+		await TutorialDirector.once(self, {"b1": "tut_b1_win", "b2": "tut_b2_win"}.get(_tut_tag, ""))
 	if not won:
 		RunState.hp = 0
 		ui.set_message("KALAH...")
@@ -418,6 +499,11 @@ func _on_battle_ended(won: bool) -> void:
 	if room.type == RoomConfig.Type.BOSS:
 		ui.set_message("Voura dikalahkan!")
 		await _wait(0.6)
+		if RunState.mode == "story":
+			await _play_outro()
+			return
+		if RunState.mode == "arcade" and await _ask_arcade_continue():
+			return
 		_finish_run(true)
 		return
 	ui.set_message("MENANG!")
@@ -451,3 +537,304 @@ func _return_to_map() -> void:
 func _finish_run(victory: bool) -> void:
 	RunState.end_run(victory)
 	GameTransition.go(BattleConfig.RUN_END_SCENE)
+
+
+# ============================================================
+# CERITA: tutorial (panduan Morren), outro story, lanjut Arcade
+# ============================================================
+var _tut_tag := ""                  # "b1", "b2", "elite", "boss"
+var _story_queue: Array = []        # dialog yang menunggu diputar (penjelasan status, Morren menolong)
+var _tut_status_enemy: EnemyInstance  # musuh yang baru kena status (untuk sorotan "enemy_status")
+var _story_seen := {}                 # dialog story yang sudah diputar di battle ini
+
+
+## Battle boss di story mode (bukan tutorial / arcade): ada VN Nira & Voura.
+func _story_boss() -> bool:
+	return RunState.mode == "story" and room != null and room.type == RoomConfig.Type.BOSS
+
+
+## Kotak di layar untuk "@focus <kunci>" di naskah tutorial (lihat VNOverlay). Rect2() = tidak ada.
+func tutorial_focus(key: String) -> Rect2:
+	if ui == null:
+		return Rect2()
+	var enemy: EnemyInstance = null
+	var alive := bm.alive_enemies()
+	if key == "enemy_status" and _tut_status_enemy != null and alive.has(_tut_status_enemy):
+		enemy = _tut_status_enemy
+	elif not alive.is_empty():
+		enemy = alive[0]
+	var view: EnemyView = ui.enemy_views.get(enemy) if enemy != null else null
+	match key:
+		"hp":
+			return _union_rect([ui.health_rect, ui.shield_rect])
+		"hud":
+			return _union_rect([ui.health_rect, ui.shield_rect, ui.player_status] + ui.tool_slots)
+		"tools":
+			return _union_rect(ui.tool_slots)
+		"status":
+			return _union_rect([ui.player_status])
+		"player":
+			return _union_rect([ui.player_visual])
+		"enemy":
+			return _union_rect([view.visual]) if view != null else Rect2()
+		"intent":
+			return _union_rect([view.intent_row]) if view != null else Rect2()
+		"enemy_hp":
+			return _union_rect([view.bar]) if view != null else Rect2()
+		"enemy_status":
+			return _union_rect([view.status_row]) if view != null else Rect2()
+		"hand":
+			return _union_rect([ui.hand_box])
+		"card":
+			# kartu serangan pertama di tangan (yang bisa digeser ke musuh)
+			var first: Control = null
+			for c in ui.hand_box.get_children():
+				if c is CardUI and not (c as CardUI).is_queued_for_deletion():
+					if first == null:
+						first = c
+					if (c as CardUI).data.needs_target():
+						return (c as CardUI).get_global_rect()
+			return first.get_global_rect() if first != null else Rect2()
+		"card_fundalized", "card_remained":
+			# kartu Fundalized / Remained pertama di tangan; tidak ada -> seluruh tangan
+			for c in ui.hand_box.get_children():
+				if c is CardUI and not (c as CardUI).is_queued_for_deletion():
+					var cd := (c as CardUI).data
+					if (key == "card_fundalized" and cd.fundalized) or (key == "card_remained" and cd.remained):
+						return (c as CardUI).get_global_rect()
+			return _union_rect([ui.hand_box])
+		"fundalized":
+			return _union_rect([ui.fundalized_ui])
+		"end_turn":
+			return ui.book.tab_rect(1)
+		"discard":
+			return ui.book.tab_rect(2)
+		"ink":
+			return ui.book.tab_rect(3)
+		"deck":
+			return ui.book.tab_rect(4)
+		"book":
+			return ui.book.pad_rect()
+		"droplets":
+			return _union_rect([ui.droplet_label])
+	return Rect2()
+
+
+static func _union_rect(nodes: Array) -> Rect2:
+	var out := Rect2()
+	for n in nodes:
+		if n is Control and is_instance_valid(n) and (n as Control).is_visible_in_tree():
+			var r := (n as Control).get_global_rect()
+			if r.size.x <= 1.0 or r.size.y <= 1.0:
+				continue
+			out = r if out.size == Vector2.ZERO else out.merge(r)
+	return out
+
+
+func _setup_tutorial() -> void:
+	_tut_tag = TutorialDirector.battle_tag(room)
+	bm.protect_hp_percent = TutorialDirector.SAVE_HP_PERCENT   # tutorial: tidak bisa kalah
+	if _tut_tag == "boss":
+		bm.boss_hp_floor = TutorialDirector.BOSS_HP_FLOOR         # Voura tidak bisa dikalahkan
+	bm.player_saved.connect(func():
+		_story_queue.append("tut_saved")
+		fx.heal(player, 0))
+
+
+func _flush_story() -> void:
+	while not _story_queue.is_empty() and is_inside_tree():
+		var s = _story_queue.pop_front()
+		var is_story := s is String and (TutorialDirector.STORY_IDS.has(s) or str(s).begins_with("story_"))
+		var tut := TutorialDirector.active() and not is_story   # penjelasan tutorial (bisa "Lewati Tutorial")
+		if tut and TutorialDirector.skip_tutorial:
+			continue
+		await VNOverlay.play(self, s, TutorialDirector.with_focus(self, {"dim": 0.3, "tutorial": tut}))
+		_refresh_all()
+
+
+## Awal giliran pemain di tutorial: dialog yang tertunda, dan naskah boss Voura.
+func _tutorial_turn_start() -> void:
+	await _flush_story()
+	if _tut_tag != "boss":
+		return
+	var turn := turns.turn_number
+	if turn == TutorialDirector.BOSS_TAUNT_TURN:
+		await TutorialDirector.once(self, "tut_boss_mid", {"dim": 0.3})
+	elif turn >= TutorialDirector.BOSS_FATAL_TURN:
+		await _tutorial_fatal()
+
+
+## Serangan mematikan Voura: Nira & Morren jatuh ke Abyss yang lebih dalam.
+func _tutorial_fatal() -> void:
+	bm.game_over = true
+	ui.book.set_skip_enabled(false)
+	await VNOverlay.play(self, "tut_boss_fatal", TutorialDirector.with_focus(self, {"dim": 0.35}))
+	var body: EnemyInstance = bm.enemies[0] if not bm.enemies.is_empty() else null
+	if body != null:
+		fx.rage(body)
+	var flash := ColorRect.new()
+	flash.color = Color(0, 0, 0, 0)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.z_index = 200
+	add_child(flash)
+	var t := create_tween()
+	t.tween_property(flash, "color", Color(1, 1, 1, 0.9), 0.12)
+	t.tween_property(flash, "color", Color(0, 0, 0, 1), 0.9)
+	await t.finished
+	await VNOverlay.play(self, "tut_fall", {"dim": 0.0})
+	StoryFlow.finish_tutorial()
+
+
+## Outro story: Voura mengerang (berkedip putih-hitam), meledak, jatuh ke dasar, tanah bergetar,
+## Nira & Morren melihat beacon di kejauhan, lalu layar memutih.
+func _play_outro() -> void:
+	busy = true
+	ui.book.set_skip_enabled(false)
+	ui.set_hand_hidden(true)
+	var body: EnemyInstance = bm.enemies[0] if not bm.enemies.is_empty() else null
+	var ev: EnemyView = ui.enemy_views.get(body) if body != null else null
+	if ev != null:
+		ev.force_visible = true
+		ev.visible = true
+	await VNOverlay.play(self, "story_voura_defeat", {"dim": 0.3})
+	var vis: Control = ui.view_for(body) if body != null else null
+	if ev != null and vis != null:
+		await _voura_agony(ev, vis)
+		_voura_explode(vis.get_global_rect().get_center())
+		var fall := ev.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fall.tween_property(ev, "position:y", ev.position.y + 1000.0, 2.0)
+		fall.tween_property(ev, "rotation", 0.55, 2.0)
+		fall.tween_property(ev, "modulate", Color(0.2, 0.2, 0.25, 0.0), 2.0)
+	GameAudio.sfx("rumble")
+	for i in 6:
+		fx._shake_screen(12.0 + i * 3.0)
+		await _wait(0.35)
+	await VNOverlay.play(self, "outro_quake", {"dim": 0.25})
+	# beacon putih lurus dari kejauhan, lalu layar memutih
+	var beacon := OutroBeacon.new()
+	add_child(beacon)
+	if ui.bg_top_node != null and is_instance_valid(ui.bg_top_node):
+		move_child(beacon, ui.bg_top_node.get_index() + 1)   # di belakang tanah & karakter
+	else:
+		beacon.z_index = 150
+	GameAudio.sfx("chime")
+	GameAudio.sfx("whoosh", -4.0)
+	await _wait(2.6)
+	var white := ColorRect.new()
+	white.color = Color(1, 1, 1, 0)
+	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	white.z_index = 210
+	add_child(white)
+	GameAudio.sfx("sparkle")
+	var t := create_tween()
+	t.tween_property(white, "color:a", 1.0, 2.0)
+	await t.finished
+	RunState.end_run(true)
+	GameTransition.go(StoryFlow.ENDING_SCENE)
+
+
+## Voura mengerang kesakitan: gemetar makin hebat sambil berkedip putih / hitam.
+func _voura_agony(ev: Control, vis: Control) -> void:
+	GameAudio.sfx("rumble")
+	GameAudio.sfx("voura_agony")
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;\nuniform vec4 flash : source_color = vec4(1.0, 1.0, 1.0, 0.0);\nvoid fragment() { COLOR.rgb = mix(COLOR.rgb, flash.rgb, flash.a); }"
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	vis.material = mat
+	var home := ev.position
+	var steps := 22
+	for i in steps:
+		var k := float(i) / steps
+		mat.set_shader_parameter("flash", Color(1, 1, 1, 1) if i % 2 == 0 else Color(0.02, 0.02, 0.04, 1))
+		ev.position = home + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (4.0 + 22.0 * k)
+		if i % 5 == 0:
+			fx._shake_screen(4.0 + 10.0 * k)
+			GameAudio.sfx("hit", -8.0)
+		await _wait(lerpf(0.13, 0.05, k))   # kedipan makin cepat
+	mat.set_shader_parameter("flash", Color(1, 1, 1, 1))
+	ev.position = home
+
+
+## Ledakan: kilat putih, cincin kejut, dan serpihan tinta beterbangan.
+func _voura_explode(center: Vector2) -> void:
+	GameAudio.sfx("impact")
+	GameAudio.sfx("voura_groan", 2.0)
+	fx._shake_screen(30.0)
+	var burst := CPUParticles2D.new()
+	burst.position = center
+	burst.z_index = 160
+	burst.one_shot = true
+	burst.explosiveness = 1.0
+	burst.amount = 140
+	burst.lifetime = 1.4
+	burst.spread = 180.0
+	burst.direction = Vector2.UP
+	burst.initial_velocity_min = 350.0
+	burst.initial_velocity_max = 950.0
+	burst.gravity = Vector2(0, 700)
+	burst.damping_min = 40.0
+	burst.damping_max = 90.0
+	burst.scale_amount_min = 6.0
+	burst.scale_amount_max = 16.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 1))
+	ramp.set_color(1, Color(0.3, 0.2, 0.55, 0.0))
+	ramp.add_point(0.35, Color(0.55, 0.4, 0.9, 1.0))
+	burst.color_ramp = ramp
+	add_child(burst)
+	burst.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(burst.queue_free)
+	var ring := Panel.new()
+	var rs := StyleBoxFlat.new()
+	rs.draw_center = false
+	rs.set_border_width_all(10)
+	rs.border_color = Color(1, 1, 1, 0.9)
+	rs.set_corner_radius_all(400)
+	ring.add_theme_stylebox_override("panel", rs)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.size = Vector2(800, 800)
+	ring.pivot_offset = ring.size / 2.0
+	ring.position = center - ring.size / 2.0
+	ring.scale = Vector2(0.05, 0.05)
+	ring.z_index = 159
+	add_child(ring)
+	var rt := ring.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	rt.tween_property(ring, "scale", Vector2(1.6, 1.6), 0.7)
+	rt.tween_property(ring, "modulate:a", 0.0, 0.7)
+	rt.chain().tween_callback(ring.queue_free)
+	var flash := ColorRect.new()
+	flash.color = Color(1, 1, 1, 0.95)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.z_index = 170
+	add_child(flash)
+	var ft := flash.create_tween()
+	ft.tween_property(flash, "color:a", 0.0, 0.6)
+	ft.tween_callback(flash.queue_free)
+
+
+## Arcade: setelah Voura, lanjut ke putaran berikutnya (deck tetap, musuh makin kuat)?
+func _ask_arcade_continue() -> bool:
+	var next := RunState.arcade_loop + 1
+	MetaProgress.arcade_best_loop = maxi(MetaProgress.arcade_best_loop, RunState.arcade_loop)
+	MetaProgress.save()
+	var popup := ChoicePopup.new()
+	add_child(popup)
+	popup.setup("Putaran %d selesai!" % RunState.arcade_loop,
+		"Lanjut ke putaran %d? Deck & alat gambar tetap, HP pulih 30%%, tapi musuh makin kuat (HP +25%%, damage +15%% tiap putaran)." % next,
+		["Lanjut ke putaran %d" % next, "Selesai"])
+	var pick: int = await popup.chosen
+	if pick != 0:
+		return false
+	RunState.arcade_loop = next
+	RunState.hp = mini(RunState.max_hp, RunState.hp + roundi(RunState.max_hp * 0.3))
+	RunState.elite_defeated = false
+	var map := RunState.map_state()
+	if map != null:
+		map.new_run()      # peta baru untuk putaran berikutnya
+	GameTransition.go(BattleConfig.MAP_SCENE)
+	return true
+
